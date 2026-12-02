@@ -63,7 +63,7 @@ func test_book() -> void:
 		book.open_section(part)
 		pages_per_part[part] = book.page_count()
 		await get_tree().process_frame
-	check(pages_per_part == {"words": 2, "colours": 1, "countries": 5}, "pages: Words 2, Colours 1, Countries 5: %s" % pages_per_part)
+	check(pages_per_part == {"words": 3, "colours": 1, "countries": 5}, "pages: Words 3, Colours 1, Countries 5: %s" % pages_per_part)
 
 	settings.record_found("words_spelled", "dog")
 	var page_two_word = words[32]
@@ -129,9 +129,12 @@ func test_book() -> void:
 	book.next_page_tile.grab_focus()
 	await press("ui_accept")
 	tiles = entry_tiles(book)
-	check(book.page == 1 and focused() == tiles[0], "A on Next page turns to the last page, where Next is greyed, so the D-pad goes to the first entry")
+	check(book.page == 1 and focused() == book.next_page_tile, "A on Next page turns to page 2 and stays on the tab, as there's another page")
 	check(book.page_footer.get_child(0).page == 1, "the dots say page 2")
 	check(tiles[0].picture == "thing:" + page_two_word, "the 33rd word is first on page two: " + page_two_word)
+	await press("ui_accept")
+	tiles = entry_tiles(book)
+	check(book.page == 2 and focused() == tiles[0], "A on Next page turns to the last page, where Next is greyed, so the D-pad goes to the first entry")
 	tiles[tiles.size() - 1].grab_focus()
 	await press("ui_right")
 	check(focused() == tiles[tiles.size() - 1], "right from the last tile does nothing when Next page is greyed")
@@ -143,6 +146,8 @@ func test_book() -> void:
 	tiles[8].grab_focus()
 	await press("ui_left")
 	check(focused() == book.previous_page_tile, "left from column 1 lands on Back a page")
+	await press("ui_accept")
+	check(book.page == 1 and focused() == book.previous_page_tile, "Back a page to page 2 stays on the tab, as there's a page before it")
 	await press("ui_accept")
 	check(book.page == 0 and focused() == book.entry_tiles[0], "Back a page to page 1 lands on the first entry, as Back a page is greyed there")
 	# Mashing the tabs, in Countries with five pages
