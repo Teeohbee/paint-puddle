@@ -1,6 +1,7 @@
 extends GameSuite
-# Medium's own cards, data/tasks_medium.json: harder words, mostly without a picture, bigger sums with close
-# choices, colour riddles with no recipe, and fewer rainbows, one of them painted in order.
+# Medium's own cards, data/tasks_medium.json: harder words, mostly without a picture, lots of bigger sums with
+# close choices, and rainbows as a breather, half of them painted in order. No collect, make, visit or change
+# cards: those are Easy's, and too easy for Medium.
 
 const PACK := "res://data/tasks_medium.json"
 
@@ -43,10 +44,12 @@ func test_most_words_have_no_picture() -> void:
 	check(with_pictures > 0, "a few new pictures as treats")
 	check(with_pictures * 4 <= spells.size(), "mostly without: %d of %d" % [with_pictures, spells.size()])
 
-func test_make_cards_are_riddles_without_a_recipe() -> void:
+func test_only_spell_sum_and_rainbow_cards() -> void:
 	for task in medium():
-		if task.type == "make":
-			check(not task.text.to_lower().contains("mix") and not task.text.to_lower().contains(task.paint), "no recipe or answer: " + task.text)
+		check(["spell", "sum", "rainbow"].has(task.type), "no %s cards in Medium: %s" % [task.type, task.text])
+
+func test_lots_of_sums() -> void:
+	check(count_of(medium(), "sum") >= 25, "plenty of tricky sums: %d" % count_of(medium(), "sum"))
 
 func test_sums_have_close_choices() -> void:
 	for task in medium():
@@ -56,16 +59,16 @@ func test_sums_have_close_choices() -> void:
 			for choice in task.choices:
 				check(absi(choice - task.answer) <= 2, "%s: %d is close to %d" % [task.question, choice, task.answer])
 
-func test_fewer_rainbows_one_in_order() -> void:
-	check(count_of(medium(), "rainbow") < count_of(easy(), "rainbow"), "fewer rainbow cards than Easy")
-	check(medium().any(func(task): return task.type == "rainbow" and task.in_order), "one painted in order")
+func test_rainbows_as_a_breather_half_in_order() -> void:
+	var rainbows: Array[MeadowTask] = medium().filter(func(task): return task.type == "rainbow")
+	var in_order: int = rainbows.filter(func(task): return task.in_order).size()
+	check(rainbows.size() > count_of(easy(), "rainbow"), "more rainbows than Easy: %d" % rainbows.size())
+	check(in_order * 2 == rainbows.size(), "half painted in order: %d of %d" % [in_order, rainbows.size()])
 	check(not easy().any(func(task): return task.in_order), "Easy's rainbows never ask for an order")
 
-func test_every_picture_and_puddle_exists() -> void:
+func test_every_picture_exists() -> void:
 	for task in medium():
 		check(task.thing == "" or ThingDrawings.can_draw(task.thing), "no picture of a %s" % task.thing)
-		if task.type == "visit" and task.target.begins_with("puddle:"):
-			check(["red", "yellow", "blue"].has(task.target.trim_prefix("puddle:")), "no %s in the meadow" % task.target)
 
 func test_the_book_has_medium_pictures_after_easys() -> void:
 	var book_words: Array[String] = load("res://ui/book.gd").words_in_the_book()
