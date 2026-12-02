@@ -232,6 +232,22 @@ static func blob(canvas: CanvasItem, centre: Vector2, radius: float, colour: Col
 	smile(canvas, centre + Vector2(0, radius * 0.2), radius * 0.18)
 
 
+## The part of one circle left when another circle is cut out of it: a moon, a banana.
+static func crescent_points(outer_centre: Vector2, outer_radius: float, cut_centre: Vector2, cut_radius: float,
+		point_count: int = 64) -> PackedVector2Array:
+	var points: PackedVector2Array = PackedVector2Array()
+	var away_from_cut: float = (outer_centre - cut_centre).angle()
+	for step in point_count + 1:
+		var outer_point: Vector2 = outer_centre + Vector2.from_angle(away_from_cut - PI + TAU * step / point_count) * outer_radius
+		if outer_point.distance_to(cut_centre) > cut_radius:
+			points.append(outer_point)
+	for step in point_count + 1:
+		var cut_point: Vector2 = cut_centre + Vector2.from_angle(away_from_cut + PI - TAU * step / point_count) * cut_radius
+		if cut_point.distance_to(outer_centre) < outer_radius:
+			points.append(cut_point)
+	return points
+
+
 static func star_points(centre: Vector2, outer_radius: float, inner_radius: float) -> PackedVector2Array:
 	var points: PackedVector2Array = PackedVector2Array()
 	for point_index in 10:
@@ -1177,20 +1193,13 @@ static func draw_star(canvas: CanvasItem) -> void:
 
 
 static func draw_moon(canvas: CanvasItem) -> void:
-	var moon_yellow: Color = Color(1.0, 0.93, 0.6)
-	var crescent: PackedVector2Array = PackedVector2Array()
-	for step in 17:
-		var angle: float = PI * 0.5 + step * PI / 16.0
-		crescent.append(Vector2(8, -6) + Vector2(cos(angle) * 46, sin(angle) * 46))
-	for step in 17:
-		var angle: float = PI * 1.5 - step * PI / 16.0
-		crescent.append(Vector2(8, -6) + Vector2(cos(angle) * 18, sin(angle) * 46))
-	outlined_polygon(canvas, crescent, moon_yellow)
-	eye(canvas, Vector2(-22, -12), 5)
-	smile(canvas, Vector2(-24, 2), 6)
-	for twinkle in [Vector2(36, -40), Vector2(44, 10)]:
-		canvas.draw_colored_polygon(star_points(twinkle, 9, 4), GOLD)
-
+	var moon_yellow: Color = Color(1.0, 0.9, 0.42)
+	outlined_polygon(canvas, crescent_points(Vector2(0, -6), 48, Vector2(24, -20), 40), moon_yellow)
+	shine(canvas, Vector2(-30, -26), 6)
+	eye(canvas, Vector2(-30, 2), 6)
+	patch(canvas, Vector2(-18, 16), Vector2(5, 3.5), Color(1.0, 0.65, 0.6))
+	smile(canvas, Vector2(-30, 12), 7)
+	canvas.draw_colored_polygon(star_points(Vector2(24, -14), 11, 5), GOLD)
 
 static func draw_cloud(canvas: CanvasItem) -> void:
 	puffs(canvas, [Vector2(-34, 6), Vector2(-14, -12), Vector2(12, -16), Vector2(34, 0), Vector2(-12, 10), Vector2(14, 10)],
@@ -1411,23 +1420,36 @@ static func draw_robot(canvas: CanvasItem) -> void:
 
 
 static func draw_dragon(canvas: CanvasItem) -> void:
-	var dragon_green: Color = Color(0.4, 0.72, 0.4)
-	outlined_line(canvas, PackedVector2Array([Vector2(20, 18), Vector2(44, 20), Vector2(60, 6)]), dragon_green, 12)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(60, 6), Vector2(70, -6), Vector2(66, 10)]), dragon_green.darkened(0.15))
-	outlined_polygon(canvas, PackedVector2Array([Vector2(-4, -2), Vector2(10, -58), Vector2(24, -40), Vector2(40, -50), Vector2(30, -4)]), Color(0.55, 0.82, 0.5))
-	for leg_x in [-14.0, 16.0]:
-		leg(canvas, Vector2(leg_x, 20), dragon_green, 10)
-	shape(canvas, Vector2(2, 14), Vector2(30, 20), dragon_green)
-	patch(canvas, Vector2(-6, 20), Vector2(18, 10), GOLD.lightened(0.3))
-	outlined_line(canvas, PackedVector2Array([Vector2(-14, 4), Vector2(-26, -16)]), dragon_green, 14)
-	for spike_x in [4.0, 16.0, 28.0]:
-		outlined_polygon(canvas, PackedVector2Array([Vector2(spike_x - 5, -4), Vector2(spike_x, -14), Vector2(spike_x + 5, -4)]), Color(0.95, 0.55, 0.25))
-	shape(canvas, Vector2(-32, -24), Vector2(17, 13), dragon_green, -0.2)
-	eye(canvas, Vector2(-30, -30), 5)
-	canvas.draw_circle(Vector2(-46, -24), 2, PaintColours.INK)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(-50, -20), Vector2(-74, -32), Vector2(-68, -20), Vector2(-76, -10)]), Color(1.0, 0.6, 0.2))
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-52, -20), Vector2(-66, -26), Vector2(-64, -19), Vector2(-68, -14)]), GOLD)
-
+	var dragon_green: Color = Color(0.42, 0.75, 0.38)
+	var wing_orange: Color = Color(1.0, 0.62, 0.3)
+	var belly_cream: Color = Color(1.0, 0.92, 0.62)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(2, -4), Vector2(14, -54), Vector2(26, -36), Vector2(40, -48), Vector2(44, -26),
+		Vector2(58, -30), Vector2(36, 2)]), wing_orange)
+	for finger_end in [Vector2(26, -36), Vector2(44, -26)]:
+		canvas.draw_line(Vector2(14, -54).lerp(Vector2(2, -4), 0.15), finger_end.lerp(Vector2(20, 0), 0.0), wing_orange.darkened(0.3), 2.5, true)
+	outlined_line(canvas, PackedVector2Array([Vector2(22, 26), Vector2(44, 30), Vector2(58, 18)]), dragon_green, 12)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(54, 16), Vector2(70, 0), Vector2(72, 18), Vector2(62, 24)]), wing_orange)
+	for spike in [[Vector2(-6, -6), -0.5], [Vector2(8, -8), 0.0], [Vector2(22, -4), 0.5]]:
+		var tip: Vector2 = spike[0] + Vector2.from_angle(-PI / 2.0 + spike[1]) * 13
+		outlined_polygon(canvas, PackedVector2Array([spike[0] + Vector2(-6, 2), tip, spike[0] + Vector2(6, 2)]), wing_orange)
+	for foot_x in [-12.0, 18.0]:
+		shape(canvas, Vector2(foot_x, 34), Vector2(11, 7), dragon_green)
+	shape(canvas, Vector2(4, 14), Vector2(30, 22), dragon_green)
+	patch(canvas, Vector2(-8, 18), Vector2(15, 15), belly_cream)
+	for plate_y in [10.0, 18.0, 26.0]:
+		canvas.draw_line(Vector2(-18, plate_y), Vector2(2, plate_y), belly_cream.darkened(0.2), 2, true)
+	for horn_x in [-34.0, -20.0]:
+		outlined_polygon(canvas, PackedVector2Array([Vector2(horn_x - 4, -34), Vector2(horn_x + 2, -50), Vector2(horn_x + 5, -32)]), belly_cream)
+	shape(canvas, Vector2(-26, -18), Vector2(21, 18), dragon_green)
+	shape(canvas, Vector2(-44, -8), Vector2(13, 10), dragon_green)
+	for nostril_y in [-12.0, -6.0]:
+		canvas.draw_circle(Vector2(-52, nostril_y), 2, PaintColours.INK)
+	eye(canvas, Vector2(-24, -24), 7)
+	smile(canvas, Vector2(-40, -6), 7)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-56, -12), Vector2(-68, -24), Vector2(-66, -14), Vector2(-84, -18),
+		Vector2(-72, -8), Vector2(-86, 0), Vector2(-66, -2), Vector2(-70, 8), Vector2(-56, -4)]), Color(1.0, 0.5, 0.2))
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-58, -10), Vector2(-66, -14), Vector2(-74, -8), Vector2(-66, -3),
+		Vector2(-58, -6)]), GOLD)
 
 static func draw_pizza(canvas: CanvasItem) -> void:
 	shape(canvas, Vector2(0, 0), Vector2(52, 42), Color(0.92, 0.7, 0.42))
@@ -1441,20 +1463,16 @@ static func draw_pizza(canvas: CanvasItem) -> void:
 
 
 static func draw_banana(canvas: CanvasItem) -> void:
-	var banana_yellow: Color = Color(1.0, 0.88, 0.3)
-	var curve: PackedVector2Array = PackedVector2Array()
-	for step in 13:
-		var angle: float = PI * 0.18 + step * PI * 0.64 / 12.0
-		curve.append(Vector2(0, -60) + Vector2.from_angle(angle) * 80)
-	outlined_line(canvas, curve, banana_yellow, 24)
-	var inner: PackedVector2Array = PackedVector2Array()
-	for step in 9:
-		var angle: float = PI * 0.28 + step * PI * 0.44 / 8.0
-		inner.append(Vector2(0, -60) + Vector2.from_angle(angle) * 74)
-	canvas.draw_polyline(inner, banana_yellow.darkened(0.12), 3, true)
-	canvas.draw_circle(curve[0], 5, WOOD_BROWN.darkened(0.2))
-	outlined_line(canvas, PackedVector2Array([curve[12], curve[12] + Vector2(-8, -12)]), Color(0.6, 0.6, 0.3), 6)
-
+	var banana_yellow: Color = Color(1.0, 0.86, 0.28)
+	var stalk: Color = Color(0.55, 0.6, 0.3)
+	outlined_line(canvas, PackedVector2Array([Vector2(56, -22), Vector2(64, -40)]), stalk, 8)
+	outlined_polygon(canvas, crescent_points(Vector2(0, -36), 64, Vector2(0, -74), 78), banana_yellow)
+	var ridge: PackedVector2Array = PackedVector2Array()
+	for step in 11:
+		ridge.append(Vector2(0, -50) + Vector2.from_angle(PI * 0.3 + step * PI * 0.4 / 10.0) * 64)
+	canvas.draw_polyline(ridge, banana_yellow.darkened(0.15), 3, true)
+	patch(canvas, Vector2(-34, 0), Vector2(14, 4), Color(1, 1, 1, 0.4), 0.5)
+	canvas.draw_circle(Vector2(-62, -22), 4, WOOD_BROWN.darkened(0.3))
 
 static func draw_volcano(canvas: CanvasItem) -> void:
 	var rock: Color = Color(0.55, 0.42, 0.36)
