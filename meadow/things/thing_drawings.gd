@@ -1193,13 +1193,18 @@ static func draw_star(canvas: CanvasItem) -> void:
 
 
 static func draw_moon(canvas: CanvasItem) -> void:
-	var moon_yellow: Color = Color(1.0, 0.9, 0.42)
-	outlined_polygon(canvas, crescent_points(Vector2(0, -6), 48, Vector2(24, -20), 40), moon_yellow)
-	shine(canvas, Vector2(-30, -26), 6)
-	eye(canvas, Vector2(-30, 2), 6)
-	patch(canvas, Vector2(-18, 16), Vector2(5, 3.5), Color(1.0, 0.65, 0.6))
-	smile(canvas, Vector2(-30, 12), 7)
-	canvas.draw_colored_polygon(star_points(Vector2(24, -14), 11, 5), GOLD)
+	var moon_yellow: Color = Color(1.0, 0.92, 0.5)
+	# A sleepy face in profile on the inside edge, with its nose poking out
+	var nose: Vector2 = Vector2(-12, -1)
+	canvas.draw_colored_polygon(ellipse_points(nose, Vector2(8, 7) + Vector2.ONE * OUTLINE_WIDTH), moon_yellow.darkened(0.35))
+	outlined_polygon(canvas, crescent_points(Vector2(0, -4), 48, Vector2(24, -8), 38), moon_yellow)
+	canvas.draw_colored_polygon(ellipse_points(nose, Vector2(8, 7)), moon_yellow)
+	canvas.draw_arc(Vector2(-26, -16), 6, 0.3, PI - 0.3, 8, PaintColours.INK, 3, true)
+	patch(canvas, Vector2(-30, 4), Vector2(6, 4), Color(1.0, 0.65, 0.6))
+	canvas.draw_arc(Vector2(-20, 10), 7, 0.6, PI - 0.2, 8, PaintColours.INK, 3, true)
+	shine(canvas, Vector2(-36, -28), 5)
+	for twinkle in [[Vector2(32, 12), 10.0], [Vector2(42, -14), 7.0]]:
+		canvas.draw_colored_polygon(star_points(twinkle[0], twinkle[1], twinkle[1] * 0.45), GOLD)
 
 static func draw_cloud(canvas: CanvasItem) -> void:
 	puffs(canvas, [Vector2(-34, 6), Vector2(-14, -12), Vector2(12, -16), Vector2(34, 0), Vector2(-12, 10), Vector2(14, 10)],
@@ -1463,16 +1468,38 @@ static func draw_pizza(canvas: CanvasItem) -> void:
 
 
 static func draw_banana(canvas: CanvasItem) -> void:
-	var banana_yellow: Color = Color(1.0, 0.86, 0.28)
-	var stalk: Color = Color(0.55, 0.6, 0.3)
-	outlined_line(canvas, PackedVector2Array([Vector2(56, -22), Vector2(64, -40)]), stalk, 8)
-	outlined_polygon(canvas, crescent_points(Vector2(0, -36), 64, Vector2(0, -74), 78), banana_yellow)
-	var ridge: PackedVector2Array = PackedVector2Array()
-	for step in 11:
-		ridge.append(Vector2(0, -50) + Vector2.from_angle(PI * 0.3 + step * PI * 0.4 / 10.0) * 64)
-	canvas.draw_polyline(ridge, banana_yellow.darkened(0.15), 3, true)
-	patch(canvas, Vector2(-34, 0), Vector2(14, 4), Color(1, 1, 1, 0.4), 0.5)
-	canvas.draw_circle(Vector2(-62, -22), 4, WOOD_BROWN.darkened(0.3))
+	var banana_yellow: Color = Color(1.0, 0.82, 0.25)
+	var lit_yellow: Color = Color(1.0, 0.93, 0.5)
+	var stalk_green: Color = Color(0.5, 0.55, 0.28)
+	var tilt: float = -0.55
+	# A curved spine, fattest in the middle and blunt at the ends; the inside of the curve catches the light
+	var bend_radius: float = 58.0
+	var bend_centre: Vector2 = Vector2(0, 30 - bend_radius)
+	var outside: PackedVector2Array = PackedVector2Array()
+	var inside: PackedVector2Array = PackedVector2Array()
+	var lit_edge: PackedVector2Array = PackedVector2Array()
+	var step_count: int = 24
+	for step in step_count + 1:
+		var along: float = float(step) / step_count
+		var spine_angle: float = PI / 2.0 + (along - 0.5) * (120.0 / bend_radius)
+		var outward: Vector2 = Vector2.from_angle(spine_angle)
+		var spine_point: Vector2 = bend_centre + outward * bend_radius
+		var half_width: float = maxf(3.5, 16.0 * pow(sin(PI * along), 0.55))
+		outside.append((spine_point + outward * half_width).rotated(tilt))
+		inside.append((spine_point - outward * half_width).rotated(tilt))
+		lit_edge.append((spine_point + outward * half_width * 0.15).rotated(tilt))
+	var stalk_end: Vector2 = (bend_centre + Vector2.from_angle(PI / 2.0 - 60.0 / bend_radius) * bend_radius).rotated(tilt)
+	var stalk_direction: Vector2 = (stalk_end - (bend_centre + Vector2.from_angle(PI / 2.0 - 55.0 / bend_radius) * bend_radius).rotated(tilt)).normalized()
+	outlined_line(canvas, PackedVector2Array([stalk_end - stalk_direction * 2, stalk_end + stalk_direction * 12]), stalk_green, 8)
+	var body: PackedVector2Array = outside.duplicate()
+	var lit: PackedVector2Array = lit_edge.duplicate()
+	for step in range(step_count, -1, -1):
+		body.append(inside[step])
+		lit.append(inside[step])
+	outlined_polygon(canvas, body, banana_yellow)
+	canvas.draw_colored_polygon(lit, lit_yellow)
+	canvas.draw_circle(stalk_end + stalk_direction * 13, 4.5, stalk_green.darkened(0.4))
+	canvas.draw_circle((bend_centre + Vector2.from_angle(PI / 2.0 + 60.0 / bend_radius) * bend_radius).rotated(tilt), 4, WOOD_BROWN.darkened(0.35))
 
 static func draw_volcano(canvas: CanvasItem) -> void:
 	var rock: Color = Color(0.55, 0.42, 0.36)
