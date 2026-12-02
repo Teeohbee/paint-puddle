@@ -54,15 +54,18 @@ func test_a_word_with_a_drawing_always_comes_to_life() -> void:
 		if ThingDrawings.can_draw(task.word.to_lower()):
 			check(task.thing == task.word.to_lower(), "%s has a drawing, so it comes to life" % task.word)
 
+func shows_the_word(task: MeadowTask) -> bool:
+	return task.text.begins_with("Spell %s" % task.word)
+
 func test_only_a_spell_card_shows_its_word() -> void:
 	for task in spells():
-		if task.text != "Spell %s." % task.word:
+		if not shows_the_word(task):
 			check(not task.text.to_upper().contains(task.word), "a picture or riddle card hides the word: " + task.text)
 
 func test_riddles_and_pictures_as_well_as_spell_cards() -> void:
 	var pictured: Array[MeadowTask] = spells().filter(func(task): return task.thing != "")
 	var clues: int = pictured.filter(func(task): return task.is_clue).size()
-	var riddles: int = pictured.filter(func(task): return not task.is_clue and task.text != "Spell %s." % task.word).size()
+	var riddles: int = pictured.filter(func(task): return not task.is_clue and not shows_the_word(task)).size()
 	check(clues * 4 >= pictured.size(), "about a third are picture clues: %d of %d" % [clues, pictured.size()])
 	check(riddles * 4 >= pictured.size(), "about a third are riddles: %d of %d" % [riddles, pictured.size()])
 

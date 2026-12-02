@@ -19,6 +19,7 @@ const FROG_GREEN: Color = Color(0.45, 0.82, 0.35)
 const NEAR_BLACK: Color = Color(0.2, 0.18, 0.24)
 const CARDBOARD: Color = Color(0.85, 0.66, 0.42)
 const GOLD: Color = Color(1.0, 0.8, 0.3)
+const SNAKE_TONGUE: Color = Color(0.9, 0.25, 0.3)
 const GLASS: Color = Color(0.8, 0.93, 1.0, 0.55)
 
 ## Every thing that can be drawn, by name. The word is the name in capitals.
@@ -29,6 +30,8 @@ const NAMES: Array[String] = [
 	"rabbit", "rocket", "castle", "penguin", "octopus", "giraffe", "snowman",
 	"tractor", "dinosaur", "elephant", "umbrella", "crocodile", "helicopter", "caterpillar",
 	"kangaroo", "panda", "pyramid", "tower",
+	"sheep", "shark", "snail", "bird", "crab", "snake", "spider", "whale", "chick", "goat",
+	"tiger", "zebra", "monkey",
 ]
 
 
@@ -84,6 +87,19 @@ static func draw(canvas: CanvasItem, thing_name: String) -> void:
 		"panda": draw_panda(canvas)
 		"pyramid": draw_pyramid(canvas)
 		"tower": draw_tower(canvas)
+		"sheep": draw_sheep(canvas)
+		"shark": draw_shark(canvas)
+		"snail": draw_snail(canvas)
+		"bird": draw_bird(canvas)
+		"crab": draw_crab(canvas)
+		"snake": draw_snake(canvas)
+		"spider": draw_spider(canvas)
+		"whale": draw_whale(canvas)
+		"chick": draw_chick(canvas)
+		"goat": draw_goat(canvas)
+		"tiger": draw_tiger(canvas)
+		"zebra": draw_zebra(canvas)
+		"monkey": draw_monkey(canvas)
 
 
 # --- Building blocks -------------------------------------------------------
@@ -158,6 +174,24 @@ static func leg(canvas: CanvasItem, top: Vector2, colour: Color, width: float = 
 static func wheel(canvas: CanvasItem, centre: Vector2, radius: float) -> void:
 	canvas.draw_circle(centre, radius, NEAR_BLACK)
 	canvas.draw_circle(centre, radius * 0.45, Color(0.75, 0.75, 0.8))
+
+
+## Overlapping puffs with one rim round the lot, for wool and clouds.
+static func puffs(canvas: CanvasItem, centres: Array[Vector2], radius: float, colour: Color) -> void:
+	for centre in centres:
+		patch(canvas, centre, Vector2.ONE * (radius + OUTLINE_WIDTH), colour.darkened(0.35))
+	for centre in centres:
+		patch(canvas, centre, Vector2.ONE * radius, colour)
+
+
+## A thick line with a rim and round ends, for tails, necks and snakes.
+static func outlined_line(canvas: CanvasItem, points: PackedVector2Array, colour: Color, width: float) -> void:
+	canvas.draw_polyline(points, colour.darkened(0.35), width + OUTLINE_WIDTH * 2, true)
+	for end in [points[0], points[points.size() - 1]]:
+		canvas.draw_circle(end, width * 0.5 + OUTLINE_WIDTH, colour.darkened(0.35))
+	canvas.draw_polyline(points, colour, width, true)
+	for end in [points[0], points[points.size() - 1]]:
+		canvas.draw_circle(end, width * 0.5, colour)
 
 
 # --- Animals ---------------------------------------------------------------
@@ -838,3 +872,233 @@ static func draw_tower(canvas: CanvasItem) -> void:
 	rounded_box(canvas, Rect2(-14, -22, 28, 7), 2, iron)
 	canvas.draw_line(Vector2(0, -50), Vector2(0, -72), iron.darkened(0.35), 4)
 	canvas.draw_arc(Vector2(0, 44), 18, PI, TAU, 12, iron.darkened(0.35), 4)
+
+
+
+static func draw_sheep(canvas: CanvasItem) -> void:
+	for leg_x in [-24.0, -8.0, 14.0, 30.0]:
+		leg(canvas, Vector2(leg_x, 10), NEAR_BLACK, 8)
+	puffs(canvas, [Vector2(-22, -10), Vector2(-4, -20), Vector2(16, -20), Vector2(32, -8), Vector2(30, 8), Vector2(10, 10),
+		Vector2(-10, 10), Vector2(-26, 4), Vector2(4, -4)], 17, FUR_WHITE)
+	for ear_side in [-1.0, 1.0]:
+		shape(canvas, Vector2(-42 + ear_side * 16, -18), Vector2(9, 5), NEAR_BLACK, ear_side * 0.4)
+	shape(canvas, Vector2(-42, -10), Vector2(14, 18), NEAR_BLACK)
+	puffs(canvas, [Vector2(-48, -28), Vector2(-36, -30)], 8, FUR_WHITE)
+	eye(canvas, Vector2(-48, -12), 5)
+	eye(canvas, Vector2(-36, -12), 5)
+	smile(canvas, Vector2(-42, -4), 5)
+
+
+static func draw_shark(canvas: CanvasItem) -> void:
+	var shark_grey: Color = Color(0.55, 0.66, 0.78)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(40, 0), Vector2(66, -28), Vector2(58, 2), Vector2(66, 26)]), shark_grey)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-12, -14), Vector2(4, -46), Vector2(18, -14)]), shark_grey)
+	shape(canvas, Vector2(-4, 0), Vector2(52, 20), shark_grey)
+	patch(canvas, Vector2(-8, 9), Vector2(40, 9), FUR_WHITE)
+	shape(canvas, Vector2(0, 16), Vector2(14, 5), shark_grey, 0.5)
+	for gill_x in [-22.0, -16.0, -10.0]:
+		canvas.draw_line(Vector2(gill_x, -8), Vector2(gill_x - 3, 4), shark_grey.darkened(0.35), 2.5, true)
+	eye(canvas, Vector2(-36, -5), 5)
+	smile(canvas, Vector2(-42, 2), 8)
+
+
+static func draw_snail(canvas: CanvasItem) -> void:
+	var skin: Color = Color(0.85, 0.8, 0.6)
+	var shell: Color = Color(0.88, 0.56, 0.36)
+	shape(canvas, Vector2(-6, 32), Vector2(54, 8), skin)
+	for stalk_end in [Vector2(-56, -28), Vector2(-40, -30)]:
+		canvas.draw_line(Vector2(-46, 4), stalk_end, skin.darkened(0.35), 6, true)
+		canvas.draw_line(Vector2(-46, 4), stalk_end, skin, 3, true)
+		canvas.draw_circle(stalk_end, 5, PaintColours.INK)
+	shape(canvas, Vector2(-46, 18), Vector2(13, 18), skin)
+	canvas.draw_circle(Vector2(-50, 12), 2.5, PaintColours.INK)
+	smile(canvas, Vector2(-48, 20), 5)
+	shape(canvas, Vector2(8, 0), Vector2(32, 32), shell)
+	var spiral: PackedVector2Array = PackedVector2Array()
+	for step in 42:
+		spiral.append(Vector2(8, 0) + Vector2.from_angle(step * 0.42) * (26.0 - step * 0.58))
+	canvas.draw_polyline(spiral, shell.darkened(0.35), 4, true)
+	shine(canvas, Vector2(-4, -16), 7)
+
+
+static func draw_bird(canvas: CanvasItem) -> void:
+	var robin_red: Color = Color(0.95, 0.42, 0.24)
+	for foot_x in [-8.0, 8.0]:
+		canvas.draw_line(Vector2(foot_x, 26), Vector2(foot_x, GROUND_Y), BEAK_ORANGE.darkened(0.2), 4, true)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(22, 4), Vector2(56, -12), Vector2(52, 6)]), FUR_BROWN)
+	shape(canvas, Vector2(0, 2), Vector2(32, 28), FUR_BROWN)
+	patch(canvas, Vector2(-12, 8), Vector2(17, 17), robin_red)
+	shape(canvas, Vector2(12, 6), Vector2(17, 11), FUR_BROWN.darkened(0.15), -0.3)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-28, -10), Vector2(-46, -4), Vector2(-28, 0)]), BEAK_ORANGE)
+	eye(canvas, Vector2(-14, -10), 6)
+
+
+static func draw_crab(canvas: CanvasItem) -> void:
+	var crab_red: Color = Color(0.92, 0.36, 0.28)
+	for side in [-1.0, 1.0]:
+		for leg_index in 3:
+			var hip: Vector2 = Vector2(side * 26, 12 + leg_index * 6)
+			var knee: Vector2 = Vector2(side * (46 + leg_index * 2), 16 + leg_index * 6)
+			outlined_line(canvas, PackedVector2Array([hip, knee, Vector2(side * (52 + leg_index * 4), GROUND_Y - 2)]), crab_red, 5)
+		outlined_line(canvas, PackedVector2Array([Vector2(side * 22, 0), Vector2(side * 40, -10), Vector2(side * 44, -24)]), crab_red, 6)
+		shape(canvas, Vector2(side * 46, -34), Vector2(13, 12), crab_red)
+		canvas.draw_colored_polygon(PackedVector2Array([Vector2(side * 44, -36), Vector2(side * 52, -50), Vector2(side * 60, -38)]),
+			Color(0.55, 0.8, 0.4))
+		outlined_line(canvas, PackedVector2Array([Vector2(side * 10, -6), Vector2(side * 14, -28)]), crab_red, 4)
+		eye(canvas, Vector2(side * 14, -30), 6)
+	shape(canvas, Vector2(0, 12), Vector2(36, 22), crab_red)
+	smile(canvas, Vector2(0, 6), 10)
+	shine(canvas, Vector2(-16, 2), 6)
+
+
+static func draw_snake(canvas: CanvasItem) -> void:
+	var snake_green: Color = Color(0.5, 0.78, 0.3)
+	var body: PackedVector2Array = PackedVector2Array()
+	for step in 13:
+		body.append(Vector2(62.0 - step * 6.0, 30 + sin(step * 0.8) * 6))
+	body.append_array(PackedVector2Array([Vector2(-22, 30), Vector2(-32, 22), Vector2(-38, 8), Vector2(-40, -6)]))
+	outlined_line(canvas, body, snake_green, 16)
+	for spot_index in range(1, 14, 3):
+		patch(canvas, body[spot_index], Vector2(4, 3), GOLD)
+	canvas.draw_line(Vector2(-62, -12), Vector2(-74, -10), SNAKE_TONGUE, 3, true)
+	for fork in [-4.0, 4.0]:
+		canvas.draw_line(Vector2(-74, -10), Vector2(-80, -10 + fork), SNAKE_TONGUE, 2, true)
+	shape(canvas, Vector2(-48, -16), Vector2(17, 13), snake_green, -0.2)
+	eye(canvas, Vector2(-50, -22), 5)
+	smile(canvas, Vector2(-54, -14), 6)
+
+
+static func draw_spider(canvas: CanvasItem) -> void:
+	canvas.draw_line(Vector2(0, -24), Vector2(0, -78), Color(0.85, 0.85, 0.9), 2, true)
+	for side in [-1.0, 1.0]:
+		for leg_index in 4:
+			var hip: Vector2 = Vector2(side * 18, -6 + leg_index * 8)
+			var knee: Vector2 = Vector2(side * (40 + leg_index * 3), -24 + leg_index * 10)
+			var foot: Vector2 = Vector2(side * (52 + leg_index * 4), 8 + leg_index * 10)
+			canvas.draw_polyline(PackedVector2Array([hip, knee, foot]), NEAR_BLACK, 5, true)
+	shape(canvas, Vector2(0, 6), Vector2(28, 25), NEAR_BLACK)
+	eye(canvas, Vector2(-10, -2), 8)
+	eye(canvas, Vector2(10, -2), 8)
+	canvas.draw_arc(Vector2(0, 10), 10, 0.4, PI - 0.4, 10, Color.WHITE, 3.0, true)
+
+
+static func draw_whale(canvas: CanvasItem) -> void:
+	var whale_blue: Color = Color(0.35, 0.55, 0.85)
+	var spout: Color = Color(0.7, 0.88, 1.0)
+	canvas.draw_line(Vector2(-22, -20), Vector2(-22, -48), spout, 5, true)
+	for spout_side in [-1.0, 1.0]:
+		canvas.draw_arc(Vector2(-22 + spout_side * 10, -48), 10, -PI, 0, 10, spout, 4, true)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(40, 12), Vector2(58, -10), Vector2(76, -20), Vector2(68, -2),
+		Vector2(74, 10), Vector2(52, 8)]), whale_blue)
+	shape(canvas, Vector2(-6, 12), Vector2(54, 28), whale_blue)
+	patch(canvas, Vector2(-16, 26), Vector2(36, 11), Color(0.85, 0.92, 1.0))
+	for groove_y in [22.0, 28.0]:
+		canvas.draw_line(Vector2(-40, groove_y), Vector2(4, groove_y), Color(0.7, 0.8, 0.95), 2, true)
+	shape(canvas, Vector2(4, 22), Vector2(14, 6), whale_blue, 0.5)
+	eye(canvas, Vector2(-36, 6), 5)
+	smile(canvas, Vector2(-46, 10), 9)
+
+
+static func draw_chick(canvas: CanvasItem) -> void:
+	var chick_yellow: Color = Color(1.0, 0.88, 0.3)
+	for tuft_x in [-4.0, 0.0, 4.0]:
+		canvas.draw_line(Vector2(0, -32), Vector2(tuft_x * 2, -44), chick_yellow.darkened(0.2), 3, true)
+	shape(canvas, Vector2(0, -6), Vector2(30, 30), chick_yellow)
+	for wing_side in [-1.0, 1.0]:
+		shape(canvas, Vector2(wing_side * 30, 0), Vector2(8, 12), chick_yellow, wing_side * -0.5)
+	eye(canvas, Vector2(-10, -14), 6)
+	eye(canvas, Vector2(10, -14), 6)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-6, -6), Vector2(6, -6), Vector2(0, 2)]), BEAK_ORANGE)
+	var shell: PackedVector2Array = PackedVector2Array()
+	for tooth_index in 7:
+		shell.append(Vector2(-36 + tooth_index * 12, 6 if tooth_index % 2 == 0 else -4))
+	for step in 13:
+		var angle: float = step * PI / 12.0
+		shell.append(Vector2(cos(angle) * 36, 6 + sin(angle) * 34))
+	outlined_polygon(canvas, shell, FUR_WHITE)
+
+
+static func draw_goat(canvas: CanvasItem) -> void:
+	var goat_fur: Color = Color(0.9, 0.86, 0.8)
+	var horn: Color = Color(0.75, 0.66, 0.55)
+	canvas.draw_line(Vector2(42, 0), Vector2(50, -12), goat_fur.darkened(0.35), 10, true)
+	for leg_x in [-20.0, -6.0, 14.0, 28.0]:
+		leg(canvas, Vector2(leg_x, 18), goat_fur, 8)
+	shape(canvas, Vector2(6, 8), Vector2(40, 20), goat_fur)
+	for horn_x in [-40.0, -30.0]:
+		canvas.draw_arc(Vector2(horn_x + 12, -44), 12, PI, PI * 1.8, 8, horn.darkened(0.35), 8, true)
+		canvas.draw_arc(Vector2(horn_x + 12, -44), 12, PI, PI * 1.8, 8, horn, 5, true)
+	shape(canvas, Vector2(-54, -32), Vector2(10, 5), goat_fur, 0.3)
+	shape(canvas, Vector2(-36, -24), Vector2(15, 20), goat_fur, 0.4)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-48, -8), Vector2(-42, 10), Vector2(-38, -10)]), goat_fur.darkened(0.15))
+	eye(canvas, Vector2(-36, -30), 5)
+	canvas.draw_circle(Vector2(-46, -14), 2.5, PaintColours.INK)
+
+
+static func draw_tiger(canvas: CanvasItem) -> void:
+	var tiger_orange: Color = Color(1.0, 0.55, 0.15)
+	for paw_side in [-1.0, 1.0]:
+		shape(canvas, Vector2(paw_side * 20, 34), Vector2(12, 7), tiger_orange)
+	shape(canvas, Vector2(0, 18), Vector2(36, 20), tiger_orange)
+	for stripe_x in [-22.0, -8.0, 8.0, 22.0]:
+		canvas.draw_line(Vector2(stripe_x, 4), Vector2(stripe_x * 1.1, 18), NEAR_BLACK, 4, true)
+	for ear_side in [-1.0, 1.0]:
+		shape(canvas, Vector2(ear_side * 24, -42), Vector2(10, 10), tiger_orange)
+		patch(canvas, Vector2(ear_side * 24, -42), Vector2(5, 5), NEAR_BLACK)
+	shape(canvas, Vector2(0, -18), Vector2(32, 26), tiger_orange)
+	for forehead_x in [-7.0, 0.0, 7.0]:
+		canvas.draw_line(Vector2(forehead_x, -42), Vector2(forehead_x, -32 + absf(forehead_x)), NEAR_BLACK, 3.5, true)
+	for side in [-1.0, 1.0]:
+		for cheek_y in [-20.0, -11.0]:
+			canvas.draw_line(Vector2(side * 32, cheek_y), Vector2(side * 22, cheek_y + 2), NEAR_BLACK, 3.5, true)
+		patch(canvas, Vector2(side * 9, -6), Vector2(11, 9), FUR_WHITE)
+		eye(canvas, Vector2(side * 12, -22), 6)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-5, -12), Vector2(5, -12), Vector2(0, -6)]), PIG_PINK.darkened(0.2))
+	smile(canvas, Vector2(0, -6), 6)
+
+
+static func draw_zebra(canvas: CanvasItem) -> void:
+	canvas.draw_line(Vector2(44, 0), Vector2(52, 20), NEAR_BLACK, 3, true)
+	patch(canvas, Vector2(52, 22), Vector2(4, 6), NEAR_BLACK)
+	for leg_x in [-20.0, -6.0, 16.0, 30.0]:
+		leg(canvas, Vector2(leg_x, 18), FUR_WHITE, 8)
+		canvas.draw_line(Vector2(leg_x - 4, 30), Vector2(leg_x + 4, 30), NEAR_BLACK, 3)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-30, 4), Vector2(-48, -34), Vector2(-34, -44), Vector2(-12, -4)]), FUR_WHITE)
+	shape(canvas, Vector2(6, 6), Vector2(42, 20), FUR_WHITE)
+	for stripe_x in [-20.0, -6.0, 8.0, 22.0, 34.0]:
+		var half_height: float = 20.0 * sqrt(1.0 - pow((stripe_x - 6.0) / 42.0, 2))
+		canvas.draw_line(Vector2(stripe_x + 3, 6 - half_height), Vector2(stripe_x - 3, 6 + half_height * 0.7), NEAR_BLACK, 5)
+	for neck_t in [0.3, 0.55]:
+		var left: Vector2 = Vector2(-30, 4).lerp(Vector2(-48, -34), neck_t)
+		var right: Vector2 = Vector2(-12, -4).lerp(Vector2(-34, -44), neck_t)
+		canvas.draw_line(left.lerp(right, 0.1), right.lerp(left, 0.1), NEAR_BLACK, 5)
+	canvas.draw_polyline(PackedVector2Array([Vector2(-14, -6), Vector2(-24, -24), Vector2(-34, -44)]), NEAR_BLACK, 6, true)
+	shape(canvas, Vector2(-46, -40), Vector2(11, 19), FUR_WHITE, 0.8)
+	patch(canvas, Vector2(-58, -28), Vector2(8, 7), NEAR_BLACK)
+	for ear_x in [-44.0, -36.0]:
+		outlined_polygon(canvas, PackedVector2Array([Vector2(ear_x - 4, -52), Vector2(ear_x, -64), Vector2(ear_x + 4, -52)]), FUR_WHITE)
+	eye(canvas, Vector2(-44, -44), 4.5)
+
+
+static func draw_monkey(canvas: CanvasItem) -> void:
+	var monkey_brown: Color = Color(0.6, 0.4, 0.25)
+	var face_tan: Color = Color(0.95, 0.8, 0.62)
+	canvas.draw_arc(Vector2(40, 0), 14, -PI * 0.1, PI * 1.3, 12, monkey_brown.darkened(0.35), 9, true)
+	canvas.draw_arc(Vector2(40, 0), 14, -PI * 0.1, PI * 1.3, 12, monkey_brown, 5, true)
+	canvas.draw_line(Vector2(20, 26), Vector2(40, 14), monkey_brown, 5, true)
+	for side in [-1.0, 1.0]:
+		shape(canvas, Vector2(side * 14, 36), Vector2(11, 6), monkey_brown)
+		shape(canvas, Vector2(side * 26, 18), Vector2(7, 16), monkey_brown, side * 0.4)
+	shape(canvas, Vector2(0, 18), Vector2(24, 22), monkey_brown)
+	patch(canvas, Vector2(0, 22), Vector2(14, 14), face_tan)
+	for ear_side in [-1.0, 1.0]:
+		shape(canvas, Vector2(ear_side * 30, -22), Vector2(10, 10), monkey_brown)
+		patch(canvas, Vector2(ear_side * 30, -22), Vector2(5, 5), face_tan)
+	shape(canvas, Vector2(0, -20), Vector2(26, 23), monkey_brown)
+	patch(canvas, Vector2(0, -12), Vector2(18, 13), face_tan)
+	for eye_side in [-1.0, 1.0]:
+		patch(canvas, Vector2(eye_side * 8, -24), Vector2(10, 9), face_tan)
+		eye(canvas, Vector2(eye_side * 8, -24), 5)
+	for nostril_side in [-1.0, 1.0]:
+		canvas.draw_circle(Vector2(nostril_side * 3, -14), 1.8, PaintColours.INK)
+	smile(canvas, Vector2(0, -12), 9)
