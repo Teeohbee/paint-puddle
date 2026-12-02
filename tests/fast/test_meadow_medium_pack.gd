@@ -49,6 +49,11 @@ func test_the_animals_come_to_life() -> void:
 		check(ThingDrawings.can_draw(animal), "there's a drawing of a %s" % animal)
 		check(spells().any(func(task): return task.thing == animal), "a Medium card brings the %s to life" % animal)
 
+func test_every_medium_word_comes_to_life() -> void:
+	check(spells().size() >= 42, "42 words, doubling the Book: %d" % spells().size())
+	for task in spells():
+		check(task.thing != "", "%s comes to life as a picture" % task.word)
+
 func test_a_word_with_a_drawing_always_comes_to_life() -> void:
 	for task in spells():
 		if ThingDrawings.can_draw(task.word.to_lower()):
