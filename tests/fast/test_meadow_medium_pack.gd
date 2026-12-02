@@ -1,5 +1,5 @@
 extends GameSuite
-# Medium's own cards, data/tasks_medium.json: harder words, mostly without a picture, lots of bigger sums with
+# Medium's own cards, data/tasks_medium.json: harder words, each coming to life as a picture for the Book, lots of bigger sums with
 # close choices, and rainbows as a breather, half of them painted in order. No collect, make, visit or change
 # cards: those are Easy's, and too easy for Medium.
 
@@ -38,11 +38,36 @@ func test_every_word_fits_in_the_grass() -> void:
 	for task in medium():
 		check(task.stone_values().size() <= MeadowTask.MOST_THINGS_IN_THE_GRASS, "%s has too many stones" % task.word)
 
-func test_most_words_have_no_picture() -> void:
-	var spells: Array[MeadowTask] = medium().filter(func(task): return task.type == "spell")
-	var with_pictures: int = spells.filter(func(task): return task.thing != "").size()
-	check(with_pictures > 0, "a few new pictures as treats")
-	check(with_pictures * 4 <= spells.size(), "mostly without: %d of %d" % [with_pictures, spells.size()])
+const ANIMALS: Array[String] = ["sheep", "shark", "snail", "bird", "crab", "snake", "spider", "whale", "chick", "goat",
+	"tiger", "zebra", "monkey"]
+
+func spells() -> Array[MeadowTask]:
+	return medium().filter(func(task): return task.type == "spell")
+
+func test_the_animals_come_to_life() -> void:
+	for animal in ANIMALS:
+		check(ThingDrawings.can_draw(animal), "there's a drawing of a %s" % animal)
+		check(spells().any(func(task): return task.thing == animal), "a Medium card brings the %s to life" % animal)
+
+func test_a_word_with_a_drawing_always_comes_to_life() -> void:
+	for task in spells():
+		if ThingDrawings.can_draw(task.word.to_lower()):
+			check(task.thing == task.word.to_lower(), "%s has a drawing, so it comes to life" % task.word)
+
+func shows_the_word(task: MeadowTask) -> bool:
+	return task.text.begins_with("Spell %s" % task.word)
+
+func test_only_a_spell_card_shows_its_word() -> void:
+	for task in spells():
+		if not shows_the_word(task):
+			check(not task.text.to_upper().contains(task.word), "a picture or riddle card hides the word: " + task.text)
+
+func test_riddles_and_pictures_as_well_as_spell_cards() -> void:
+	var pictured: Array[MeadowTask] = spells().filter(func(task): return task.thing != "")
+	var clues: int = pictured.filter(func(task): return task.is_clue).size()
+	var riddles: int = pictured.filter(func(task): return not task.is_clue and not shows_the_word(task)).size()
+	check(clues * 4 >= pictured.size(), "about a third are picture clues: %d of %d" % [clues, pictured.size()])
+	check(riddles * 4 >= pictured.size(), "about a third are riddles: %d of %d" % [riddles, pictured.size()])
 
 func test_only_spell_sum_and_rainbow_cards() -> void:
 	for task in medium():
