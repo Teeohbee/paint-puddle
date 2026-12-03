@@ -31,6 +31,11 @@ const CORNER_RADIUS: int = 48
 @export var picture: String = ""
 ## A smaller line under the word, like a friend's recipe in the book.
 @export var subtitle: String = ""
+## A "New!" sticker in the top left corner: this tile leads to something new (see WhatsNew).
+@export var has_new_sticker: bool = false:
+	set(new_has_new_sticker):
+		has_new_sticker = new_has_new_sticker
+		queue_redraw()
 ## A gold star in the top corner, for a part of the Book that's all found.
 @export var has_gold_star: bool = false
 ## How big the icon is, as a share of the tile's shorter side. A thin tile,
@@ -142,7 +147,25 @@ func _draw() -> void:
 		draw_construction_tape(icon_centre)
 	if has_gold_star:
 		MenuIcons.draw_gold_star(self, card.position + Vector2(size.x * 0.93, size.y * 0.07), size.x * 0.32)
+	if has_new_sticker:
+		draw_new_sticker(card.position + Vector2(size.x * 0.12, size.y * 0.08))
 	draw_word(card)
+
+
+## A tilted magenta label hanging off the top left corner.
+func draw_new_sticker(centre: Vector2) -> void:
+	var font: Font = get_theme_default_font()
+	var font_size: int = 40
+	var text_size: Vector2 = font.get_string_size("New!", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var label: Rect2 = Rect2(-text_size / 2.0 - Vector2(18, 8), text_size + Vector2(36, 16))
+	draw_set_transform(centre, -0.2)
+	draw_style_box(rounded_box(Color(0, 0, 0, 0.2), 24), Rect2(label.position + Vector2(0, 5), label.size))
+	var sticker: StyleBoxFlat = rounded_box(PaintColours.MAGENTA, 24)
+	sticker.set_border_width_all(5)
+	sticker.border_color = Color.WHITE
+	draw_style_box(sticker, label)
+	draw_string(font, Vector2(-text_size.x / 2.0, text_size.y * 0.32), "New!", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
+	draw_set_transform(Vector2.ZERO)
 
 
 func draw_word(card: Rect2) -> void:

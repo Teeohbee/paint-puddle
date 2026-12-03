@@ -1,7 +1,8 @@
 extends MenuScreen
 ## The title: a live meadow, the rainbow logo with a blob hopping along it,
 ## and three tiles - Play, Options, Quit. On a birthday (see Birthday) the
-## blobs wear party hats, balloons float up and a message runs along the bottom.
+## blobs wear party hats, balloons float up and a message runs along the bottom. Otherwise the bottom
+## line says what's new, if there's something he can get to and hasn't played (see WhatsNew).
 
 const BIRTHDAY_HAT_COLOURS: Array[Color] = [PaintColours.MAGENTA, PaintColours.CYAN, PaintColours.ORANGE, PaintColours.PURPLE]
 
@@ -9,6 +10,7 @@ const BIRTHDAY_HAT_COLOURS: Array[Color] = [PaintColours.MAGENTA, PaintColours.C
 static var has_cheered_the_birthday: bool = false
 
 var birthday_message: RainbowLogo
+var whats_new_line: RainbowLogo
 
 
 func _ready() -> void:
@@ -23,8 +25,9 @@ func _ready() -> void:
 	add_child(logo)
 	add_child(LogoHopper.new(logo))
 
-	# On a birthday the tiles move up a little to leave room for the message underneath
-	var row: HBoxContainer = make_tile_row(560 if party == Birthday.Party.NONE else 515)
+	var whats_new: String = WhatsNew.title_line() if party == Birthday.Party.NONE else ""
+	# A line underneath (a birthday, or what's new) moves the tiles up a little to leave room
+	var row: HBoxContainer = make_tile_row(560 if party == Birthday.Party.NONE and whats_new == "" else 515)
 	var play: MenuTile = make_tile("Play", "play", PaintColours.ORANGE, Vector2(360, 360))
 	var options: MenuTile = make_tile("Options", "options", PaintColours.BLUE)
 	var quit: MenuTile = make_tile("Quit", "quit", PaintColours.PURPLE)
@@ -41,8 +44,15 @@ func _ready() -> void:
 	# Back from Options lands on Options; otherwise Play
 	first_focus = options if last_choice("title", "play") == "options" else play
 	first_focus.grab_focus_quietly.call_deferred()
+	put_on_new_stickers("title")
 	if party != Birthday.Party.NONE:
 		celebrate(birthday, party)
+	elif whats_new != "":
+		whats_new_line = RainbowLogo.new()
+		whats_new_line.text = whats_new
+		whats_new_line.font_size = 64
+		whats_new_line.position = Vector2(960, 1035)
+		add_child(whats_new_line)
 
 
 func celebrate(birthday: Birthday, party: Birthday.Party) -> void:

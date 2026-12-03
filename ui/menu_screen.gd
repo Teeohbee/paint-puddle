@@ -57,6 +57,13 @@ func make_tile(word: String, icon_kind: String, colour: Color, tile_size: Vector
 	return tile
 
 
+## "New!" stickers on this screen's tiles that lead to something new. The screen is named
+## as in remember_choice ("title", "play_menu", "meadow_difficulty").
+func put_on_new_stickers(screen: String) -> void:
+	for tile in find_children("*", "MenuTile", true, false):
+		tile.has_new_sticker = WhatsNew.leads_somewhere_new(screen, tile.word)
+
+
 ## The purple Back arrow, sized and centred the same on every menu.
 func make_back_tile() -> MenuTile:
 	var tile: MenuTile = make_tile("Back", "back", PaintColours.PURPLE, BACK_TILE_SIZE)
