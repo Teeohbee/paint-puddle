@@ -70,7 +70,9 @@ func problem() -> String:
 		return "no text"
 	match type:
 		"make", "collect":
-			if not can_be_made_in_the_meadow(paint):
+			# A card doesn't know its pack. Make cards can be Medium's, whose meadow has white;
+			# collect cards are only ever Easy's. The pack tests check each pack.
+			if not can_be_made_in_the_meadow(paint, type == "make"):
 				return "unknown paint"
 			var most_drops: int = MOST_THINGS_IN_THE_GRASS - DISTRACTOR_DROP_COUNT
 			if type == "collect" and (count < 1 or count > most_drops):
@@ -198,8 +200,10 @@ func handle(event: Dictionary) -> String:
 	return "ignored"
 
 
-## The meadow only has red, yellow and blue puddles, so no light or dark paints.
-static func can_be_made_in_the_meadow(paint_name: String) -> bool:
+## Easy's meadow has red, yellow and blue puddles, so no light or dark paints. Medium's has a white
+## puddle too, so the light paints as well. Neither has black.
+static func can_be_made_in_the_meadow(paint_name: String, has_white_puddle: bool) -> bool:
 	if not PaintMixing.paint_names().has(paint_name) or paint_name == "clean":
 		return false
-	return PaintMixing.bits_of(paint_name) & PaintMixing.SHADE_BITS == 0
+	var allowed_shades: int = PaintMixing.LIGHT if has_white_puddle else 0
+	return PaintMixing.bits_of(paint_name) & PaintMixing.SHADE_BITS & ~allowed_shades == 0
