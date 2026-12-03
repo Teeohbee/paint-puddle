@@ -1,7 +1,8 @@
 extends GameSuite
 # Meadow Medium: every letter rides a butterfly, looping a figure of eight round where it was put down.
 # Numbers and paint drops stay put, and Easy's letters stay still. A loop never crosses a bush, the rainbow,
-# a puddle or the fountain, and stays inside the meadow: where a full loop won't fit, it shrinks.
+# a puddle or the fountain, and stays inside the meadow: where a full loop won't fit, it shrinks. No two
+# butterflies' paths ever meet, so letters never stack: each flying spot has its own biggest loop.
 
 var meadow
 var runner
@@ -62,10 +63,10 @@ func test_on_easy_letters_stay_still() -> void:
 	check(positions(stones()) == before, "Easy's letters don't move")
 	check(not stones().any(has_butterfly), "and have no butterflies")
 
-func loop_points(home: Vector2, loop: Dictionary) -> Array[Vector2]:
+func loop_points(home: Vector2, loop: Dictionary, samples: int = 200) -> Array[Vector2]:
 	var points: Array[Vector2] = []
-	for step in 200:
-		points.append(home + LetterFlight.loop_offset(TAU * step / 200.0, loop.size, loop.upright))
+	for step in samples:
+		points.append(home + LetterFlight.loop_offset(TAU * step / samples, loop.size, loop.upright))
 	return points
 
 # Checked against the things themselves, not the keep-clear list: a stone's edge never touches them
@@ -97,16 +98,37 @@ func test_no_loop_crosses_anything_or_leaves_the_meadow() -> void:
 			check(LetterFlight.MEADOW_INSIDE.has_point(point), "the loop from %s stays inside the meadow" % spot)
 			check(crossings(point).is_empty(), "the loop from %s crosses %s" % [spot, crossings(point)])
 
+# The loop a letter flies from a flying spot: as big as fits, up to that spot's limit
+func flying_loop(spot: Vector2) -> Dictionary:
+	return LetterFlight.fitted_loop(spot, keep_clear(), TaskRunner.biggest_loop_at(spot))
+
 func test_every_flying_spot_has_room_to_fly() -> void:
 	await open_meadow_on(TaskRunner.MEDIUM, {"type": "spell", "word": "CAT", "text": "?"})
 	for spot in TaskRunner.FLYING_SPOTS:
-		check(LetterFlight.fitted_loop(spot, keep_clear()).size >= LetterFlight.ROOMY_LOOP, "%s has room" % spot)
+		check(flying_loop(spot).size >= LetterFlight.ROOMY_LOOP, "%s has room" % spot)
 	check(TaskRunner.FLYING_SPOTS.size() >= 10, "enough for the longest Medium word, and two spare")
 
 func test_the_open_grass_gets_full_loops() -> void:
 	await open_meadow_on(TaskRunner.MEDIUM, {"type": "spell", "word": "CAT", "text": "?"})
-	var full_loops: int = TaskRunner.FLYING_SPOTS.filter(func(spot): return LetterFlight.fitted_loop(spot, keep_clear()).size == LetterFlight.LOOP_SIZE).size()
-	check(full_loops >= 3, "with no bushes, a few spots have room for a whole loop: %d" % full_loops)
+	var full_loops: int = TaskRunner.FLYING_SPOTS.filter(func(spot): return flying_loop(spot).size == LetterFlight.LOOP_SIZE).size()
+	check(full_loops >= 2, "with no bushes, a few spots have room for a whole loop: %d" % full_loops)
+
+func test_no_two_butterflies_ever_meet() -> void:
+	await open_meadow_on(TaskRunner.MEDIUM, {"type": "spell", "word": "CAT", "text": "?"})
+	var paths: Array = TaskRunner.FLYING_SPOTS.map(func(spot): return loop_points(spot, flying_loop(spot), 48))
+	for first in paths.size():
+		for second in range(first + 1, paths.size()):
+			var closest: float = INF
+			for point in paths[first]:
+				for other_point in paths[second]:
+					closest = minf(closest, point.distance_to(other_point))
+			check(closest >= 2.0 * LetterStone.RADIUS, "the letters from %s and %s never touch: %.0f apart at the closest" % [TaskRunner.FLYING_SPOTS[first], TaskRunner.FLYING_SPOTS[second], closest])
+
+func test_a_flying_letter_keeps_to_its_spots_limit() -> void:
+	await open_meadow_on(TaskRunner.MEDIUM, {"type": "spell", "word": "SANDWICH", "text": "?"})
+	for stone in stones():
+		var flight: LetterFlight = stone.get_children().filter(func(child): return child is LetterFlight)[0]
+		check(flight.loop_size <= TaskRunner.biggest_loop_at(flight.home), "%s from %s: %s" % [stone.value, flight.home, flight.loop_size])
 
 func test_a_loop_that_wont_fit_shrinks() -> void:
 	var fountain := {"centre": Vector2(500, 500), "radius": 150.0}
