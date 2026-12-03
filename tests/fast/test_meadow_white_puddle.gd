@@ -1,7 +1,8 @@
 extends GameSuite
 # Meadow Medium has a white puddle at the bottom left, along the row with the others, so the light paints
-# (pink, sky blue, mint...) can be made there. Easy keeps its three puddles. Nothing is put down on a
-# puddle, and the butterflies still have their ten spots.
+# (pink, sky blue, mint...) can be made there, and no bushes, to keep its busier meadow calm. Easy keeps
+# its three puddles and five bushes. Nothing is put down on a puddle, and the butterflies still have their
+# ten spots.
 
 const MEDIUM_HAS_WHITE: bool = true
 const EASY_HAS_WHITE: bool = false
@@ -20,6 +21,17 @@ func test_medium_has_a_white_puddle_along_the_row() -> void:
 	check(meadow.puddles.keys() == ["red", "yellow", "blue", "white"], "red, yellow, blue and white: %s" % [meadow.puddles.keys()])
 	var white: Vector2 = meadow.puddles.white.position
 	check(white.x < meadow.puddles.red.position.x and white.y >= meadow.puddles.red.position.y, "bottom left, beside red: %s" % white)
+
+func bushes() -> Array:
+	return meadow.find_children("*", "Bush", true, false)
+
+func test_medium_has_no_bushes() -> void:
+	await open_meadow(TaskRunner.MEDIUM)
+	check(bushes().is_empty(), "no bushes: %d" % bushes().size())
+
+func test_easy_keeps_its_five_bushes() -> void:
+	await open_meadow(TaskRunner.EASY)
+	check(bushes().size() == 5, "five bushes: %d" % bushes().size())
 
 func test_easy_keeps_its_three_puddles() -> void:
 	await open_meadow(TaskRunner.EASY)
