@@ -22,6 +22,7 @@ func _ready() -> void:
 	for tile in [back, easy, medium]:
 		tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(tile)
+	put_on_new_stickers(place + "_difficulty")
 	back.chosen.connect(func(): SceneManager.go_to("res://ui/play_menu.tscn"))
 	easy.chosen.connect(choose_difficulty.bind(HillsLevels.EASY))
 	medium.chosen.connect(choose_difficulty.bind(HillsLevels.MEDIUM))

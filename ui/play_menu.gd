@@ -39,6 +39,7 @@ func _ready() -> void:
 		for tile in tiles:
 			grid_row.add_child(tile)
 	link_focus(back, top_row, bottom_row)
+	put_on_new_stickers("play_menu")
 	back.chosen.connect(func(): SceneManager.go_to("res://ui/title_screen.tscn"))
 	var places: Dictionary = {
 		"meadow": [meadow, "res://ui/meadow_difficulty_menu.tscn"],

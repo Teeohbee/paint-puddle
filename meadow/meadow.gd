@@ -39,6 +39,8 @@ var is_celebrating: bool = false
 
 func _ready() -> void:
 	var is_evening: bool = difficulty == TaskRunner.MEDIUM
+	if is_evening:
+		WhatsNew.mark_tried("meadow_medium")
 	var theme: MeadowTheme = MeadowTheme.evening() if is_evening else MeadowTheme.day()
 	Music.play_track("meadow_evening" if is_evening else "meadow")
 	add_to_group("gameplay")
