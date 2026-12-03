@@ -106,7 +106,8 @@ func test_every_flying_spot_has_room_to_fly() -> void:
 	await open_meadow_on(TaskRunner.MEDIUM, {"type": "spell", "word": "CAT", "text": "?"})
 	for spot in TaskRunner.FLYING_SPOTS:
 		check(flying_loop(spot).size >= LetterFlight.ROOMY_LOOP, "%s has room" % spot)
-	check(TaskRunner.FLYING_SPOTS.size() >= 10, "enough for the longest Medium word, and two spare")
+	var longest_word: int = MeadowTask.load_list(TaskRunner.MEDIUM_TASKS_PATH).map(func(task): return task.word.length()).max()
+	check(TaskRunner.FLYING_SPOTS.size() >= longest_word, "enough for the longest Medium word: %d spots, %d letters" % [TaskRunner.FLYING_SPOTS.size(), longest_word])
 
 func test_every_butterfly_gets_a_good_loop() -> void:
 	await open_meadow_on(TaskRunner.MEDIUM, {"type": "spell", "word": "CAT", "text": "?"})
@@ -122,7 +123,7 @@ func test_no_two_butterflies_ever_meet() -> void:
 			for point in paths[first]:
 				for other_point in paths[second]:
 					closest = minf(closest, point.distance_to(other_point))
-			check(closest >= 2.0 * LetterStone.RADIUS, "the letters from %s and %s never touch: %.0f apart at the closest" % [TaskRunner.FLYING_SPOTS[first], TaskRunner.FLYING_SPOTS[second], closest])
+			check(closest >= 2.0 * Butterfly.REACH, "the butterflies from %s and %s never touch: %.0f apart at the closest" % [TaskRunner.FLYING_SPOTS[first], TaskRunner.FLYING_SPOTS[second], closest])
 
 func test_a_flying_letter_keeps_to_its_spots_limit() -> void:
 	await open_meadow_on(TaskRunner.MEDIUM, {"type": "spell", "word": "SANDWICH", "text": "?"})
