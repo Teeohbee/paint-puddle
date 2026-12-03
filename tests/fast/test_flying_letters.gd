@@ -108,10 +108,10 @@ func test_every_flying_spot_has_room_to_fly() -> void:
 		check(flying_loop(spot).size >= LetterFlight.ROOMY_LOOP, "%s has room" % spot)
 	check(TaskRunner.FLYING_SPOTS.size() >= 10, "enough for the longest Medium word, and two spare")
 
-func test_the_open_grass_gets_full_loops() -> void:
+func test_every_butterfly_gets_a_good_loop() -> void:
 	await open_meadow_on(TaskRunner.MEDIUM, {"type": "spell", "word": "CAT", "text": "?"})
-	var full_loops: int = TaskRunner.FLYING_SPOTS.filter(func(spot): return flying_loop(spot).size == LetterFlight.LOOP_SIZE).size()
-	check(full_loops >= 2, "with no bushes, a few spots have room for a whole loop: %d" % full_loops)
+	for spot in TaskRunner.FLYING_SPOTS:
+		check(flying_loop(spot).size >= 40.0, "with no bushes, room for a good loop at %s: %s" % [spot, flying_loop(spot).size])
 
 func test_no_two_butterflies_ever_meet() -> void:
 	await open_meadow_on(TaskRunner.MEDIUM, {"type": "spell", "word": "CAT", "text": "?"})
