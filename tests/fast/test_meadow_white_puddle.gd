@@ -49,7 +49,7 @@ func test_nothing_is_put_down_on_a_puddle() -> void:
 			spots.append_array(TaskRunner.FLYING_SPOTS)
 		for spot in spots:
 			for puddle in meadow.puddles.values():
-				check(spot.distance_to(puddle.position) >= TaskRunner.ROOM_BETWEEN_SPOTS, "%s keeps off the %s puddle on %s" % [spot, puddle.paint_name, difficulty])
+				check(spot.distance_to(puddle.position) >= TaskRunner.ROOM_FROM_A_PUDDLE, "%s keeps off the %s puddle on %s" % [spot, puddle.paint_name, difficulty])
 		check(meadow.task_runner.free_spots().size() >= MeadowTask.MOST_THINGS_IN_THE_GRASS, "room for every number: %d" % meadow.task_runner.free_spots().size())
 
 func test_easy_puts_things_where_it_always_did() -> void:
