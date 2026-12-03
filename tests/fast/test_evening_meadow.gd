@@ -48,7 +48,7 @@ func test_the_evening_tune_is_calmer() -> void:
 func test_every_paint_shows_up_on_the_evening_grass() -> void:
 	var evening := MeadowTheme.evening()
 	for paint_name in PaintMixing.paint_names():
-		if not MeadowTask.can_be_made_in_the_meadow(paint_name):
+		if not MeadowTask.can_be_made_in_the_meadow(paint_name, TaskRunner.MEDIUM):
 			continue
 		var paint: Color = PaintMixing.colour_of(paint_name)
 		for grass in [evening.grass_top, evening.grass_bottom]:
