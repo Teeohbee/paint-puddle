@@ -15,6 +15,10 @@ const PUDDLE_LAYOUT: Dictionary = {
 	"yellow": Vector2(960, 900),
 	"blue": Vector2(1450, 830),
 }
+## Medium's meadow adds white, at the end of the row in the bottom-left corner.
+const MEDIUM_PUDDLES: Dictionary = {
+	"white": Vector2(175, 915),
+}
 const FOUNTAIN_POSITION: Vector2 = Vector2(240, 600)
 const RAINBOW_CENTRE: Vector2 = Vector2(960, 500)
 
@@ -45,7 +49,7 @@ func _ready() -> void:
 	spelled_things.name = "SpelledThings"
 	spelled_things.keep_clear_of(RAINBOW_CENTRE + Vector2(0, -60), RainbowBoard.OUTER_RADIUS + 60)
 	spelled_things.keep_clear_of(FOUNTAIN_POSITION, 150)
-	for puddle_position in PUDDLE_LAYOUT.values():
+	for puddle_position in puddle_layout().values():
 		spelled_things.keep_clear_of(puddle_position, 150)
 	for bush_details in BUSH_LAYOUT:
 		spelled_things.keep_clear_of(bush_details.position, bush_details.radius + 50)
@@ -54,10 +58,10 @@ func _ready() -> void:
 	rainbow.pot_entered.connect(on_pot_entered)
 	rainbow.rainbow_finished.connect(celebrate)
 	add_child(rainbow)
-	for paint_name in PUDDLE_LAYOUT:
+	for paint_name in puddle_layout():
 		var puddle: PaintPuddle = PaintPuddle.new()
 		puddle.paint_name = paint_name
-		puddle.position = PUDDLE_LAYOUT[paint_name]
+		puddle.position = puddle_layout()[paint_name]
 		puddle.blob_entered.connect(on_puddle_entered)
 		add_child(puddle)
 		puddles[paint_name] = puddle
@@ -111,6 +115,7 @@ func _ready() -> void:
 	task_runner.difficulty = difficulty
 	task_runner.letters_fly = difficulty == TaskRunner.MEDIUM
 	task_runner.places_to_keep_clear = places_for_flying_letters_to_keep_clear()
+	task_runner.puddle_positions.assign(puddle_layout().values())
 	task_runner.blob_to_keep_clear_of = blob
 	task_runner.word_came_to_life.connect(bring_word_to_life)
 	task_runner.task_started.connect(on_task_started)
@@ -119,6 +124,14 @@ func _ready() -> void:
 	var pause_menu: PauseMenu = PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
+
+
+## Where each puddle goes: Easy's three, and white as well in Medium.
+static func puddle_layout() -> Dictionary:
+	var layout: Dictionary = PUDDLE_LAYOUT.duplicate()
+	if difficulty == TaskRunner.MEDIUM:
+		layout.merge(MEDIUM_PUDDLES)
+	return layout
 
 
 func on_puddle_entered(puddle: PaintPuddle) -> void:

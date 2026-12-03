@@ -24,7 +24,7 @@ const RED_PAINT_TASK_INDEX: int = 0
 const WASH_TASK_INDEX: int = 1
 ## Nothing new appears this close to the blob, or it would be picked for free.
 const CLEAR_DISTANCE_FROM_BLOB: float = 150.0
-## Clear patches of grass where stones and drops can go.
+## Clear patches of grass where stones and drops can go, unless a puddle is there (free_spots).
 const FREE_SPOTS: Array[Vector2] = [
 	Vector2(200, 420), Vector2(1720, 450), Vector2(715, 800), Vector2(1205, 800),
 	Vector2(200, 900), Vector2(1720, 900), Vector2(430, 200), Vector2(1490, 200),
@@ -37,11 +37,14 @@ var difficulty: String = EASY## Medium's flying letters start here: the roomiest
 ## other, for a figure of eight that clears the rainbow, pots, puddles,
 ## fountain and bushes (found by search, .tmp_test/probe_flying_spots.gd).
 ## Ten: eight for Medium's longest words, and two spare for when the blob is
-## in the way. The meadow is crowded, so most loops are smaller than 90.
+## in the way. The meadow is crowded, so most loops are smaller than 90. (530, 270) replaced
+## (190, 840) when Medium's white puddle took that corner (.tmp_test/probe_new_flying_spot.gd).
 const FLYING_SPOTS: Array[Vector2] = [
-	Vector2(1630, 460), Vector2(450, 400), Vector2(1450, 360), Vector2(190, 840), Vector2(1650, 840),
+	Vector2(1630, 460), Vector2(450, 400), Vector2(1450, 360), Vector2(530, 270), Vector2(1650, 840),
 	Vector2(250, 400), Vector2(1190, 840), Vector2(730, 840), Vector2(430, 600), Vector2(1490, 620),
 ]
+## How far a stone keeps from a puddle's middle: its splat, the stone, and a little grass between.
+const ROOM_FROM_A_PUDDLE: float = PaintPuddle.RADIUS + LetterStone.RADIUS + 20.0
 ## A free spot this close to a flying spot is too close to use as well.
 const ROOM_BETWEEN_SPOTS: float = 150.0
 
@@ -58,6 +61,8 @@ var blob_to_keep_clear_of: Node2D
 var letters_fly: bool = false
 ## What a flying letter's loop keeps clear of: {"centre", "radius"} each.
 var places_to_keep_clear: Array[Dictionary] = []
+## Where this meadow's puddles are, so nothing is put down on one. Medium's white puddle takes a free spot.
+var puddle_positions: Array[Vector2] = []
 var loop_size_at: Dictionary = {}
 
 
@@ -160,7 +165,7 @@ func put_things_in_the_grass() -> void:
 	if letters_fly and has_letters():
 		spots = spots_for_flying_letters()
 	else:
-		spots = spots_away_from_the_blob(FREE_SPOTS)
+		spots = spots_away_from_the_blob(free_spots())
 		spots.shuffle()
 	var delay: float = 0.4
 	for value in current_task.stone_values():
@@ -208,7 +213,7 @@ func has_letters() -> bool:
 func spots_for_flying_letters() -> Array[Vector2]:
 	var flying: Array[Vector2] = spots_away_from_the_blob(FLYING_SPOTS)
 	flying.shuffle()
-	var fallback: Array[Vector2] = spots_away_from_the_blob(FREE_SPOTS).filter(func(spot: Vector2) -> bool:
+	var fallback: Array[Vector2] = spots_away_from_the_blob(free_spots()).filter(func(spot: Vector2) -> bool:
 		return FLYING_SPOTS.all(func(flying_spot: Vector2) -> bool: return spot.distance_to(flying_spot) >= ROOM_BETWEEN_SPOTS))
 	fallback.sort_custom(func(a: Vector2, b: Vector2) -> bool: return room_to_fly(a) < room_to_fly(b))
 	return fallback + flying
@@ -219,6 +224,12 @@ func room_to_fly(spot: Vector2) -> float:
 	if not loop_size_at.has(spot):
 		loop_size_at[spot] = LetterFlight.fitted_loop(spot, places_to_keep_clear).size
 	return loop_size_at[spot]
+
+
+## The free spots that no puddle is on.
+func free_spots() -> Array[Vector2]:
+	return FREE_SPOTS.filter(func(spot: Vector2) -> bool:
+		return puddle_positions.all(func(puddle: Vector2) -> bool: return spot.distance_to(puddle) >= ROOM_FROM_A_PUDDLE))
 
 
 func spots_away_from_the_blob(all_spots: Array[Vector2] = FREE_SPOTS) -> Array[Vector2]:

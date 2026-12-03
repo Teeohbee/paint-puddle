@@ -3,6 +3,8 @@ extends GameSuite
 # (pink, sky blue, mint...) can be made there. Easy keeps its three puddles. Nothing is put down on a
 # puddle, and the butterflies still have their ten spots.
 
+const MEDIUM_HAS_WHITE: bool = true
+const EASY_HAS_WHITE: bool = false
 const LIGHT_PAINTS: Array[String] = ["pink", "lemon", "sky blue", "peach", "mint", "lilac", "light brown"]
 
 var meadow
@@ -31,15 +33,15 @@ func test_red_and_white_make_pink() -> void:
 
 func test_the_light_paints_can_be_made_only_in_medium() -> void:
 	for paint in LIGHT_PAINTS:
-		check(MeadowTask.can_be_made_in_the_meadow(paint, TaskRunner.MEDIUM), "%s can be made in Medium" % paint)
-		check(not MeadowTask.can_be_made_in_the_meadow(paint, TaskRunner.EASY), "but not in Easy: %s" % paint)
+		check(MeadowTask.can_be_made_in_the_meadow(paint, MEDIUM_HAS_WHITE), "%s can be made in Medium" % paint)
+		check(not MeadowTask.can_be_made_in_the_meadow(paint, EASY_HAS_WHITE), "but not in Easy: %s" % paint)
 	for paint in ["dark blue", "dark red", "black", "grey"]:
-		check(not MeadowTask.can_be_made_in_the_meadow(paint, TaskRunner.MEDIUM), "there's no black puddle: %s" % paint)
+		check(not MeadowTask.can_be_made_in_the_meadow(paint, MEDIUM_HAS_WHITE), "there's no black puddle: %s" % paint)
 
 func test_every_easy_card_can_be_made_in_easy() -> void:
 	for task in MeadowTask.load_list(TaskRunner.TASKS_PATH):
 		if task.type in ["make", "collect"]:
-			check(MeadowTask.can_be_made_in_the_meadow(task.paint, TaskRunner.EASY), "%s on Easy" % task.paint)
+			check(MeadowTask.can_be_made_in_the_meadow(task.paint, EASY_HAS_WHITE), "%s on Easy" % task.paint)
 
 func test_nothing_is_put_down_on_a_puddle() -> void:
 	for difficulty in [TaskRunner.EASY, TaskRunner.MEDIUM]:
