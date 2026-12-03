@@ -103,6 +103,11 @@ func test_every_flying_spot_has_room_to_fly() -> void:
 		check(LetterFlight.fitted_loop(spot, keep_clear()).size >= LetterFlight.ROOMY_LOOP, "%s has room" % spot)
 	check(TaskRunner.FLYING_SPOTS.size() >= 10, "enough for the longest Medium word, and two spare")
 
+func test_the_open_grass_gets_full_loops() -> void:
+	await open_meadow_on(TaskRunner.MEDIUM, {"type": "spell", "word": "CAT", "text": "?"})
+	var full_loops: int = TaskRunner.FLYING_SPOTS.filter(func(spot): return LetterFlight.fitted_loop(spot, keep_clear()).size == LetterFlight.LOOP_SIZE).size()
+	check(full_loops >= 3, "with no bushes, a few spots have room for a whole loop: %d" % full_loops)
+
 func test_a_loop_that_wont_fit_shrinks() -> void:
 	var fountain := {"centre": Vector2(500, 500), "radius": 150.0}
 	var open_grass: Dictionary = LetterFlight.fitted_loop(Vector2(900, 500), [fountain])
