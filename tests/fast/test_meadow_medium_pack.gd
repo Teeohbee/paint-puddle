@@ -1,7 +1,8 @@
 extends GameSuite
 # Medium's own cards, data/tasks_medium.json: harder words, each coming to life as a picture for the Book, lots of bigger sums with
-# close choices, and rainbows as a breather, half of them painted in order. No collect, make, visit or change
-# cards: those are Easy's, and too easy for Medium.
+# close choices, rainbows as a breather, half of them painted in order, and "Make this colour!" cards: a swatch or
+# a riddle, never the colour's name, for the light paints the white puddle opens (and brown). No collect, visit or
+# change cards: those are Easy's, and too easy for Medium.
 
 const PACK := "res://data/tasks_medium.json"
 
@@ -74,9 +75,42 @@ func test_riddles_and_pictures_as_well_as_spell_cards() -> void:
 	check(clues * 4 >= pictured.size(), "about a third are picture clues: %d of %d" % [clues, pictured.size()])
 	check(riddles * 4 >= pictured.size(), "about a third are riddles: %d of %d" % [riddles, pictured.size()])
 
-func test_only_spell_sum_and_rainbow_cards() -> void:
+func test_only_spell_sum_rainbow_and_make_cards() -> void:
 	for task in medium():
-		check(["spell", "sum", "rainbow"].has(task.type), "no %s cards in Medium: %s" % [task.type, task.text])
+		check(["spell", "sum", "rainbow", "make"].has(task.type), "no %s cards in Medium: %s" % [task.type, task.text])
+
+func makes() -> Array[MeadowTask]:
+	return medium().filter(func(task): return task.type == "make")
+
+## The paints only Medium's white puddle can make, by mixing it with something (white on its own is no puzzle).
+func light_paints() -> Array[String]:
+	var paints: Array[String] = []
+	for paint in PaintMixing.paint_names():
+		if paint != "white" and MeadowTask.can_be_made_in_the_meadow(paint, true) and not MeadowTask.can_be_made_in_the_meadow(paint, false):
+			paints.append(paint)
+	return paints
+
+func is_riddle(task: MeadowTask) -> bool:
+	return task.text.contains("the colour of")
+
+func test_a_make_card_never_names_its_colour() -> void:
+	for task in makes():
+		var text := task.text.to_lower()
+		check(not text.contains(task.paint), "%s card names it: %s" % [task.paint, task.text])
+		check(not text.contains(PaintMixing.DISPLAY_NAMES.get(task.paint, task.paint)), "%s card names it: %s" % [task.paint, task.text])
+
+func test_every_make_colour_takes_some_mixing() -> void:
+	check(light_paints().size() == 7, "white opens seven light paints: %s" % [light_paints()])
+	for task in makes():
+		check(MeadowTask.can_be_made_in_the_meadow(task.paint, true), "%s can be made in Medium" % task.paint)
+		check(light_paints().has(task.paint) or task.paint == "brown", "%s needs white, or all three" % task.paint)
+
+func test_every_light_paint_has_a_swatch() -> void:
+	for paint in light_paints() + ["brown"]:
+		check(makes().any(func(task): return task.paint == paint and not is_riddle(task)), "a swatch card for %s" % paint)
+
+func test_a_couple_of_colour_riddles() -> void:
+	check(makes().filter(is_riddle).size() >= 2, "riddles: %d" % makes().filter(is_riddle).size())
 
 func test_lots_of_sums() -> void:
 	check(count_of(medium(), "sum") >= 25, "plenty of tricky sums: %d" % count_of(medium(), "sum"))
