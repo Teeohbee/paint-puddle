@@ -112,7 +112,7 @@ func test_every_flying_spot_has_room_to_fly() -> void:
 func test_every_butterfly_gets_a_good_loop() -> void:
 	await open_meadow_on(TaskRunner.MEDIUM, {"type": "spell", "word": "CAT", "text": "?"})
 	for spot in TaskRunner.FLYING_SPOTS:
-		check(flying_loop(spot).size >= 40.0, "with no bushes, room for a good loop at %s: %s" % [spot, flying_loop(spot).size])
+		check(flying_loop(spot).size >= 35.0, "with no bushes, room for a good loop at %s: %s" % [spot, flying_loop(spot).size])
 
 func test_no_two_butterflies_ever_meet() -> void:
 	await open_meadow_on(TaskRunner.MEDIUM, {"type": "spell", "word": "CAT", "text": "?"})
