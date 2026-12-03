@@ -47,9 +47,9 @@ static func is_inside(point: Vector2, place: Dictionary) -> bool:
 	return point.distance_to(place.centre) < place.radius
 
 
-## The biggest loop that fits here, as {"size", "upright"}. Size 0 stays still.
-static func fitted_loop(home_spot: Vector2, places_to_keep_clear: Array) -> Dictionary:
-	var size: float = LOOP_SIZE
+## The biggest loop that fits here, up to biggest_size, as {"size", "upright"}. Size 0 stays still.
+static func fitted_loop(home_spot: Vector2, places_to_keep_clear: Array, biggest_size: float = LOOP_SIZE) -> Dictionary:
+	var size: float = biggest_size
 	while size > 0.0:
 		for upright in [false, true]:
 			if loop_fits(home_spot, size, upright, places_to_keep_clear):
@@ -58,9 +58,9 @@ static func fitted_loop(home_spot: Vector2, places_to_keep_clear: Array) -> Dict
 	return {"size": 0.0, "upright": false}
 
 
-func _init(home_spot: Vector2, places_to_keep_clear: Array) -> void:
+func _init(home_spot: Vector2, places_to_keep_clear: Array, biggest_size: float = LOOP_SIZE) -> void:
 	home = home_spot
-	var loop: Dictionary = fitted_loop(home_spot, places_to_keep_clear)
+	var loop: Dictionary = fitted_loop(home_spot, places_to_keep_clear, biggest_size)
 	loop_size = loop.size
 	is_upright = loop.upright
 

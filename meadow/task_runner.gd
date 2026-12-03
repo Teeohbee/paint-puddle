@@ -33,16 +33,19 @@ const FREE_SPOTS: Array[Vector2] = [
 ]
 
 ## EASY or MEDIUM. Set before the runner joins the tree.
-var difficulty: String = EASY## Medium's flying letters start here: the roomiest spots, apart from each
-## other, for a figure of eight that clears the rainbow, pots, puddles,
-## fountain and bushes (found by search, .tmp_test/probe_flying_spots.gd).
-## Ten: eight for Medium's longest words, and two spare for when the blob is
-## in the way. The meadow is crowded, so most loops are smaller than 90. (530, 270) replaced
-## (190, 840) when Medium's white puddle took that corner (.tmp_test/probe_new_flying_spot.gd).
+var difficulty: String = EASY## Medium's flying letters start here, each with the biggest loop it may fly, picked together so no two
+## butterflies ever touch wings (Butterfly.REACH). Found by search (.tmp_test/probe_medium_spots.gd) once
+## Medium lost its bushes and gained a white puddle. Eight, for KANGAROO and SANDWICH, Medium's longest
+## words: ten that never touch only fit with tiny loops. If the blob is in the way of a spot, a letter
+## starts on a free spot instead (spots_for_flying_letters).
 const FLYING_SPOTS: Array[Vector2] = [
-	Vector2(1630, 460), Vector2(450, 400), Vector2(1450, 360), Vector2(530, 270), Vector2(1650, 840),
-	Vector2(250, 400), Vector2(1190, 840), Vector2(730, 840), Vector2(430, 600), Vector2(1490, 620),
+	Vector2(190, 340), Vector2(470, 360), Vector2(710, 860), Vector2(1210, 860),
+	Vector2(1430, 300), Vector2(1530, 560), Vector2(1690, 820), Vector2(1730, 320),
 ]
+const BIGGEST_LOOP_AT: Dictionary = {
+	Vector2(190, 340): 45.0, Vector2(470, 360): 45.0, Vector2(710, 860): 45.0, Vector2(1210, 860): 45.0,
+	Vector2(1430, 300): 45.0, Vector2(1530, 560): 45.0, Vector2(1690, 820): 45.0, Vector2(1730, 320): 35.0,
+}
 ## How far a stone keeps from a puddle's middle: its splat, the stone, and a little grass between.
 const ROOM_FROM_A_PUDDLE: float = PaintPuddle.RADIUS + LetterStone.RADIUS + 20.0
 ## A free spot this close to a flying spot is too close to use as well.
@@ -198,7 +201,7 @@ func give_wings(stone: LetterStone) -> void:
 	var butterfly: Butterfly = Butterfly.new()
 	butterfly.colour = stone.paint_colour
 	stone.add_child(butterfly)
-	var flight: LetterFlight = LetterFlight.new(stone.position, places_to_keep_clear)
+	var flight: LetterFlight = LetterFlight.new(stone.position, places_to_keep_clear, biggest_loop_at(stone.position))
 	stone.add_child(flight)
 	stone.position = flight.start_position()
 
@@ -222,7 +225,7 @@ func spots_for_flying_letters() -> Array[Vector2]:
 ## How big a loop fits at a spot. Remembered: the meadow doesn't change.
 func room_to_fly(spot: Vector2) -> float:
 	if not loop_size_at.has(spot):
-		loop_size_at[spot] = LetterFlight.fitted_loop(spot, places_to_keep_clear).size
+		loop_size_at[spot] = LetterFlight.fitted_loop(spot, places_to_keep_clear, biggest_loop_at(spot)).size
 	return loop_size_at[spot]
 
 
@@ -230,6 +233,10 @@ func room_to_fly(spot: Vector2) -> float:
 func free_spots() -> Array[Vector2]:
 	return FREE_SPOTS.filter(func(spot: Vector2) -> bool:
 		return puddle_positions.all(func(puddle: Vector2) -> bool: return spot.distance_to(puddle) >= ROOM_FROM_A_PUDDLE))
+
+
+static func biggest_loop_at(spot: Vector2) -> float:
+	return BIGGEST_LOOP_AT.get(spot, LetterFlight.LOOP_SIZE)
 
 
 func spots_away_from_the_blob(all_spots: Array[Vector2] = FREE_SPOTS) -> Array[Vector2]:

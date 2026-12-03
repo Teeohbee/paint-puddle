@@ -5,6 +5,9 @@ extends Node2D
 ## peeping over the top. From the steering prototype, wings a quarter smaller.
 
 const WING_SCALE: float = 0.75
+## How far the wings reach from the stone's centre, at the widest (sideways, wings open). Two
+## butterflies this far apart, twice over, never touch.
+const REACH: float = 80.0
 
 var colour: Color = PaintColours.PURPLE
 var flap_time: float = randf() * TAU
