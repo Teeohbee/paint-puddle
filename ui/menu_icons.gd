@@ -18,6 +18,9 @@ static func draw_icon(canvas: CanvasItem, kind: String, centre: Vector2, size: f
 		"options": draw_cog(canvas, centre, size, colour)
 		"quit": draw_door(canvas, centre, size, colour)
 		"meadow": draw_flower(canvas, centre, size, colour)
+		"meadow_evening":
+			draw_flower(canvas, centre + Vector2(-size * 0.14, size * 0.06), size * 0.88, colour)
+			draw_crescent_moon(canvas, centre + Vector2(size * 0.34, -size * 0.3), size * 0.22, colour)
 		"paint": draw_brush(canvas, centre, size, colour)
 		"splat": draw_splat(canvas, centre, size, colour)
 		"hills": draw_hills(canvas, centre, size, colour)
@@ -87,6 +90,22 @@ static func draw_flower(canvas: CanvasItem, centre: Vector2, size: float, colour
 			- Vector2(0, size * 0.08)
 		canvas.draw_circle(petal_centre, size * 0.16, colour)
 	canvas.draw_circle(centre - Vector2(0, size * 0.08), size * 0.12, PaintColours.YELLOW)
+
+
+## A crescent moon, lit on the left: the circle with an equal one, up and to the right, taken out of it.
+static func draw_crescent_moon(canvas: CanvasItem, centre: Vector2, radius: float, colour: Color) -> void:
+	var cut_offset: Vector2 = Vector2(0.75, -0.35) * radius
+	var half_angle: float = acos(cut_offset.length() / (2.0 * radius))
+	var facing: float = cut_offset.angle()
+	var points: PackedVector2Array = []
+	var steps: int = 24
+	for step in steps + 1:
+		var angle: float = facing + half_angle + (TAU - 2.0 * half_angle) * step / steps
+		points.append(centre + Vector2.from_angle(angle) * radius)
+	for step in range(1, steps):
+		var angle: float = facing + PI + half_angle - 2.0 * half_angle * step / steps
+		points.append(centre + cut_offset + Vector2.from_angle(angle) * radius)
+	canvas.draw_colored_polygon(points, colour)
 
 
 ## A globe: a ringed ball with a meridian, an equator and two land patches.

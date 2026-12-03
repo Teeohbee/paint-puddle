@@ -33,6 +33,12 @@ func test_the_screen_is_called_meadow_with_easy_and_medium() -> void:
 	check(labels.has("Meadow"), "the heading says Meadow: %s" % [labels])
 	check(tile("Easy") != null and tile("Medium") != null and tile("Back") != null, "Back, Easy and Medium")
 
+# Medium is the evening Meadow: its tile has the flower with a moon, so it isn't Easy's tile twice
+func test_medium_has_the_evening_flower() -> void:
+	await open_difficulty_menu()
+	check(tile("Easy").icon_kind == "meadow", "Easy has the flower")
+	check(tile("Medium").icon_kind == "meadow_evening", "Medium has the evening flower: " + tile("Medium").icon_kind)
+
 func test_medium_is_locked_on_a_new_save() -> void:
 	await open_difficulty_menu()
 	check(tile("Medium").is_locked, "Medium is locked")

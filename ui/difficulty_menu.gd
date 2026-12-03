@@ -17,7 +17,9 @@ func _ready() -> void:
 	var row: HBoxContainer = make_tile_row(400, 60)
 	var back: MenuTile = make_back_tile()
 	var easy: MenuTile = make_tile("Easy", place, PaintColours.GREEN, DIFFICULTY_TILE_SIZE)
-	var medium: MenuTile = make_tile("Medium", place, PaintColours.ORANGE, DIFFICULTY_TILE_SIZE)
+	# The Meadow's Medium is the evening Meadow: the flower with a moon
+	var medium_icon: String = "meadow_evening" if place == "meadow" else place
+	var medium: MenuTile = make_tile("Medium", medium_icon, PaintColours.ORANGE, DIFFICULTY_TILE_SIZE)
 	medium.is_locked = not is_medium_unlocked()
 	for tile in [back, easy, medium]:
 		tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
