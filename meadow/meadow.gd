@@ -51,7 +51,7 @@ func _ready() -> void:
 	spelled_things.keep_clear_of(FOUNTAIN_POSITION, 150)
 	for puddle_position in puddle_layout().values():
 		spelled_things.keep_clear_of(puddle_position, 150)
-	for bush_details in BUSH_LAYOUT:
+	for bush_details in bush_layout():
 		spelled_things.keep_clear_of(bush_details.position, bush_details.radius + 50)
 	rainbow = RainbowBoard.new()
 	rainbow.position = RAINBOW_CENTRE
@@ -77,7 +77,7 @@ func _ready() -> void:
 	things_on_the_grass.y_sort_enabled = true
 	add_child(things_on_the_grass)
 	things_on_the_grass.add_child(spelled_things)
-	for bush_details in BUSH_LAYOUT:
+	for bush_details in bush_layout():
 		var bush: Bush = Bush.new()
 		bush.position = bush_details.position
 		bush.radius = bush_details.radius
@@ -124,6 +124,14 @@ func _ready() -> void:
 	var pause_menu: PauseMenu = PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
+
+
+## The bushes in this meadow: Easy's five, and none in Medium, whose flying letters and extra puddle
+## make it busy enough.
+static func bush_layout() -> Array[Dictionary]:
+	if difficulty == TaskRunner.MEDIUM:
+		return []
+	return BUSH_LAYOUT
 
 
 ## Where each puddle goes: Easy's three, and white as well in Medium.

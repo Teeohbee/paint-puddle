@@ -82,7 +82,7 @@ func crossings(point: Vector2) -> Array[String]:
 			found.append("the %s puddle" % puddle.paint_name)
 	if point.distance_to(meadow.fountain.position) < Fountain.POOL_RADIUS + 14 + stone:
 		found.append("the fountain")
-	for bush in MeadowScript.BUSH_LAYOUT:
+	for bush in MeadowScript.bush_layout():
 		if point.distance_to(bush.position) < bush.radius + stone:
 			found.append("a bush")
 	return found
