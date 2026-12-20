@@ -124,3 +124,30 @@ func test_shell_flow() -> void:
 	check(get_tree().paused and not pause_menu.unplugged_notice.visible, "plugging back in shows the pause menu")
 	check(focused_word() == "Play on", "ready to play on")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://shell_flow_check.json"))
+
+
+func test_space_post_from_play_menu() -> void:
+	get_tree().change_scene_to_file("res://ui/play_menu.tscn")
+	check(await wait_for_scene("PlayMenu"), "the play menu opens")
+	var space_post: MenuTile
+	for tile in get_tree().current_scene.find_children("*", "MenuTile", true, false):
+		if tile.word == "Space Post":
+			space_post = tile
+	check((space_post != null) == OS.is_debug_build(), "Space Post is available only in debug builds")
+	if space_post == null:
+		return
+	var map: MenuTile
+	for tile in get_tree().current_scene.find_children("*", "MenuTile", true, false):
+		if tile.word == "Map":
+			map = tile
+	map.grab_focus()
+	for i in 4:
+		await press("ui_right")
+	check(focused_word() == "Space Post", "the controller can reach Space Post")
+	await press("ui_accept")
+	check(await wait_for_scene("SpacePost"), "Space Post opens from the play menu")
+	await press("pause")
+	check(get_tree().paused, "Space Post can be paused")
+	await press("ui_left")
+	await press("ui_accept")
+	check(await wait_for_scene("TitleScreen"), "Home returns from Space Post to the title")

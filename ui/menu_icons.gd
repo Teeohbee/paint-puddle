@@ -24,6 +24,7 @@ static func draw_icon(canvas: CanvasItem, kind: String, centre: Vector2, size: f
 		"paint": draw_brush(canvas, centre, size, colour)
 		"splat": draw_splat(canvas, centre, size, colour)
 		"hills": draw_hills(canvas, centre, size, colour)
+		"space_post": draw_space_post(canvas, centre, size, colour)
 		"map": draw_globe(canvas, centre, size, colour)
 		"clock": draw_clock(canvas, centre, size, colour)
 		"restart": draw_restart(canvas, centre, size, colour)
@@ -323,3 +324,11 @@ static func draw_picture(canvas: CanvasItem, picture: String, centre: Vector2, s
 		canvas.draw_set_transform(centre + Vector2(0, -ThingDrawings.GROUND_Y * 0.3 * scale), 0.0, Vector2(scale, scale))
 		ThingDrawings.draw(canvas, picture.trim_prefix("thing:"))
 		canvas.draw_set_transform(Vector2.ZERO)
+
+
+static func draw_space_post(canvas: CanvasItem, centre: Vector2, size: float, colour: Color) -> void:
+	canvas.draw_line(centre - Vector2(size * 0.22, 0), centre - Vector2(size * 0.55, -size * 0.2), colour, size * 0.13, true)
+	canvas.draw_circle(centre, size * 0.32, colour)
+	canvas.draw_circle(centre + Vector2(-size * 0.1, -size * 0.03), size * 0.035, PaintColours.INK)
+	canvas.draw_circle(centre + Vector2(size * 0.1, -size * 0.03), size * 0.035, PaintColours.INK)
+	canvas.draw_arc(centre + Vector2(0, size * 0.03), size * 0.1, 0.2, PI - 0.2, 20, PaintColours.INK, size * 0.025, true)

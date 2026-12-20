@@ -1,6 +1,7 @@
 extends Node2D
 
 const PlanetBody := preload("bop/planet.gd")
+const BopBody := preload("bop/bop.gd")
 const ATLAS_TILE := 384
 const ATLAS_COLUMNS := 5
 const ATLAS_SPACING := 4.6
@@ -140,6 +141,7 @@ var stars := PackedVector2Array()
 var camera: Camera2D
 var hud: Control
 var planet_atlas: SubViewport
+var bop_view: SubViewport
 
 
 func _ready() -> void:
@@ -168,6 +170,8 @@ func _ready() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.draw.connect(_draw_hud)
 	_build_planet_atlas()
+	_build_bop()
+	add_child(PauseMenu.new())
 	layer.add_child(hud)
 	_restart()
 
@@ -200,6 +204,27 @@ func _build_planet_atlas() -> void:
 		body.position = Vector3(i % ATLAS_COLUMNS - 2, 1 - i / ATLAS_COLUMNS, 0) * ATLAS_SPACING
 		planet_atlas.add_child(body)
 		body.build_body(WORLDS[i])
+
+
+func _build_bop() -> void:
+	bop_view = SubViewport.new()
+	bop_view.size = Vector2i(384, 384)
+	bop_view.own_world_3d = true
+	bop_view.transparent_bg = true
+	bop_view.msaa_3d = Viewport.MSAA_2X
+	bop_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(bop_view)
+	var lens := Camera3D.new()
+	lens.projection = Camera3D.PROJECTION_ORTHOGONAL
+	lens.size = 3.0
+	lens.position.z = 12.0
+	bop_view.add_child(lens)
+	lens.make_current()
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-35, -30, 0)
+	light.light_energy = 1.3
+	bop_view.add_child(light)
+	bop_view.add_child(BopBody.new())
 
 
 func _draw_planet(canvas: CanvasItem, index: int, centre: Vector2, radius: float) -> void:
@@ -459,23 +484,18 @@ func _draw() -> void:
 
 
 func _draw_ship() -> void:
-	var f := Vector2.from_angle(heading)
-	var side := f.orthogonal()
-	if thrusting > 0.05:
-		var flame := (30.0 + 40.0 * thrusting) * (1.8 if boosting else 1.0)
-		draw_colored_polygon(PackedVector2Array([
-			ship_pos - f * 22.0 + side * 9.0,
-			ship_pos - f * (22.0 + flame),
-			ship_pos - f * 22.0 - side * 9.0,
-		]), Color(0.5, 0.8, 1) if boosting else Color(1, 0.6, 0.2))
-	draw_set_transform_matrix(Transform2D(heading, Vector2(1.5, 1.0), 0.0, ship_pos))
-	draw_circle(Vector2.ZERO, 23.0, Color("#fff2cf"), true, -1.0, true)
-	draw_set_transform(ship_pos, heading)
-	draw_colored_polygon(PackedVector2Array([Vector2(-7, -15), Vector2(-25, -27),
-		Vector2(-21, -8), Vector2(-21, 8), Vector2(-25, 27), Vector2(-7, 15)]), Color("#ff6fa6"))
-	draw_circle(Vector2(12, 0), 11, Color("#2a8cff"), true, -1.0, true)
-	draw_circle(Vector2(15, -4), 4, Color("#bff7ff"), true, -1.0, true)
-	draw_set_transform(Vector2.ZERO)
+	var direction := Vector2.from_angle(heading)
+	var side := direction.orthogonal()
+	var length := 65.0 + 70.0 * thrusting * (1.6 if boosting else 1.0)
+	for i in 3:
+		var spread := float(i - 1) * 0.18
+		var colour := Color("#2e9dff") if i == 1 else Color("#98d5ff")
+		var start := ship_pos - direction * 15.0 + side * spread * 30.0
+		var end := ship_pos - direction * length + side * spread * length
+		draw_line(start, end, colour, 12.0 if i == 1 else 4.0, true)
+	draw_circle(ship_pos, 40.0, Color(1.0, 0.8, 0.4, 0.12), true, -1.0, true)
+	if bop_view != null:
+		draw_texture_rect(bop_view.get_texture(), Rect2(ship_pos - Vector2.ONE * 38.0, Vector2.ONE * 76.0), false)
 
 
 
