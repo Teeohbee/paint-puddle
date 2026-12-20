@@ -1,10 +1,12 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://ccgtsj0qtb57b"]
 
-[ext_resource type="Script" path="res://ui/book.gd" id="1"]
+[ext_resource type="Script" uid="uid://ero0uyc5l2i" path="res://ui/book.gd" id="1"]
 
-[node name="Book" type="Control"]
+[node name="Book" type="Control" unique_id=1361146521]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1")

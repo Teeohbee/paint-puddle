@@ -1,11 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cwdy3spum58ci"]
 
 [ext_resource type="Script" uid="uid://bqr3d4fbm866v" path="res://ui/difficulty_menu.gd" id="1"]
 
-[node name="MeadowDifficultyMenu" type="Control"]
+[node name="MeadowDifficultyMenu" type="Control" unique_id=475113835]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1")
 place = "meadow"

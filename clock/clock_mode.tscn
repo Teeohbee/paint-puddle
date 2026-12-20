@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://csm3i45r4q5n4"]
 
-[ext_resource type="Script" path="res://clock/clock_mode.gd" id="1"]
+[ext_resource type="Script" uid="uid://mlr8w4x4hn8n" path="res://clock/clock_mode.gd" id="1"]
 
-[node name="ClockMode" type="Node2D"]
+[node name="ClockMode" type="Node2D" unique_id=1133350928]
 script = ExtResource("1")

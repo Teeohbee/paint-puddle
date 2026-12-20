@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://ym76x6dxdroo"]
 
-[ext_resource type="Script" path="res://paint/paint_studio.gd" id="1"]
+[ext_resource type="Script" uid="uid://bfhpc24nhm4qp" path="res://paint/paint_studio.gd" id="1"]
 
-[node name="PaintStudio" type="Node2D"]
+[node name="PaintStudio" type="Node2D" unique_id=1892088868]
 script = ExtResource("1")

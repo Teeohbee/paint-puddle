@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bnmkuyqloilmw"]
 
-[ext_resource type="Script" path="res://paint/splat_party.gd" id="1"]
+[ext_resource type="Script" uid="uid://bofuayirkyquw" path="res://paint/splat_party.gd" id="1"]
 
-[node name="SplatParty" type="Node2D"]
+[node name="SplatParty" type="Node2D" unique_id=884418471]
 script = ExtResource("1")
