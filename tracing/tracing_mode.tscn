@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://box2oqh8817bc"]
 
-[ext_resource type="Script" path="res://tracing/tracing_mode.gd" id="1"]
+[ext_resource type="Script" uid="uid://dmfgcar0kk6pn" path="res://tracing/tracing_mode.gd" id="1"]
 
-[node name="TracingMode" type="Node2D"]
+[node name="TracingMode" type="Node2D" unique_id=1575124621]
 script = ExtResource("1")

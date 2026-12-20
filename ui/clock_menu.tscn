@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c6inx6i45icnp"]
 
-[ext_resource type="Script" path="res://ui/clock_menu.gd" id="1"]
+[ext_resource type="Script" uid="uid://ca3qj1pna7414" path="res://ui/clock_menu.gd" id="1"]
 
-[node name="ClockMenu" type="Control"]
+[node name="ClockMenu" type="Control" unique_id=312737842]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
