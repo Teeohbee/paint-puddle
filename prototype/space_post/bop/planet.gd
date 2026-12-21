@@ -5,8 +5,10 @@ const FaceBuilder := preload("face_builder.gd")
 const CraterLayout := preload("crater_layout.gd")
 const EarthMap := preload("earth_map.gd")
 const Palette := preload("palette.gd")
+const FaceRig := preload("face_rig.gd")
 
 var body_radius := 1.0
+var face: FaceRig
 
 
 func build_body(world: Dictionary) -> void:
@@ -21,7 +23,7 @@ func build_body(world: Dictionary) -> void:
 	body.mesh = globe
 	body.material_override = make_body_material(name_key, colour)
 	add_child(body)
-	FaceBuilder.build_face(self, body_radius, "classic", false, true, FaceBuilder.cheek_color_for(colour))
+	face = FaceRig.new(FaceBuilder.build_face(self, body_radius, "classic", false, true, FaceBuilder.cheek_color_for(colour)), name_key)
 	if name_key == "saturn":
 		var ring_pivot := add_ring(1.35, 1.65, 0.12, Color("#46e8c8"))
 		add_ring_band(ring_pivot, 1.72, 1.98, 0.12, Color("#2a9c9c"), 0.9)
@@ -29,6 +31,16 @@ func build_body(world: Dictionary) -> void:
 	elif world.has("ring"):
 		var ring_pivot := add_ring(1.22, 1.42, 0.04, colour.lightened(0.45))
 		ring_pivot.rotation = Vector3(0.45, 0.0, -0.25)
+
+
+func grin(seconds: float) -> void:
+	face.show_grin(seconds)
+
+
+## Turns its face towards `ship` (global) by `nearness`, 0 to 1.
+func react(ship: Vector3, nearness: float, delta: float) -> void:
+	var towards := to_local(ship)
+	face.update(delta, Vector3(towards.x, towards.y, 0.0).normalized(), nearness)
 
 
 func make_body_material(name_key: String, colour: Color) -> Material:

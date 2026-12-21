@@ -1,5 +1,8 @@
 extends Node
 
+signal captured(world: int)
+signal delivered(world: int)
+
 const PlanetBody := preload("bop/planet.gd")
 const ATLAS_TILE := 384
 const ATLAS_COLUMNS := 5
@@ -103,6 +106,7 @@ var velocities := PackedVector2Array()
 var ship_pos := Vector2.ZERO
 var ship_vel := Vector2.ZERO
 var heading := 0.0
+var stick_input := Vector2.ZERO
 var thrusting := 0.0
 var boosting := false
 var orbit := -1
@@ -270,23 +274,23 @@ func _physics_process(delta: float) -> void:
 	if album_open:
 		return
 	_update_worlds(delta)
-	var stick := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	stick_input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	capture_cooldown = maxf(capture_cooldown - delta, 0.0)
 	if orbit >= 0:
-		_fly_orbit(stick, delta)
+		_fly_orbit(delta)
 	else:
-		_fly_free(stick, delta)
+		_fly_free(delta)
 	if trail.is_empty() or trail[trail.size() - 1].distance_to(ship_pos) > 12.0:
 		trail.append(ship_pos)
 		if trail.size() > 80:
 			trail.remove_at(0)
 
 
-func _fly_free(stick: Vector2, delta: float) -> void:
+func _fly_free(delta: float) -> void:
 	boosting = Input.is_action_pressed("act")
 	var power := BOOST if boosting else 1.0
-	thrusting = stick.length()
-	ship_vel += stick * THRUST * power * delta
+	thrusting = stick_input.length()
+	ship_vel += stick_input * THRUST * power * delta
 	if leaving >= 0 and ship_pos.distance_to(positions[leaving]) > _orbit_r(WORLDS[leaving]["r"]) + 70.0:
 		leaving = -1
 	for i in WORLDS.size():
@@ -329,9 +333,10 @@ func _try_capture() -> void:
 	orbit_angle = rel.angle()
 	leave_t = 0.0
 	_say("In orbit round %s." % w["name"], 1.5)
+	captured.emit(best)
 
 
-func _fly_orbit(stick: Vector2, delta: float) -> void:
+func _fly_orbit(delta: float) -> void:
 	var w: Dictionary = WORLDS[orbit]
 	var r := _orbit_r(w["r"])
 	orbit_angle += orbit_dir * ORBIT_SPEED / r * delta
@@ -346,7 +351,7 @@ func _fly_orbit(stick: Vector2, delta: float) -> void:
 	if Input.is_action_just_pressed("act"):
 		_deliver(orbit)
 	var outward := (ship_pos - positions[orbit]).normalized()
-	if stick.length() > LEAVE_PUSH and stick.normalized().dot(outward) > LEAVE_INWARD_LIMIT:
+	if stick_input.length() > LEAVE_PUSH and stick_input.normalized().dot(outward) > LEAVE_INWARD_LIMIT:
 		leave_t += delta
 		if leave_t > 0.15:
 			ship_vel += outward * LEAVE_KICK
@@ -391,6 +396,7 @@ func _deliver(i: int) -> void:
 	var rd: Dictionary = PARCELS[riddle]
 	if w["name"] == rd["to"]:
 		stamps[riddle] = true
+		delivered.emit(i)
 		_next_parcel()
 		_say("All parcels delivered!" if riddle < 0 else "Delivered to %s! A new stamp for the album." % w["name"], 3.0)
 	else:

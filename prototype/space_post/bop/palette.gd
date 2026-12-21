@@ -46,12 +46,3 @@ static func prop_color(prop_type: String, variant: int) -> Color:
 	if entry is Dictionary:
 		return Color(str(entry["body"]))
 	return Color(str(entry))
-
-
-static func comet_tail_colors(variant: int) -> Array[Color]:
-	var options: Array = PROPS["comet"]
-	var entry: Dictionary = options[posmod(variant, options.size())]
-	var colors: Array[Color] = []
-	for hex: String in entry["tail"]:
-		colors.append(Color(hex))
-	return colors
