@@ -17,7 +17,7 @@ const GRIN_SECONDS := 2.0
 
 var sim: SpacePost
 var camera: Camera3D
-var bodies: Array[Node3D] = []
+var bodies: Array[PlanetBody] = []
 var rings: Array[MeshInstance3D] = []
 var labels: Array[Label3D] = []
 var bop: BopBody
@@ -206,11 +206,16 @@ func _build_bop() -> void:
 	bop.scale = Vector3.ONE * BOP_SCALE
 	add_child(bop)
 	sim.captured.connect(func(_world: int) -> void: bop.squash())
-	sim.delivered.connect(func(_world: int) -> void: bop.grin(GRIN_SECONDS))
+	sim.delivered.connect(_on_delivered)
 	for i in 24:
 		var puff := _puff(Color(0.6, 0.85, 1, 0.25), 0.12)
 		add_child(puff)
 		trail_puffs.append(puff)
+
+
+func _on_delivered(world: int) -> void:
+	bodies[world].face.show_expression("grin", now, GRIN_SECONDS)
+	bop.grin(GRIN_SECONDS)
 
 
 func _build_edge_icons() -> void:
@@ -349,6 +354,9 @@ func _sync(follow: float, delta: float) -> void:
 		rings[i].position = to_3d(shown_worlds[i], -0.05)
 		var r: float = SpacePost.WORLDS[i]["r"]
 		labels[i].position = to_3d(shown_worlds[i] + Vector2(0, r + 34.0), 0.1)
+		var towards := bodies[i].to_local(ship)
+		var near := 1.0 - smoothstep(sim.capture_r(r), maxf(r * 8.0, 500.0), shown_ship.distance_to(shown_worlds[i]))
+		bodies[i].face.update(now, delta, Vector3(towards.x, towards.y, 0.0).normalized(), near)
 
 	bop.position = ship
 	var heading := Vector3(cos(shown_heading), 0.0, sin(shown_heading))
