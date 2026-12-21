@@ -3,6 +3,9 @@ extends Node3D
 const SpacePost := preload("space_post.gd")
 const PlanetBody := preload("bop/planet.gd")
 const BopBody := preload("bop/bop.gd")
+const PlanetAtlas := preload("planet_atlas.gd")
+const Hud := preload("hud.gd")
+const Album := preload("album.gd")
 const ToyMaterials := preload("bop/toy_materials.gd")
 
 const UNIT := 0.01
@@ -16,6 +19,10 @@ const ORBIT_DASH_SPACING := 30.0
 const GRIN_SECONDS := 2.0
 
 var sim: SpacePost
+var atlas: PlanetAtlas
+var hud: Hud
+var album: Album
+var font: Font
 var camera: Camera3D
 var bodies: Array[PlanetBody] = []
 var rings: Array[MeshInstance3D] = []
@@ -41,6 +48,8 @@ static func to_3d(point: Vector2, height := 0.0) -> Vector3:
 
 
 func _ready() -> void:
+	Music.play_track("space")
+	font = GameTheme.build().default_font
 	sim = SpacePost.new()
 	sim.name = "Sim"
 	add_child(sim)
@@ -55,6 +64,7 @@ func _ready() -> void:
 	_build_worlds()
 	_build_bop()
 	_build_edge_icons()
+	_build_shell()
 	_sync(1.0, 0.0)
 
 
@@ -188,7 +198,7 @@ func _build_worlds() -> void:
 		rings.append(ring)
 		var label := Label3D.new()
 		label.text = world["name"]
-		label.font = sim.font
+		label.font = font
 		label.font_size = 64
 		label.pixel_size = 0.004
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -203,15 +213,45 @@ func _build_worlds() -> void:
 func _build_bop() -> void:
 	bop = BopBody.new(BOP_SCALE)
 	add_child(bop)
-	sim.captured.connect(func(_world: int) -> void: bop.squash())
+	sim.captured.connect(_on_captured)
 	sim.delivered.connect(_on_delivered)
+	sim.refused.connect(func(_world: int) -> void: Sound.play("wobble"))
+	sim.left_orbit.connect(func(_world: int) -> void: Sound.play("jump"))
 	for i in 24:
 		var puff := _puff(Color(0.6, 0.85, 1, 0.25), 0.12)
 		add_child(puff)
 		trail_puffs.append(puff)
 
 
+func _build_shell() -> void:
+	atlas = PlanetAtlas.new()
+	add_child(atlas)
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	hud = Hud.new(sim, atlas, font)
+	layer.add_child(hud)
+	var pause_menu := PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	add_child(pause_menu)
+	album = Album.new(sim, atlas, font)
+	layer.add_child(album)
+	album.visibility_changed.connect(_on_album_toggled)
+
+
+func _on_album_toggled() -> void:
+	hud.visible = not album.visible
+	edge_icons.visible = not album.visible
+	sim.set_physics_process(not album.visible)
+
+
+func _on_captured(_world: int) -> void:
+	bop.squash()
+	Sound.play("plop")
+
+
 func _on_delivered(world: int) -> void:
+	hud.celebrate()
+	Sound.play("chime", 0.0)
 	bodies[world].grin(GRIN_SECONDS)
 	bop.grin(GRIN_SECONDS)
 
@@ -250,22 +290,22 @@ func _draw_edge_icons() -> void:
 		if direction.y != 0.0:
 			reach = minf(reach, ((inset.end.y if direction.y > 0.0 else inset.position.y) - origin.y) / direction.y)
 		pins.append(origin + direction * reach)
-	_spread_pins(pins, inset, sim.hud_panels(screen.size))
+	_spread_pins(pins, inset, hud.panels())
 	for k in icons.size():
 		var icon: Array = icons[k]
 		var direction: Vector2 = icon[2]
 		var pin := pins[k]
 		var size := lerpf(36.0, 22.0, clampf(icon[0] / 4000.0, 0.0, 1.0))
 		edge_icons.draw_circle(pin, size + 6.0, Color(0.03, 0.04, 0.1, 0.75))
-		sim._draw_planet(edge_icons, icon[1], pin, size)
+		atlas.draw_planet(edge_icons, icon[1], pin, size)
 		var tip := pin + direction * (size + 22.0)
 		var side := direction.orthogonal() * 9.0
 		edge_icons.draw_colored_polygon(PackedVector2Array([tip, tip - direction * 14.0 + side, tip - direction * 14.0 - side]),
 			Color(1, 1, 1, 0.8))
 		var world_name: String = SpacePost.WORLDS[icon[1]]["name"]
 		var under := pin + Vector2(-80, size + 26.0)
-		edge_icons.draw_string_outline(sim.font, under, world_name, HORIZONTAL_ALIGNMENT_CENTER, 160, 20, 8, Color(0.03, 0.04, 0.1, 0.8))
-		edge_icons.draw_string(sim.font, under, world_name, HORIZONTAL_ALIGNMENT_CENTER, 160, 20, Color(1, 1, 1, 0.9))
+		edge_icons.draw_string_outline(font, under, world_name, HORIZONTAL_ALIGNMENT_CENTER, 160, 20, 8, Color(0.03, 0.04, 0.1, 0.8))
+		edge_icons.draw_string(font, under, world_name, HORIZONTAL_ALIGNMENT_CENTER, 160, 20, Color(1, 1, 1, 0.9))
 
 
 func _spread_pins(pins: PackedVector2Array, inset: Rect2, panels: Array[Rect2]) -> void:
