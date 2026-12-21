@@ -17,6 +17,8 @@ const ICON_GAP := 96.0
 const BOP_SCALE := 0.27
 const ORBIT_DASH_SPACING := 30.0
 const GRIN_SECONDS := 2.0
+const SUN_RADIUS := 1.9
+const SUN_TURN := 0.05
 
 var sim: SpacePost
 var atlas: PlanetAtlas
@@ -24,6 +26,7 @@ var hud: Hud
 var album: Album
 var font: Font
 var camera: Camera3D
+var sun: PlanetBody
 var bodies: Array[PlanetBody] = []
 var rings: Array[MeshInstance3D] = []
 var labels: Array[Label3D] = []
@@ -98,21 +101,14 @@ func _build_stage() -> void:
 
 
 func _build_sun() -> void:
-	var sun := MeshInstance3D.new()
-	var globe := SphereMesh.new()
-	globe.radius = 2.2
-	globe.height = 4.4
-	sun.mesh = globe
-	var glow := StandardMaterial3D.new()
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.albedo_color = Color(1, 0.82, 0.35)
-	glow.emission_enabled = true
-	glow.emission = Color(1, 0.7, 0.25)
-	glow.emission_energy_multiplier = 1.5
-	sun.material_override = glow
+	sun = PlanetBody.new()
+	sun.scale = Vector3.ONE * SUN_RADIUS
 	sun.position = to_3d(SpacePost.SUN)
 	add_child(sun)
-	sun.add_child(_puff(Color(1, 0.7, 0.3, 0.35), 8.0))
+	sun.build_body({"name": "Sun"})
+	var halo := _puff(Color(1.0, 0.65, 0.2, 0.3), 5.5)
+	halo.position.z = -0.3
+	sun.add_child(halo)
 
 
 func _build_stars() -> void:
@@ -253,6 +249,7 @@ func _on_delivered(world: int) -> void:
 	hud.celebrate()
 	Sound.play("chime", 0.0)
 	bodies[world].grin(GRIN_SECONDS)
+	sun.grin(GRIN_SECONDS)
 	bop.grin(GRIN_SECONDS)
 
 
@@ -393,6 +390,10 @@ func _sync(follow: float, delta: float) -> void:
 		labels[i].position = to_3d(shown_worlds[i] + Vector2(0, r + 34.0), 0.1)
 		var nearness := 1.0 - smoothstep(sim.capture_r(r), maxf(r * 8.0, 500.0), shown_ship.distance_to(shown_worlds[i]))
 		bodies[i].react(ship, nearness, delta)
+
+	sun.look_at(camera.global_position, Vector3.UP, true)
+	sun.rays.rotation.z += SUN_TURN * delta
+	sun.react(ship, 1.0 - smoothstep(400.0, 1000.0, shown_ship.distance_to(SpacePost.SUN)), delta)
 
 	bop.position = ship
 	var heading := Vector3(cos(shown_heading), 0.0, sin(shown_heading))
