@@ -5,7 +5,7 @@ const PlanetBody := preload("bop/planet.gd")
 const BopBody := preload("bop/bop.gd")
 const PlanetAtlas := preload("planet_atlas.gd")
 const Hud := preload("hud.gd")
-const Album := preload("album.gd")
+const OrbitNames := preload("orbit_names.gd")
 const ToyMaterials := preload("bop/toy_materials.gd")
 
 const UNIT := 0.01
@@ -23,7 +23,8 @@ const SUN_TURN := 0.05
 var sim: SpacePost
 var atlas: PlanetAtlas
 var hud: Hud
-var album: Album
+var orbit_names: OrbitNames
+var uses_edge_icons := false
 var font: Font
 var camera: Camera3D
 var sun: PlanetBody
@@ -229,15 +230,31 @@ func _build_shell() -> void:
 	var pause_menu := PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
-	album = Album.new(sim, atlas, font)
-	layer.add_child(album)
-	album.visibility_changed.connect(_on_album_toggled)
+	orbit_names = OrbitNames.new(hud, font, to_screen)
+	edge_icons.add_sibling(orbit_names)
+	sim.stamp_collected.connect(hud.show_stamp)
+	_use_edge_icons(false)
 
 
-func _on_album_toggled() -> void:
-	hud.visible = not album.visible
-	edge_icons.visible = not album.visible
-	sim.set_physics_process(not album.visible)
+func to_screen(point: Vector2) -> Vector2:
+	return camera.unproject_position(to_3d(point))
+
+
+## Y or L swaps the edge icons and the orbit names, to compare them. The loser goes after Toby's play.
+func _unhandled_input(event: InputEvent) -> void:
+	if not OS.is_debug_build() or not event.is_pressed() or event.is_echo():
+		return
+	if (event is InputEventKey and event.physical_keycode == KEY_L) \
+			or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_Y):
+		_use_edge_icons(not uses_edge_icons)
+
+
+func _use_edge_icons(uses: bool) -> void:
+	uses_edge_icons = uses
+	edge_icons.visible = uses
+	orbit_names.visible = not uses
+	for label in labels:
+		label.visible = uses
 
 
 func _on_captured(_world: int) -> void:
@@ -368,6 +385,8 @@ func _process(delta: float) -> void:
 	var zoom_out := clampf((speed - 450.0) / 450.0, 0.0, 1.0)
 	camera_distance = lerpf(camera_distance, lerpf(CAMERA_NEAR, CAMERA_FAR, zoom_out), minf(1.0, delta * 1.5))
 	_sync(minf(1.0, delta * 6.0), delta)
+	if orbit_names.visible:
+		orbit_names.follow(shown_ship, shown_worlds, delta)
 	edge_icons.queue_redraw()
 
 

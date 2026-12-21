@@ -3,6 +3,7 @@ extends Node
 signal captured(world: int)
 signal delivered(world: int)
 signal refused(world: int)
+signal stamp_collected(parcel: int)
 signal left_orbit(world: int)
 
 const THRUST := 900.0
@@ -20,6 +21,8 @@ const WORLD_SIZE := Vector2(7100, 5900)
 const SUN := WORLD_SIZE * 0.5
 const EARTH_YEAR := 60.0
 const ORBIT_FLATTENING := 0.8
+
+const STAMPS := "stamps_collected"
 
 const WORLDS := [
 	{"name": "Mercury", "distance": 420, "period": 0.241, "r": 28.0, "col": Color(0.62, 0.6, 0.58),
@@ -115,7 +118,6 @@ var leaving := -1
 var trail := PackedVector2Array()
 var deck: Array = []
 var riddle := 0
-var stamps := {}
 var message := ""
 var message_t := 0.0
 
@@ -154,17 +156,18 @@ func _restart() -> void:
 	capture_cooldown = 0.0
 	leaving = -1
 	trail.clear()
-	stamps.clear()
 	deck.clear()
 	_next_parcel()
 	_say("Read the address, find the world, deliver the parcel!", 5.0)
 
 
 func _next_parcel() -> void:
-	if deck.is_empty() and stamps.is_empty():
-		deck = range(PARCELS.size())
+	if deck.is_empty():
+		deck = range(PARCELS.size()).filter(func(i: int) -> bool: return not GameSettings.has_found(STAMPS, PARCELS[i]["contents"]))
+		if deck.is_empty():
+			deck = range(PARCELS.size())
 		deck.shuffle()
-	riddle = -1 if deck.is_empty() else deck.pop_back()
+	riddle = deck.pop_back()
 
 
 func _orbit_r(r: float) -> float:
@@ -177,6 +180,14 @@ func capture_r(r: float) -> float:
 
 static func orbit_radii(world: Dictionary) -> Vector2:
 	return Vector2(1.0, ORBIT_FLATTENING) * float(world["distance"])
+
+
+static func orbit_angle_of(world: int, at: Vector2) -> float:
+	return ((at - SUN) / orbit_radii(WORLDS[world])).angle()
+
+
+static func point_on_orbit(world: int, angle: float) -> Vector2:
+	return SUN + Vector2.from_angle(angle) * orbit_radii(WORLDS[world])
 
 
 func _update_worlds(delta: float) -> void:
@@ -309,18 +320,19 @@ func _keep_in_bounds() -> void:
 
 
 func _deliver(i: int) -> void:
-	if riddle < 0:
-		return
-	var w: Dictionary = WORLDS[i]
-	var rd: Dictionary = PARCELS[riddle]
-	if w["name"] == rd["to"]:
-		stamps[riddle] = true
-		delivered.emit(i)
-		_next_parcel()
-		_say("All parcels delivered!" if riddle < 0 else "Delivered to %s! A new stamp!" % w["name"], 3.0)
-	else:
+	var delivering := riddle
+	if WORLDS[i]["name"] != PARCELS[delivering]["to"]:
 		refused.emit(i)
-		_say("%s doesn't fit the address. Check its card!" % w["name"], 3.5)
+		_say("%s doesn't fit the address. Check its card!" % WORLDS[i]["name"], 3.5)
+		return
+	var is_new := GameSettings.record_found(STAMPS, PARCELS[delivering]["contents"])
+	_next_parcel()
+	delivered.emit(i)
+	if is_new:
+		message_t = 0.0
+		stamp_collected.emit(delivering)
+	else:
+		_say("Delivered to %s!" % WORLDS[i]["name"], 3.0)
 
 
 func _nearest_readable() -> int:

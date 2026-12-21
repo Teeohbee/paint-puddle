@@ -6,6 +6,17 @@ const TILE := 384
 const COLUMNS := 5
 const SPACING := 4.6
 
+static var current: Node
+
+
+func _enter_tree() -> void:
+	current = self
+
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
+
 
 func _ready() -> void:
 	var rows := ceili(SpacePost.WORLDS.size() / float(COLUMNS))

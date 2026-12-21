@@ -10,6 +10,8 @@ extends MenuScreen
 ## Pick a picture to see it big. Finishing a part gets it a
 ## gold star, and confetti the first time the Book opens after.
 
+const SpacePost := preload("res://prototype/space_post/space_post.gd")
+const PlanetAtlas := preload("res://prototype/space_post/planet_atlas.gd")
 const ENTRY_TILE_SIZE: Vector2 = Vector2(150, 150)
 ## Smaller than the usual Back: on a page it tucks into the corner, as the page tabs take both sides.
 const PAGE_BACK_TILE_SIZE: Vector2 = Vector2(150, 150)
@@ -33,6 +35,8 @@ const SECTIONS: Dictionary = {
 		"all_found": "You found every colour!"},
 	"countries": {"title": "Countries", "collection": "countries_found", "empty": "Find a country in Map mode to fill this page.",
 		"all_found": "You found every country!"},
+	"stamps": {"title": "Stamps", "collection": "stamps_collected", "empty": "Deliver a parcel in Space Post to fill this page.",
+		"all_found": "You collected every stamp!"},
 }
 
 ## "" for the first page that picks Words or Colours.
@@ -60,8 +64,15 @@ func _ready() -> void:
 	found_label = make_heading("", 165)
 	found_label.add_theme_font_size_override("font_size", 40)
 	found_label.add_theme_constant_override("outline_size", 16)
+	if shows_stamps():
+		add_child(PlanetAtlas.new())
 	show_sections(last_choice("book", "words"))
 	celebrate_newly_finished_parts()
+
+
+## Stamps come from Space Post, which is only in debug builds until it is released.
+static func shows_stamps() -> bool:
+	return OS.is_debug_build()
 
 
 ## Every thing a Meadow task can bring to life, in the order the tasks come:
@@ -85,12 +96,22 @@ static func countries_in_the_book() -> Array[String]:
 	return countries
 
 
+## Every Space Post parcel, in the order of the worlds they go to.
+static func stamps_in_the_book() -> Array[String]:
+	var stamps: Array[String] = []
+	for parcel: Dictionary in SpacePost.PARCELS:
+		stamps.append(parcel["contents"])
+	return stamps
+
+
 static func entries_for(book_section: String) -> Array[String]:
 	match book_section:
 		"words":
 			return words_in_the_book()
 		"countries":
 			return countries_in_the_book()
+		"stamps":
+			return stamps_in_the_book()
 	return PaintMixing.all_friend_paints()
 
 
@@ -137,7 +158,15 @@ func show_sections(section_to_focus: String) -> void:
 	var colours: MenuTile = make_tile("Colours", "colour_set:paint", PaintColours.BLUE, Vector2(400, 400))
 	var countries: MenuTile = make_tile("Countries", "", PaintColours.GREEN, Vector2(400, 400))
 	countries.picture = "flag:japan"
-	for tile_and_section in [[words, "words"], [colours, "colours"], [countries, "countries"]]:
+	var parts: Array = [[words, "words"], [colours, "colours"], [countries, "countries"]]
+	var stamps: MenuTile
+	if shows_stamps():
+		stamps = make_tile("Stamps", "", PaintColours.CYAN, Vector2(400, 400))
+		stamps.picture = "stamp:Ring polish"
+		stamps.icon_scale = 0.38
+		stamps.icon_height = 0.36
+		parts.append([stamps, "stamps"])
+	for tile_and_section in parts:
 		var tile: MenuTile = tile_and_section[0]
 		var book_section: String = tile_and_section[1]
 		var total: int = entries_for(book_section).size()
@@ -146,10 +175,13 @@ func show_sections(section_to_focus: String) -> void:
 			tile.subtitle = "All %d!" % total
 			tile.has_gold_star = true
 		tile.chosen.connect(open_section.bind(book_section))
-	for tile in [back, words, colours, countries]:
+	var tiles: Array = [back] + parts.map(func(part: Array) -> MenuTile: return part[0])
+	for tile in tiles:
+		if parts.size() > 3 and tile != back:
+			tile.custom_minimum_size = Vector2(340, 340)
 		tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(tile)
-	first_focus = {"colours": colours, "countries": countries}.get(section_to_focus, words)
+	first_focus = {"colours": colours, "countries": countries, "stamps": stamps if stamps != null else words}.get(section_to_focus, words)
 	first_focus.grab_focus_quietly.call_deferred()
 
 
@@ -348,7 +380,7 @@ func make_entry_tile(entry_index: int) -> MenuTile:
 		colour = friend_tile_colour(entry)
 	# No name on the tile, just the picture, bigger and centred; the name is on the plate
 	var tile: MenuTile = make_tile("", "", colour, ENTRY_TILE_SIZE)
-	tile.picture = {"words": "thing:", "colours": "friend:", "countries": "flag:"}[section] + entry
+	tile.picture = {"words": "thing:", "colours": "friend:", "countries": "flag:", "stamps": "stamp:"}[section] + entry
 	# Meadow things are drawn bigger for their size than flags and friends, so they stay inside the tile
 	tile.icon_scale = 0.46 if section == "words" else 0.55
 	tile.icon_height = 0.52 if section == "words" else 0.5
@@ -367,6 +399,8 @@ static func name_of_picture(picture: String) -> String:
 			return PaintMixing.friend_name_for(entry)
 		"flag":
 			return MapData.country(entry)["name"]
+		"stamp":
+			return entry
 	return ""
 
 
@@ -408,6 +442,8 @@ func show_close_up(from_tile: MenuTile) -> void:
 		big.subtitle = recipe_text(from_tile.picture.trim_prefix("friend:"))
 	elif from_tile.picture.begins_with("flag:"):
 		big.subtitle = MapData.continent(MapData.country(from_tile.picture.trim_prefix("flag:"))["home"])["name"]
+	elif from_tile.picture.begins_with("stamp:"):
+		big.subtitle = SpacePost.PARCELS[stamps_in_the_book().find(from_tile.picture.trim_prefix("stamp:"))]["to"]
 	holder.add_child(big)
 	big.chosen.connect(hide_close_up.bind(from_tile))
 	keep_focus_on(big)
