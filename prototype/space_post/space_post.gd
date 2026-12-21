@@ -22,67 +22,77 @@ const ORBIT_FLATTENING := 0.8
 const WORLDS := [
 	{"name": "Mercury", "distance": 420, "period": 0.241, "r": 28.0, "col": Color(0.62, 0.6, 0.58),
 		"facts": ["Type: planet", "Size: 4,879 km across", "Moons: none", "From the Sun: 58 million km", "One year: 88 Earth days"],
-		"prose": "Mercury has almost no air, so nothing holds the heat in. Its days are hotter than an oven and its nights are colder than any freezer.",
-		"tags": ["planet", "no_moons", "no_air", "year_88"]},
+		"prose": "Mercury is the smallest planet, and the closest planet to the Sun. It has almost no air, so nothing holds the heat in. Its days are hotter than an oven and its nights are colder than any freezer.",
+		"tags": ["planet", "no_moons", "no_air", "closest_sun", "smallest_planet"]},
 	{"name": "Venus", "distance": 640, "period": 0.615, "r": 36.0, "col": Color(0.93, 0.82, 0.55),
 		"facts": ["Type: planet", "Size: 12,104 km across", "Moons: none", "From the Sun: 108 million km", "One year: 225 Earth days"],
 		"prose": "Venus is wrapped in thick, poisonous clouds that trap the heat, which makes it the hottest planet. It is covered in volcanoes. It spins so slowly that one day there lasts longer than its whole year. Spacecraft have landed there, but none lasted much more than two hours in the heat.",
-		"tags": ["planet", "no_moons", "landed", "thick_air", "volcano", "hottest"]},
+		"tags": ["planet", "no_moons", "landed", "thick_air", "hottest"]},
 	{"name": "Earth", "distance": 900, "period": 1, "r": 38.0, "col": Color(0.3, 0.55, 0.95),
 		"facts": ["Type: planet", "Size: 12,742 km across", "Moons: 1", "From the Sun: 150 million km", "One year: 365 days"],
 		"prose": "The only world we know of with living things. Most of it is covered in liquid water, and it has active volcanoes too.",
-		"tags": ["planet", "life", "water", "volcano", "one_moon"]},
+		"tags": ["planet", "home", "life", "one_moon"]},
 	{"name": "Mars", "distance": 1160, "period": 1.88, "r": 32.0, "col": Color(0.88, 0.35, 0.22),
 		"facts": ["Type: planet", "Size: 6,779 km across", "Moons: 2", "From the Sun: 228 million km", "One year: 687 Earth days"],
 		"prose": "Mars is red because its dust is full of rust. It has the tallest volcano in the solar system, Olympus Mons, more than twice as tall as Mount Everest. Robot rovers drive about on it, taking photos and testing rocks.",
-		"tags": ["planet", "volcano", "landed", "rovers", "olympus"]},
+		"tags": ["planet", "red", "rovers", "tallest_volcano"]},
 	{"name": "Ceres", "distance": 1400, "period": 4.6, "r": 22.0, "col": Color(0.55, 0.53, 0.5),
 		"facts": ["Type: dwarf planet", "Size: 940 km across", "Moons: none", "From the Sun: 414 million km", "One year: 4.6 Earth years"],
 		"prose": "Ceres is the biggest thing in the asteroid belt, between Mars and Jupiter. It has bright white spots, which are salt left behind by salty water from inside it.",
-		"tags": ["dwarf", "no_moons", "water", "no_air", "belt"]},
+		"tags": ["dwarf", "no_moons", "belt", "white_spots"]},
 	{"name": "Jupiter", "distance": 1720, "period": 11.86, "r": 90.0, "col": Color(0.85, 0.65, 0.45), "ring": 0.15,
 		"facts": ["Type: planet", "Size: 139,820 km across", "Moons: over 90", "From the Sun: 778 million km", "One year: 12 Earth years"],
 		"prose": "The biggest planet: more than a thousand Earths could fit inside. It is made mostly of gas, so there is nowhere to land. Its Great Red Spot is a storm bigger than Earth that has been spinning for well over a hundred years. It has faint rings too.",
-		"tags": ["planet", "gas", "rings", "storms", "big_storm", "biggest"]},
+		"tags": ["planet", "biggest", "big_storm", "year_12"]},
 	{"name": "Saturn", "distance": 2100, "period": 29.46, "r": 76.0, "col": Color(0.92, 0.8, 0.5), "ring": 0.9,
-		"facts": ["Type: planet", "Size: 116,460 km across", "Moons: over 140", "From the Sun: 1.4 billion km", "One year: 29 Earth years"],
-		"prose": "Saturn's rings are mostly ice, with billions of pieces of ice and rock, some as small as a grain of sand and some as big as a house. Saturn is so light for its size that it would float in a bath, if you could find one big enough.",
-		"tags": ["planet", "gas", "rings", "would_float", "icy_rings"]},
+		"facts": ["Type: planet", "Size: 116,460 km across", "Moons: over 200", "From the Sun: 1.4 billion km", "One year: 29 Earth years"],
+		"prose": "Saturn's rings are mostly ice, with billions of pieces of ice and rock, some as small as a grain of sand and some as big as a house. Saturn is so light for its size that it would float in a bath, if you could find one big enough. It has more moons than any other planet.",
+		"tags": ["planet", "big_rings", "would_float", "most_moons"]},
 	{"name": "Uranus", "distance": 2440, "period": 84, "r": 54.0, "col": Color(0.6, 0.85, 0.88), "ring": 0.35,
 		"facts": ["Type: planet", "Size: 50,724 km across", "Moons: 28", "From the Sun: 2.9 billion km", "One year: 84 Earth years"],
 		"prose": "Uranus rolls round the Sun on its side, like a ball. It was the first planet found with a telescope. Its air is the coldest of any planet, even colder than Neptune's.",
-		"tags": ["planet", "gas", "rings", "on_its_side", "first_telescope"]},
+		"tags": ["planet", "on_its_side", "coldest", "year_84"]},
 	{"name": "Neptune", "distance": 2750, "period": 165, "r": 52.0, "col": Color(0.25, 0.4, 0.9), "ring": 0.25,
 		"facts": ["Type: planet", "Size: 49,244 km across", "Moons: 16", "From the Sun: 4.5 billion km", "One year: 165 Earth years"],
-		"prose": "Neptune has the fastest winds in the solar system, much faster than a jet plane. It was found by maths: astronomers worked out where it had to be before anyone saw it through a telescope.",
-		"tags": ["planet", "gas", "rings", "storms", "found_by_maths", "fastest_winds"]},
+		"prose": "Neptune has the fastest winds in the solar system, much faster than a jet plane. It was found by maths: astronomers worked out where it had to be before anyone saw it through a telescope. It is the planet furthest from the Sun.",
+		"tags": ["planet", "furthest_planet", "fastest_winds", "found_by_maths"]},
 	{"name": "Pluto", "distance": 3020, "period": 248, "r": 24.0, "col": Color(0.85, 0.75, 0.65),
 		"facts": ["Type: dwarf planet", "Size: 2,377 km across", "Moons: 5", "From the Sun: about 5.9 billion km", "One year: 248 Earth years"],
 		"prose": "Pluto was called a planet until 2006, when it became a dwarf planet. It is far out in the cold, and has a big heart-shaped plain of ice. A spacecraft called New Horizons flew past it in 2015.",
-		"tags": ["dwarf", "ice", "far", "heart"]},
+		"tags": ["dwarf", "far", "heart", "was_planet"]},
 ]
 
 const PARCELS := [
+	{"contents": "Sun hat", "to": "Mercury", "text": "To the planet closest to the Sun.", "tags": ["closest_sun"]},
+	{"contents": "Tiny teacup", "to": "Mercury", "text": "To the smallest planet.", "tags": ["smallest_planet"]},
+	{"contents": "Air pump", "to": "Mercury", "text": "To a planet with no moons and almost no air.", "tags": ["planet", "no_moons", "no_air"]},
+	{"contents": "Ice lolly", "to": "Venus", "text": "To the hottest planet.", "tags": ["hottest"]},
+	{"contents": "Fog lamp", "to": "Venus", "text": "To the planet wrapped in thick clouds.", "tags": ["thick_air"]},
 	{"contents": "Oven timer", "to": "Venus", "text": "To a planet with no moons where a spacecraft has landed.", "tags": ["planet", "no_moons", "landed"]},
-	{"contents": "Winter gloves", "to": "Pluto", "text": "To a dwarf planet far out in the cold.", "tags": ["dwarf", "far"]},
-	{"contents": "Small telescope", "to": "Ceres", "text": "To a dwarf planet with no moons.", "tags": ["dwarf", "no_moons"]},
-	{"contents": "Maths puzzle", "to": "Neptune", "text": "To the planet found by maths before anyone saw it.", "tags": ["found_by_maths"]},
-	{"contents": "Rover wheels", "to": "Mars", "text": "To a world with volcanoes where robots drive about.", "tags": ["volcano", "rovers"]},
-	{"contents": "Sun hat", "to": "Mercury", "text": "To a planet with no moons and almost no air.", "tags": ["planet", "no_moons", "no_air"]},
+	{"contents": "Postcard home", "to": "Earth", "text": "To the planet you live on!", "tags": ["home"]},
 	{"contents": "Seed packet", "to": "Earth", "text": "To the only world we know with living things.", "tags": ["life"]},
-	{"contents": "Storm kite", "to": "Jupiter", "text": "To the planet with a storm bigger than Earth.", "tags": ["big_storm"]},
-	{"contents": "Bath toy", "to": "Saturn", "text": "To the planet that would float in a bath.", "tags": ["would_float"]},
-	{"contents": "Toy top", "to": "Uranus", "text": "To the planet that rolls round the Sun on its side.", "tags": ["on_its_side"]},
-	{"contents": "Heatproof mittens", "to": "Mercury", "text": "To the planet that takes only 88 days to go round the Sun.", "tags": ["year_88"]},
-	{"contents": "Cloud goggles", "to": "Venus", "text": "To the hottest planet.", "tags": ["hottest"]},
-	{"contents": "Rain boots", "to": "Earth", "text": "To the planet with exactly one moon.", "tags": ["one_moon"]},
-	{"contents": "Red crayons", "to": "Mars", "text": "To the home of Olympus Mons.", "tags": ["olympus"]},
-	{"contents": "Salt shaker", "to": "Ceres", "text": "To the biggest world in the asteroid belt.", "tags": ["belt"]},
+	{"contents": "Night-light", "to": "Earth", "text": "To the planet with one moon.", "tags": ["one_moon"]},
+	{"contents": "Red crayons", "to": "Mars", "text": "To the red planet.", "tags": ["red"]},
+	{"contents": "Rover wheels", "to": "Mars", "text": "To the planet where robot rovers drive about.", "tags": ["rovers"]},
+	{"contents": "Climbing boots", "to": "Mars", "text": "To the planet with the tallest volcano.", "tags": ["tallest_volcano"]},
+	{"contents": "Salt shaker", "to": "Ceres", "text": "To the dwarf planet with bright white spots.", "tags": ["white_spots"]},
+	{"contents": "Rock polish", "to": "Ceres", "text": "To the biggest world in the asteroid belt.", "tags": ["belt"]},
+	{"contents": "Small telescope", "to": "Ceres", "text": "To a dwarf planet with no moons.", "tags": ["dwarf", "no_moons"]},
 	{"contents": "Giant scarf", "to": "Jupiter", "text": "To the biggest planet.", "tags": ["biggest"]},
-	{"contents": "Ring polish", "to": "Saturn", "text": "To the planet whose rings are made mostly of ice.", "tags": ["icy_rings"]},
-	{"contents": "Telescope lens", "to": "Uranus", "text": "To the first planet discovered with a telescope.", "tags": ["first_telescope"]},
+	{"contents": "Storm kite", "to": "Jupiter", "text": "To the planet with the Great Red Spot.", "tags": ["big_storm"]},
+	{"contents": "Twelve candles", "to": "Jupiter", "text": "To the planet where one year is 12 Earth years.", "tags": ["year_12"]},
+	{"contents": "Ring polish", "to": "Saturn", "text": "To the planet with the biggest, brightest rings.", "tags": ["big_rings"]},
+	{"contents": "Bath toy", "to": "Saturn", "text": "To the planet that would float in a bath.", "tags": ["would_float"]},
+	{"contents": "Moon stickers", "to": "Saturn", "text": "To the planet with the most moons.", "tags": ["most_moons"]},
+	{"contents": "Toy top", "to": "Uranus", "text": "To the planet that rolls round the Sun on its side.", "tags": ["on_its_side"]},
+	{"contents": "Woolly hat", "to": "Uranus", "text": "To the coldest planet.", "tags": ["coldest"]},
+	{"contents": "Slow clock", "to": "Uranus", "text": "To the planet where one year is 84 Earth years.", "tags": ["year_84"]},
+	{"contents": "Torch", "to": "Neptune", "text": "To the planet furthest from the Sun.", "tags": ["furthest_planet"]},
 	{"contents": "Wind socks", "to": "Neptune", "text": "To the planet with the fastest winds.", "tags": ["fastest_winds"]},
-	{"contents": "Heart stickers", "to": "Pluto", "text": "To the dwarf planet with a heart-shaped patch of ice.", "tags": ["heart"]},
+	{"contents": "Maths puzzle", "to": "Neptune", "text": "To the planet found by doing maths.", "tags": ["found_by_maths"]},
+	{"contents": "Heart stickers", "to": "Pluto", "text": "To the dwarf planet with a heart on it.", "tags": ["heart"]},
+	{"contents": "Winter gloves", "to": "Pluto", "text": "To a dwarf planet far out in the cold.", "tags": ["dwarf", "far"]},
+	{"contents": "Old map", "to": "Pluto", "text": "To the world that used to be called a planet.", "tags": ["was_planet"]},
 ]
 
 var elapsed := 0.0
@@ -552,14 +562,14 @@ func hud_panels(size: Vector2) -> Array[Rect2]:
 func _draw_album(size: Vector2, font: Font, paper: Color, ink: Color) -> void:
 	hud.draw_rect(Rect2(Vector2.ZERO, size), Color(0.04, 0.06, 0.13, 0.97))
 	var world: Dictionary = WORLDS[album_page]
-	var page := Rect2((size - Vector2(700, 540)) * 0.5, Vector2(700, 540))
+	var page := Rect2((size - Vector2(900, 540)) * 0.5, Vector2(900, 540))
 	_draw_panel(page, paper, Color(0.75, 0.3, 0.25))
 	hud.draw_string(font, page.position + Vector2(0, 68), world["name"], HORIZONTAL_ALIGNMENT_CENTER, page.size.x, 42, ink)
 	var slot := 0
 	for i in PARCELS.size():
 		if PARCELS[i]["to"] != world["name"]:
 			continue
-		var rect := Rect2(page.position + Vector2(105 + 265 * slot, 140), Vector2(225, 278))
+		var rect := Rect2(page.position + Vector2(72 + 265 * slot, 140), Vector2(225, 278))
 		if stamps.has(i):
 			_draw_stamp(rect, font, world, i)
 		else:
