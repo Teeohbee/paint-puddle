@@ -13,6 +13,7 @@ const CAMERA_FAR := 13.5
 const EDGE_INSET := 70.0
 const ICON_GAP := 96.0
 const BOP_SCALE := 0.27
+const ORBIT_DASH_SPACING := 30.0
 const TAIL_PUFFS := 14
 
 var sim: SpacePost
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_build_stage()
 	_build_sun()
 	_build_stars()
+	_build_orbit_lines()
 	_build_worlds()
 	_build_bop()
 	_build_edge_icons()
@@ -115,6 +117,41 @@ func _build_stars() -> void:
 	var stars := MultiMeshInstance3D.new()
 	stars.multimesh = multimesh
 	add_child(stars)
+
+
+func _build_orbit_lines() -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.16, 0.035)
+	quad.orientation = PlaneMesh.FACE_Y
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	quad.material = material
+	var dots: Array[Transform3D] = []
+	var colours: Array[Color] = []
+	for world: Dictionary in SpacePost.WORLDS:
+		var radii := float(world["distance"]) * Vector2(1.0, SpacePost.ORBIT_FLATTENING)
+		var count := int(TAU * (radii.x + radii.y) * 0.5 / ORBIT_DASH_SPACING)
+		var tint := (world["col"] as Color).lerp(Color.WHITE, 0.25)
+		tint.a = 0.6
+		for k in count:
+			var angle := TAU * k / count
+			var point := SpacePost.SUN + Vector2.from_angle(angle) * radii
+			var along := Vector2(-sin(angle) * radii.x, cos(angle) * radii.y)
+			dots.append(Transform3D(Basis(Vector3.UP, -along.angle()), to_3d(point, -0.06)))
+			colours.append(tint)
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
+	multimesh.mesh = quad
+	multimesh.instance_count = dots.size()
+	for k in dots.size():
+		multimesh.set_instance_transform(k, dots[k])
+		multimesh.set_instance_color(k, colours[k])
+	var orbits := MultiMeshInstance3D.new()
+	orbits.multimesh = multimesh
+	add_child(orbits)
 
 
 func _build_worlds() -> void:
