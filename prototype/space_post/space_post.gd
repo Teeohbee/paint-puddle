@@ -1,5 +1,8 @@
 extends Node
 
+signal captured(world: int)
+signal delivered(world: int)
+
 const PlanetBody := preload("bop/planet.gd")
 const ATLAS_TILE := 384
 const ATLAS_COLUMNS := 5
@@ -103,6 +106,7 @@ var velocities := PackedVector2Array()
 var ship_pos := Vector2.ZERO
 var ship_vel := Vector2.ZERO
 var heading := 0.0
+var stick_input := Vector2.ZERO
 var thrusting := 0.0
 var boosting := false
 var orbit := -1
@@ -270,12 +274,12 @@ func _physics_process(delta: float) -> void:
 	if album_open:
 		return
 	_update_worlds(delta)
-	var stick := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	stick_input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	capture_cooldown = maxf(capture_cooldown - delta, 0.0)
 	if orbit >= 0:
-		_fly_orbit(stick, delta)
+		_fly_orbit(stick_input, delta)
 	else:
-		_fly_free(stick, delta)
+		_fly_free(stick_input, delta)
 	if trail.is_empty() or trail[trail.size() - 1].distance_to(ship_pos) > 12.0:
 		trail.append(ship_pos)
 		if trail.size() > 80:
@@ -329,6 +333,7 @@ func _try_capture() -> void:
 	orbit_angle = rel.angle()
 	leave_t = 0.0
 	_say("In orbit round %s." % w["name"], 1.5)
+	captured.emit(best)
 
 
 func _fly_orbit(stick: Vector2, delta: float) -> void:
@@ -391,6 +396,7 @@ func _deliver(i: int) -> void:
 	var rd: Dictionary = PARCELS[riddle]
 	if w["name"] == rd["to"]:
 		stamps[riddle] = true
+		delivered.emit(i)
 		_next_parcel()
 		_say("All parcels delivered!" if riddle < 0 else "Delivered to %s! A new stamp for the album." % w["name"], 3.0)
 	else:

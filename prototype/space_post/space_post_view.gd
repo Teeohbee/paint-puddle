@@ -4,7 +4,6 @@ const SpacePost := preload("space_post.gd")
 const PlanetBody := preload("bop/planet.gd")
 const BopBody := preload("bop/bop.gd")
 const ToyMaterials := preload("bop/toy_materials.gd")
-const Palette := preload("bop/palette.gd")
 
 const UNIT := 0.01
 const CAMERA_PITCH := deg_to_rad(52.0)
@@ -14,16 +13,14 @@ const EDGE_INSET := 70.0
 const ICON_GAP := 96.0
 const BOP_SCALE := 0.27
 const ORBIT_DASH_SPACING := 30.0
-const TAIL_PUFFS := 14
+const GRIN_SECONDS := 2.0
 
 var sim: SpacePost
 var camera: Camera3D
 var bodies: Array[Node3D] = []
 var rings: Array[MeshInstance3D] = []
 var labels: Array[Label3D] = []
-var bop_pivot: Node3D
-var bop: Node3D
-var tail: Array[MeshInstance3D] = []
+var bop: BopBody
 var trail_puffs: Array[MeshInstance3D] = []
 var camera_distance := CAMERA_NEAR
 var lit_ring := -2
@@ -37,6 +34,7 @@ var shown_ship := Vector2.ZERO
 var shown_worlds := PackedVector2Array()
 var shown_heading := 0.0
 var edge_icons: Control
+var now := 0.0
 
 
 static func to_3d(point: Vector2, height := 0.0) -> Vector3:
@@ -58,7 +56,7 @@ func _ready() -> void:
 	_build_worlds()
 	_build_bop()
 	_build_edge_icons()
-	_sync(1.0)
+	_sync(1.0, 0.0)
 
 
 func _build_stage() -> void:
@@ -204,16 +202,11 @@ func _build_worlds() -> void:
 
 
 func _build_bop() -> void:
-	bop_pivot = Node3D.new()
-	add_child(bop_pivot)
 	bop = BopBody.new()
 	bop.scale = Vector3.ONE * BOP_SCALE
-	bop_pivot.add_child(bop)
-	var colours := Palette.comet_tail_colors(0)
-	for i in TAIL_PUFFS:
-		var puff := _puff(colours[i % colours.size()] * 1.6, 0.9)
-		add_child(puff)
-		tail.append(puff)
+	add_child(bop)
+	sim.captured.connect(func(_world: int) -> void: bop.squash())
+	sim.delivered.connect(func(_world: int) -> void: bop.grin(GRIN_SECONDS))
 	for i in 24:
 		var puff := _puff(Color(0.6, 0.85, 1, 0.25), 0.12)
 		add_child(puff)
@@ -334,11 +327,12 @@ func _process(delta: float) -> void:
 	var speed: float = (sim.ship_vel - (sim.velocities[sim.orbit] if sim.orbit >= 0 else Vector2.ZERO)).length()
 	var zoom_out := clampf((speed - 450.0) / 450.0, 0.0, 1.0)
 	camera_distance = lerpf(camera_distance, lerpf(CAMERA_NEAR, CAMERA_FAR, zoom_out), minf(1.0, delta * 1.5))
-	_sync(minf(1.0, delta * 6.0))
+	now += delta
+	_sync(minf(1.0, delta * 6.0), delta)
 	edge_icons.queue_redraw()
 
 
-func _sync(follow: float) -> void:
+func _sync(follow: float, delta: float) -> void:
 	var ship := to_3d(shown_ship, 0.4)
 	var view_from := Vector3(0, sin(CAMERA_PITCH), cos(CAMERA_PITCH)) * camera_distance
 	var target := (camera.position - view_from).lerp(ship, follow)
@@ -356,22 +350,9 @@ func _sync(follow: float) -> void:
 		var r: float = SpacePost.WORLDS[i]["r"]
 		labels[i].position = to_3d(shown_worlds[i] + Vector2(0, r + 34.0), 0.1)
 
-	var lean := clampf(sim.ship_vel.x / SpacePost.MAX_SPEED, -1.0, 1.0)
-	var stretch := 1.0 + (0.12 if sim.boosting else 0.05) * sim.thrusting
-	if sim.orbit >= 0:
-		stretch = 1.0 + sin(sim.elapsed * 6.0) * 0.04
-	bop_pivot.position = ship
-	bop_pivot.look_at(camera.global_position, Vector3.UP, true)
-	bop.rotation.z = -lean * 0.35
-	bop.rotation.y = lean * 0.5
-	bop.scale = Vector3(stretch, 1.0 / stretch, stretch) * BOP_SCALE
-
-	var behind := -Vector3(cos(shown_heading), 0, sin(shown_heading))
-	var length: float = (0.65 + 0.7 * sim.thrusting * (1.6 if sim.boosting else 1.0))
-	for i in tail.size():
-		var along := float(i + 1) / tail.size()
-		tail[i].position = ship + behind * along * length - Vector3(0, 0.05, 0)
-		tail[i].scale = Vector3.ONE * lerpf(1.0, 0.25, along)
+	bop.position = ship
+	var heading := Vector3(cos(shown_heading), 0.0, sin(shown_heading))
+	bop.pose(delta, heading, sim.stick_input, sim.thrusting, sim.boosting, sim.orbit >= 0, camera)
 
 	var trail: PackedVector2Array = sim.trail
 	for i in trail_puffs.size():
