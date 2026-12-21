@@ -14,70 +14,70 @@ const GRAV := 900.0
 const CAPTURE_SPEED := 640.0
 const ORBIT_SPEED := 240.0
 const LEAVE_PUSH := 0.6
-const WORLD_SIZE := Vector2(11400, 7600)
+const WORLD_SIZE := Vector2(9600, 7900)
 const SUN := WORLD_SIZE * 0.5
 const EARTH_YEAR := 60.0
-const ORBIT_FLATTENING := 0.67
+const ORBIT_FLATTENING := 0.8
 const MOON_DAY := 2.5
 
 const WORLDS := [
-	{"name": "Mercury", "distance": 570, "period": 0.241, "parent": -1, "r": 22.0, "col": Color(0.62, 0.6, 0.58),
+	{"name": "Mercury", "distance": 420, "period": 0.241, "parent": -1, "r": 28.0, "col": Color(0.62, 0.6, 0.58),
 		"facts": ["Type: planet", "Size: 4,879 km across", "Moons: none", "From the Sun: 58 million km", "One year: 88 Earth days"],
 		"prose": "Mercury has almost no air, so nothing holds the heat in. Its days are hotter than an oven and its nights are colder than any freezer.",
 		"tags": ["planet", "no_moons", "no_air", "year_88"]},
-	{"name": "Venus", "distance": 980, "period": 0.615, "parent": -1, "r": 34.0, "col": Color(0.93, 0.82, 0.55),
+	{"name": "Venus", "distance": 640, "period": 0.615, "parent": -1, "r": 36.0, "col": Color(0.93, 0.82, 0.55),
 		"facts": ["Type: planet", "Size: 12,104 km across", "Moons: none", "From the Sun: 108 million km", "One year: 225 Earth days"],
 		"prose": "Venus is wrapped in thick, poisonous clouds that trap the heat, which makes it the hottest planet. It is covered in volcanoes. It spins so slowly that one day there lasts longer than its whole year. Spacecraft have landed there, but none lasted much more than two hours in the heat.",
 		"tags": ["planet", "no_moons", "landed", "thick_air", "volcano", "hottest"]},
-	{"name": "Earth", "distance": 1480, "period": 1, "parent": -1, "r": 36.0, "col": Color(0.3, 0.55, 0.95),
+	{"name": "Earth", "distance": 1020, "period": 1, "parent": -1, "r": 38.0, "col": Color(0.3, 0.55, 0.95),
 		"facts": ["Type: planet", "Size: 12,742 km across", "Moons: 1", "From the Sun: 150 million km", "One year: 365 days"],
 		"prose": "The only world we know of with living things. Most of it is covered in liquid water, and it has active volcanoes too.",
 		"tags": ["planet", "life", "water", "volcano", "one_moon"]},
-	{"name": "Moon", "distance": 210, "period": 27.3, "parent": 2, "r": 14.0, "col": Color(0.82, 0.82, 0.8),
+	{"name": "Moon", "distance": 210, "period": 27.3, "parent": 2, "r": 22.0, "col": Color(0.82, 0.82, 0.8),
 		"facts": ["Type: moon", "Goes round: Earth", "Size: 3,475 km across", "Trip round Earth: 27 days"],
 		"prose": "The only other world people have walked on. There is no air or wind, so their footprints are still there. Robot rovers have driven about on it too. The same side always faces Earth.",
 		"tags": ["moon", "landed", "rovers", "no_air", "walked"]},
-	{"name": "Mars", "distance": 2100, "period": 1.88, "parent": -1, "r": 28.0, "col": Color(0.88, 0.35, 0.22),
+	{"name": "Mars", "distance": 1390, "period": 1.88, "parent": -1, "r": 32.0, "col": Color(0.88, 0.35, 0.22),
 		"facts": ["Type: planet", "Size: 6,779 km across", "Moons: 2", "From the Sun: 228 million km", "One year: 687 Earth days"],
 		"prose": "Mars is red because its dust is full of rust. It has the tallest volcano in the solar system, Olympus Mons, more than twice as tall as Mount Everest. Robot rovers drive about on it, taking photos and testing rocks.",
 		"tags": ["planet", "volcano", "landed", "rovers", "olympus"]},
-	{"name": "Ceres", "distance": 2500, "period": 4.6, "parent": -1, "r": 14.0, "col": Color(0.55, 0.53, 0.5),
+	{"name": "Ceres", "distance": 1560, "period": 4.6, "parent": -1, "r": 22.0, "col": Color(0.55, 0.53, 0.5),
 		"facts": ["Type: dwarf planet", "Size: 940 km across", "Moons: none", "From the Sun: 414 million km", "One year: 4.6 Earth years"],
 		"prose": "Ceres is the biggest thing in the asteroid belt, between Mars and Jupiter. It has bright white spots, which are salt left behind by salty water from inside it.",
 		"tags": ["dwarf", "no_moons", "water", "no_air", "belt"]},
-	{"name": "Jupiter", "distance": 3040, "period": 11.86, "parent": -1, "r": 110.0, "col": Color(0.85, 0.65, 0.45), "ring": 0.15,
+	{"name": "Jupiter", "distance": 2230, "period": 11.86, "parent": -1, "r": 90.0, "col": Color(0.85, 0.65, 0.45), "ring": 0.15,
 		"facts": ["Type: planet", "Size: 139,820 km across", "Moons: over 90", "From the Sun: 778 million km", "One year: 12 Earth years"],
 		"prose": "The biggest planet: more than a thousand Earths could fit inside. It is made mostly of gas, so there is nowhere to land. Its Great Red Spot is a storm bigger than Earth that has been spinning for well over a hundred years. It has faint rings too.",
 		"tags": ["planet", "gas", "rings", "storms", "big_storm", "biggest"]},
-	{"name": "Io", "distance": 255, "period": 1.77, "parent": 6, "r": 16.0, "col": Color(0.95, 0.85, 0.35),
+	{"name": "Io", "distance": 265, "period": 1.77, "parent": 6, "r": 22.0, "col": Color(0.95, 0.85, 0.35),
 		"facts": ["Type: moon", "Goes round: Jupiter", "Size: 3,643 km across", "Trip round Jupiter: 42 hours"],
 		"prose": "Io is the most volcanic place in the solar system, with hundreds of volcanoes. Some throw lava and gas hundreds of kilometres up. Sulphur from the volcanoes paints it yellow and orange.",
 		"tags": ["moon", "orbits_jupiter", "volcano", "sulphur"]},
-	{"name": "Europa", "distance": 420, "period": 3.55, "parent": 6, "r": 15.0, "col": Color(0.88, 0.85, 0.78),
+	{"name": "Europa", "distance": 460, "period": 3.55, "parent": 6, "r": 21.0, "col": Color(0.88, 0.85, 0.78),
 		"facts": ["Type: moon", "Goes round: Jupiter", "Size: 3,122 km across", "Trip round Jupiter: 3.5 days"],
 		"prose": "Long cracks cross Europa’s icy shell. Under the ice is an ocean of salty water, with more water than all of Earth's oceans put together. Scientists wonder if something could live there.",
 		"tags": ["moon", "orbits_jupiter", "water", "ice", "icy_cracks"]},
-	{"name": "Saturn", "distance": 3860, "period": 29.46, "parent": -1, "r": 92.0, "col": Color(0.92, 0.8, 0.5), "ring": 0.9,
+	{"name": "Saturn", "distance": 3220, "period": 29.46, "parent": -1, "r": 76.0, "col": Color(0.92, 0.8, 0.5), "ring": 0.9,
 		"facts": ["Type: planet", "Size: 116,460 km across", "Moons: over 140", "From the Sun: 1.4 billion km", "One year: 29 Earth years"],
 		"prose": "Saturn's rings are mostly ice, with billions of pieces of ice and rock, some as small as a grain of sand and some as big as a house. Saturn is so light for its size that it would float in a bath, if you could find one big enough.",
 		"tags": ["planet", "gas", "rings", "would_float", "icy_rings"]},
-	{"name": "Titan", "distance": 300, "period": 15.95, "parent": 9, "r": 20.0, "col": Color(0.9, 0.65, 0.3),
+	{"name": "Titan", "distance": 255, "period": 15.95, "parent": 9, "r": 26.0, "col": Color(0.9, 0.65, 0.3),
 		"facts": ["Type: moon", "Goes round: Saturn", "Size: 5,150 km across", "Trip round Saturn: 16 days"],
 		"prose": "Titan is bigger than the planet Mercury. It has thick orange air, and lakes and rivers full of liquid methane instead of water. It even rains methane. A probe called Huygens landed there in 2005.",
 		"tags": ["moon", "thick_air", "landed", "methane_rain"]},
-	{"name": "Uranus", "distance": 4490, "period": 84, "parent": -1, "r": 60.0, "col": Color(0.6, 0.85, 0.88), "ring": 0.35,
+	{"name": "Uranus", "distance": 3680, "period": 84, "parent": -1, "r": 54.0, "col": Color(0.6, 0.85, 0.88), "ring": 0.35,
 		"facts": ["Type: planet", "Size: 50,724 km across", "Moons: 28", "From the Sun: 2.9 billion km", "One year: 84 Earth years"],
 		"prose": "Uranus rolls round the Sun on its side, like a ball. It was the first planet found with a telescope. Its air is the coldest of any planet, even colder than Neptune's.",
 		"tags": ["planet", "gas", "rings", "on_its_side", "first_telescope"]},
-	{"name": "Neptune", "distance": 4930, "period": 165, "parent": -1, "r": 58.0, "col": Color(0.25, 0.4, 0.9), "ring": 0.25,
+	{"name": "Neptune", "distance": 4000, "period": 165, "parent": -1, "r": 52.0, "col": Color(0.25, 0.4, 0.9), "ring": 0.25,
 		"facts": ["Type: planet", "Size: 49,244 km across", "Moons: 16", "From the Sun: 4.5 billion km", "One year: 165 Earth years"],
 		"prose": "Neptune has the fastest winds in the solar system, much faster than a jet plane. It was found by maths: astronomers worked out where it had to be before anyone saw it through a telescope.",
 		"tags": ["planet", "gas", "rings", "storms", "found_by_maths", "fastest_winds"]},
-	{"name": "Triton", "distance": 217, "period": -5.88, "parent": 12, "r": 15.0, "col": Color(0.85, 0.82, 0.86),
+	{"name": "Triton", "distance": 225, "period": -5.88, "parent": 12, "r": 21.0, "col": Color(0.85, 0.82, 0.86),
 		"facts": ["Type: moon", "Goes round: Neptune", "Size: 2,707 km across", "Trip round Neptune: 6 days"],
 		"prose": "Triton goes round Neptune backwards, the only big moon that does. It is far from the Sun and covered in ice, and it has geysers that shoot dark plumes into its thin air.",
 		"tags": ["moon", "ice", "far", "retrograde"]},
-	{"name": "Pluto", "distance": 5350, "period": 248, "parent": -1, "r": 16.0, "col": Color(0.85, 0.75, 0.65),
+	{"name": "Pluto", "distance": 4300, "period": 248, "parent": -1, "r": 24.0, "col": Color(0.85, 0.75, 0.65),
 		"facts": ["Type: dwarf planet", "Size: 2,377 km across", "Moons: 5", "From the Sun: about 5.9 billion km", "One year: 248 Earth years"],
 		"prose": "Pluto was called a planet until 2006, when it became a dwarf planet. It is far out in the cold, and has a big heart-shaped plain of ice. A spacecraft called New Horizons flew past it in 2015.",
 		"tags": ["dwarf", "ice", "far", "heart"]},
@@ -301,7 +301,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _orbit_r(r: float) -> float:
-	return maxf(r * 1.8, r + 45.0)
+	return r + maxf(40.0, r * 0.45)
 
 
 func _update_worlds(delta: float) -> void:
@@ -474,8 +474,8 @@ func _draw() -> void:
 		draw_circle(s, 2.0, Color(1, 1, 1, 0.6))
 	draw_rect(Rect2(Vector2.ZERO, WORLD_SIZE), Color(1, 1, 1, 0.05), false, 4.0)
 	for k in 4:
-		draw_circle(SUN, 310.0 + k * 43.0, Color(1, 0.75, 0.3, 0.06))
-	draw_circle(SUN, 300.0, Color(1, 0.82, 0.35))
+		draw_circle(SUN, 230.0 + k * 32.0, Color(1, 0.75, 0.3, 0.06))
+	draw_circle(SUN, 220.0, Color(1, 0.82, 0.35))
 
 	var font := ThemeDB.fallback_font
 	for i in WORLDS.size():
@@ -545,13 +545,12 @@ func _draw_hud() -> void:
 
 	var show := orbit if orbit >= 0 else _nearest_readable()
 	if show >= 0:
-		_draw_card(WORLDS[show], Rect2(size.x - 600, 24, 576, 580), font, orbit >= 0)
+		_draw_card(WORLDS[show], _card_rect(size), font, orbit >= 0)
 
 	_draw_panel(Rect2(12, size.y - 112, 710, 104), Color(0.06, 0.08, 0.16, 0.92))
 	hud.draw_string(font, Vector2(24, size.y - 72), "Y / Tab: Album   %d / %d" % [stamps.size(), PARCELS.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
 
-	var map_size := Vector2(360, 242)
-	var mm := Rect2(size - map_size - Vector2(24, 34), map_size)
+	var mm := _map_rect(size)
 	_draw_panel(mm, Color(0, 0, 0, 0.72))
 	var scale := mm.size / WORLD_SIZE
 	hud.draw_circle(mm.position + SUN * scale, 5.0, Color(1.0, 0.8, 0.35))
@@ -572,6 +571,22 @@ func _draw_hud() -> void:
 	hud.draw_string(font, Vector2(24, size.y - 12), "Stick / WASD: fly    Hold A / Space: boost    R: restart", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 1, 0.7))
 	if message_t > 0.0:
 		hud.draw_string(font, Vector2(0, size.y * 0.5 + 180), message, HORIZONTAL_ALIGNMENT_CENTER, size.x, 30, Color(1, 1, 1))
+
+
+func _card_rect(size: Vector2) -> Rect2:
+	return Rect2(size.x - 600, 24, 576, 580)
+
+
+func _map_rect(size: Vector2) -> Rect2:
+	var map_size := Vector2(360, 242)
+	return Rect2(size - map_size - Vector2(24, 34), map_size)
+
+
+func hud_panels(size: Vector2) -> Array[Rect2]:
+	var panels: Array[Rect2] = [Rect2(24, 24, 780, 252), Rect2(12, size.y - 112, 710, 104), _map_rect(size)]
+	if orbit >= 0 or _nearest_readable() >= 0:
+		panels.append(_card_rect(size))
+	return panels
 
 
 func _draw_album(size: Vector2, font: Font, paper: Color, ink: Color) -> void:

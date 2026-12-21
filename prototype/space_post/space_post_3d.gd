@@ -8,7 +8,11 @@ const Palette := preload("bop/palette.gd")
 
 const UNIT := 0.01
 const CAMERA_PITCH := deg_to_rad(52.0)
-const CAMERA_DISTANCE := 15.5
+const CAMERA_NEAR := 10.0
+const CAMERA_FAR := 13.5
+const EDGE_INSET := 70.0
+const ICON_GAP := 96.0
+const BOP_SCALE := 0.27
 const TAIL_PUFFS := 14
 
 var sim: SpacePost
@@ -20,6 +24,8 @@ var bop_pivot: Node3D
 var bop: Node3D
 var tail: Array[MeshInstance3D] = []
 var trail_puffs: Array[MeshInstance3D] = []
+var camera_distance := CAMERA_NEAR
+var edge_icons: Control
 
 
 static func to_3d(point: Vector2, height := 0.0) -> Vector3:
@@ -36,6 +42,7 @@ func _ready() -> void:
 	_build_stars()
 	_build_worlds()
 	_build_bop()
+	_build_edge_icons()
 	_sync(1.0)
 
 
@@ -71,8 +78,8 @@ func _build_stage() -> void:
 func _build_sun() -> void:
 	var sun := MeshInstance3D.new()
 	var globe := SphereMesh.new()
-	globe.radius = 3.0
-	globe.height = 6.0
+	globe.radius = 2.2
+	globe.height = 4.4
 	sun.mesh = globe
 	var glow := StandardMaterial3D.new()
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -83,7 +90,7 @@ func _build_sun() -> void:
 	sun.material_override = glow
 	sun.position = to_3d(SpacePost.SUN)
 	add_child(sun)
-	sun.add_child(_puff(Color(1, 0.7, 0.3, 0.35), 11.0))
+	sun.add_child(_puff(Color(1, 0.7, 0.3, 0.35), 8.0))
 
 
 func _build_stars() -> void:
@@ -150,7 +157,7 @@ func _build_bop() -> void:
 	bop_pivot = Node3D.new()
 	add_child(bop_pivot)
 	bop = BopBody.new()
-	bop.scale = Vector3.ONE * 0.36
+	bop.scale = Vector3.ONE * BOP_SCALE
 	bop_pivot.add_child(bop)
 	var colours := Palette.comet_tail_colors(0)
 	for i in TAIL_PUFFS:
@@ -163,6 +170,88 @@ func _build_bop() -> void:
 		trail_puffs.append(puff)
 
 
+func _build_edge_icons() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 0
+	add_child(layer)
+	edge_icons = Control.new()
+	edge_icons.set_anchors_preset(Control.PRESET_FULL_RECT)
+	edge_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edge_icons.draw.connect(_draw_edge_icons)
+	layer.add_child(edge_icons)
+
+
+func _draw_edge_icons() -> void:
+	var screen := edge_icons.get_viewport_rect()
+	var inset := screen.grow(-EDGE_INSET)
+	var font := GameTheme.build().default_font
+	var ship := to_3d(sim.ship_pos)
+	var origin := camera.unproject_position(ship)
+	var icons := []
+	for i in SpacePost.WORLDS.size():
+		if SpacePost.WORLDS[i]["parent"] >= 0:
+			continue
+		var at := to_3d(sim.positions[i])
+		if not camera.is_position_behind(at) and screen.has_point(camera.unproject_position(at)):
+			continue
+		var ahead := ship + (at - ship).normalized() * 2.0
+		var direction := (camera.unproject_position(ahead) - origin).normalized()
+		icons.append([sim.ship_pos.distance_to(sim.positions[i]), i, direction])
+	icons.sort_custom(func(a, b): return a[0] > b[0])
+	var pins := PackedVector2Array()
+	for icon: Array in icons:
+		var direction: Vector2 = icon[2]
+		var reach := INF
+		if direction.x != 0.0:
+			reach = minf(reach, ((inset.end.x if direction.x > 0.0 else inset.position.x) - origin.x) / direction.x)
+		if direction.y != 0.0:
+			reach = minf(reach, ((inset.end.y if direction.y > 0.0 else inset.position.y) - origin.y) / direction.y)
+		pins.append(origin + direction * reach)
+	_spread_pins(pins, inset, sim.hud_panels(screen.size))
+	for k in icons.size():
+		var icon: Array = icons[k]
+		var direction: Vector2 = icon[2]
+		var pin := pins[k]
+		var size := lerpf(36.0, 22.0, clampf(icon[0] / 4000.0, 0.0, 1.0))
+		edge_icons.draw_circle(pin, size + 6.0, Color(0.03, 0.04, 0.1, 0.75))
+		sim._draw_planet(edge_icons, icon[1], pin, size)
+		var tip := pin + direction * (size + 22.0)
+		var side := direction.orthogonal() * 9.0
+		edge_icons.draw_colored_polygon(PackedVector2Array([tip, tip - direction * 14.0 + side, tip - direction * 14.0 - side]),
+			Color(1, 1, 1, 0.8))
+		edge_icons.draw_string_outline(font, pin + Vector2(-80, size + 26.0), SpacePost.WORLDS[icon[1]]["name"],
+			HORIZONTAL_ALIGNMENT_CENTER, 160, 20, 8, Color(0.03, 0.04, 0.1, 0.8))
+		edge_icons.draw_string(font, pin + Vector2(-80, size + 26.0), SpacePost.WORLDS[icon[1]]["name"],
+			HORIZONTAL_ALIGNMENT_CENTER, 160, 20, Color(1, 1, 1, 0.9))
+
+
+func _spread_pins(pins: PackedVector2Array, inset: Rect2, panels: Array[Rect2]) -> void:
+	for round in 6:
+		for a in pins.size():
+			for b in range(a + 1, pins.size()):
+				var apart := pins[b] - pins[a]
+				if apart.length() < ICON_GAP:
+					var push := (apart.normalized() if apart.length() > 1.0 else Vector2.RIGHT) * (ICON_GAP - apart.length()) * 0.5
+					pins[a] -= push
+					pins[b] += push
+		for k in pins.size():
+			var pin := pins[k].clamp(inset.position, inset.end)
+			for panel in panels:
+				var keep_out := panel.grow(56.0)
+				if not keep_out.has_point(pin):
+					continue
+				var exits := [Vector2(keep_out.position.x, pin.y), Vector2(keep_out.end.x, pin.y),
+					Vector2(pin.x, keep_out.position.y), Vector2(pin.x, keep_out.end.y)]
+				var best := pin
+				var best_move := INF
+				for exit: Vector2 in exits:
+					if inset.has_point(exit) and exit.distance_to(pin) < best_move:
+						best = exit
+						best_move = exit.distance_to(pin)
+				pin = best
+			pins[k] = pin
+
+
 func _puff(tint: Color, size: float) -> MeshInstance3D:
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * size
@@ -173,13 +262,17 @@ func _puff(tint: Color, size: float) -> MeshInstance3D:
 
 
 func _process(delta: float) -> void:
+	var speed: float = (sim.ship_vel - (sim.velocities[sim.orbit] if sim.orbit >= 0 else Vector2.ZERO)).length()
+	var zoom_out := clampf((speed - 450.0) / 450.0, 0.0, 1.0)
+	camera_distance = lerpf(camera_distance, lerpf(CAMERA_NEAR, CAMERA_FAR, zoom_out), minf(1.0, delta * 1.5))
 	_sync(minf(1.0, delta * 6.0))
+	edge_icons.queue_redraw()
 
 
 func _sync(follow: float) -> void:
 	var positions: PackedVector2Array = sim.positions
 	var ship := to_3d(sim.ship_pos, 0.4)
-	var view_from := Vector3(0, sin(CAMERA_PITCH), cos(CAMERA_PITCH)) * CAMERA_DISTANCE
+	var view_from := Vector3(0, sin(CAMERA_PITCH), cos(CAMERA_PITCH)) * camera_distance
 	var target := camera.position - view_from if follow < 1.0 else ship
 	target = target.lerp(ship, follow)
 	camera.position = target + view_from
@@ -198,7 +291,7 @@ func _sync(follow: float) -> void:
 	bop_pivot.look_at(camera.global_position, Vector3.UP, true)
 	bop.rotation.z = -pose.x
 	bop.rotation.y = clampf(sim.ship_vel.x / SpacePost.MAX_SPEED, -1.0, 1.0) * 0.5
-	bop.scale = Vector3(pose.y, 1.0 / pose.y, pose.y) * 0.36
+	bop.scale = Vector3(pose.y, 1.0 / pose.y, pose.y) * BOP_SCALE
 
 	var behind := -Vector3(cos(sim.heading), 0, sin(sim.heading))
 	var length: float = (0.65 + 0.7 * sim.thrusting * (1.6 if sim.boosting else 1.0))
