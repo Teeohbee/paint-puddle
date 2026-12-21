@@ -142,10 +142,13 @@ var camera: Camera2D
 var hud: Control
 var planet_atlas: SubViewport
 var bop_view: SubViewport
+var view_3d := false
 
 
 func _ready() -> void:
 	_check_riddles()
+	if InputMap.has_action("space_post_album"):
+		InputMap.erase_action("space_post_album")
 	InputMap.add_action("space_post_album")
 	var album_key := InputEventKey.new()
 	album_key.physical_keycode = KEY_TAB
@@ -170,7 +173,8 @@ func _ready() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.draw.connect(_draw_hud)
 	_build_planet_atlas()
-	_build_bop()
+	if not view_3d:
+		_build_bop()
 	add_child(PauseMenu.new())
 	layer.add_child(hud)
 	_restart()
@@ -283,6 +287,9 @@ func _next_parcel() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		_restart()
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_V:
+		get_tree().change_scene_to_file("res://prototype/space_post/space_post%s.tscn" % ("" if view_3d else "_3d"))
+		return
 
 	if event.is_action_pressed("ui_cancel") and album_open:
 		album_open = false
@@ -460,6 +467,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if view_3d:
+		return
 	draw_rect(Rect2(Vector2(-2000, -2000), WORLD_SIZE + Vector2(4000, 4000)), Color(0.03, 0.04, 0.1))
 	for s in stars:
 		draw_circle(s, 2.0, Color(1, 1, 1, 0.6))
@@ -495,7 +504,18 @@ func _draw_ship() -> void:
 		draw_line(start, end, colour, 12.0 if i == 1 else 4.0, true)
 	draw_circle(ship_pos, 40.0, Color(1.0, 0.8, 0.4, 0.12), true, -1.0, true)
 	if bop_view != null:
-		draw_texture_rect(bop_view.get_texture(), Rect2(ship_pos - Vector2.ONE * 38.0, Vector2.ONE * 76.0), false)
+		var pose := bop_pose()
+		draw_set_transform(ship_pos, pose.x, Vector2(pose.y, 1.0 / pose.y))
+		draw_texture_rect(bop_view.get_texture(), Rect2(-Vector2.ONE * 38.0, Vector2.ONE * 76.0), false)
+		draw_set_transform(Vector2.ZERO)
+
+
+func bop_pose() -> Vector2:
+	var lean := clampf(ship_vel.x / MAX_SPEED, -1.0, 1.0) * 0.35
+	var stretch := 1.0 + (0.12 if boosting else 0.05) * thrusting
+	if orbit >= 0:
+		stretch = 1.0 + sin(elapsed * 6.0) * 0.04
+	return Vector2(lean, stretch)
 
 
 
