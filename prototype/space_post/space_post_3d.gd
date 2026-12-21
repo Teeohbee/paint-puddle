@@ -26,6 +26,12 @@ var bop: Node3D
 var tail: Array[MeshInstance3D] = []
 var trail_puffs: Array[MeshInstance3D] = []
 var camera_distance := CAMERA_NEAR
+var stepped_ship: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+var stepped_worlds: Array[PackedVector2Array] = [PackedVector2Array(), PackedVector2Array()]
+var stepped_heading: Array[float] = [0.0, 0.0]
+var shown_ship := Vector2.ZERO
+var shown_worlds := PackedVector2Array()
+var shown_heading := 0.0
 var edge_icons: Control
 
 
@@ -38,6 +44,10 @@ func _ready() -> void:
 	sim.name = "Sim"
 	sim.view_3d = true
 	add_child(sim)
+	process_physics_priority = 1
+	_record_step()
+	_record_step()
+	_blend_steps(1.0)
 	_build_stage()
 	_build_sun()
 	_build_stars()
@@ -222,16 +232,16 @@ func _draw_edge_icons() -> void:
 	var screen := edge_icons.get_viewport_rect()
 	var inset := screen.grow(-EDGE_INSET)
 	var font := GameTheme.build().default_font
-	var ship := to_3d(sim.ship_pos)
+	var ship := to_3d(shown_ship)
 	var origin := camera.unproject_position(ship)
 	var icons := []
 	for i in SpacePost.WORLDS.size():
-		var at := to_3d(sim.positions[i])
+		var at := to_3d(shown_worlds[i])
 		if not camera.is_position_behind(at) and screen.has_point(camera.unproject_position(at)):
 			continue
 		var ahead := ship + (at - ship).normalized() * 2.0
 		var direction := (camera.unproject_position(ahead) - origin).normalized()
-		icons.append([sim.ship_pos.distance_to(sim.positions[i]), i, direction])
+		icons.append([shown_ship.distance_to(shown_worlds[i]), i, direction])
 	icons.sort_custom(func(a, b): return a[0] > b[0])
 	var pins := PackedVector2Array()
 	for icon: Array in icons:
@@ -296,7 +306,26 @@ func _puff(tint: Color, size: float) -> MeshInstance3D:
 	return puff
 
 
+func _physics_process(_delta: float) -> void:
+	_record_step()
+
+
+func _record_step() -> void:
+	stepped_ship = [stepped_ship[1], sim.ship_pos]
+	stepped_worlds = [stepped_worlds[1], sim.positions.duplicate()]
+	stepped_heading = [stepped_heading[1], sim.heading]
+
+
+func _blend_steps(weight: float) -> void:
+	shown_ship = stepped_ship[0].lerp(stepped_ship[1], weight)
+	shown_heading = lerp_angle(stepped_heading[0], stepped_heading[1], weight)
+	shown_worlds.resize(stepped_worlds[1].size())
+	for i in shown_worlds.size():
+		shown_worlds[i] = stepped_worlds[0][i].lerp(stepped_worlds[1][i], weight)
+
+
 func _process(delta: float) -> void:
+	_blend_steps(Engine.get_physics_interpolation_fraction())
 	var speed: float = (sim.ship_vel - (sim.velocities[sim.orbit] if sim.orbit >= 0 else Vector2.ZERO)).length()
 	var zoom_out := clampf((speed - 450.0) / 450.0, 0.0, 1.0)
 	camera_distance = lerpf(camera_distance, lerpf(CAMERA_NEAR, CAMERA_FAR, zoom_out), minf(1.0, delta * 1.5))
@@ -305,8 +334,8 @@ func _process(delta: float) -> void:
 
 
 func _sync(follow: float) -> void:
-	var positions: PackedVector2Array = sim.positions
-	var ship := to_3d(sim.ship_pos, 0.4)
+	var positions := shown_worlds
+	var ship := to_3d(shown_ship, 0.4)
 	var view_from := Vector3(0, sin(CAMERA_PITCH), cos(CAMERA_PITCH)) * camera_distance
 	var target := camera.position - view_from if follow < 1.0 else ship
 	target = target.lerp(ship, follow)
@@ -328,7 +357,7 @@ func _sync(follow: float) -> void:
 	bop.rotation.y = clampf(sim.ship_vel.x / SpacePost.MAX_SPEED, -1.0, 1.0) * 0.5
 	bop.scale = Vector3(pose.y, 1.0 / pose.y, pose.y) * BOP_SCALE
 
-	var behind := -Vector3(cos(sim.heading), 0, sin(sim.heading))
+	var behind := -Vector3(cos(shown_heading), 0, sin(shown_heading))
 	var length: float = (0.65 + 0.7 * sim.thrusting * (1.6 if sim.boosting else 1.0))
 	for i in tail.size():
 		var along := float(i + 1) / tail.size()
