@@ -5,7 +5,7 @@ const SpacePost := preload("space_post.gd")
 const UNIT := 0.01
 const HEIGHT := -0.06
 const DASH_SPACING := 30.0
-const NAME_SPACING := 650.0
+const NAME_SPACING := 1500.0
 const LINE_ALPHA := 0.6
 const NAME_ALPHA := 0.9
 const ARROW_GAP := 0.16
@@ -31,7 +31,7 @@ func _ready() -> void:
 		var radii := SpacePost.orbit_radii(SpacePost.WORLDS[world])
 		var length := TAU * (radii.x + radii.y) * 0.5
 		var count := int(length / DASH_SPACING)
-		var in_gap := _build_names(world, count, roundi(length / NAME_SPACING))
+		var in_gap := _build_names(world, count, maxi(2, roundi(length / NAME_SPACING)))
 		for k in count:
 			var angle := TAU * k / count
 			var dash := Transform3D(Basis(Vector3.UP, -_along(world, angle).angle()), _place(world, angle))
@@ -73,7 +73,7 @@ func _build_names(world: int, dash_count: int, name_count: int) -> Dictionary:
 	arrow_materials.append(material)
 	var in_gap := {}
 	for n in name_count:
-		var middle := int(dash_count * (n + 0.5 * (world % 2)) / name_count)
+		var middle := int(dash_count * (0.25 + (n + 0.25 * (world % 2)) / name_count)) % dash_count
 		var angle := TAU * middle / dash_count
 		var along := _along(world, angle).normalized()
 		var reads := 1.0 if along.x >= 0.0 else -1.0

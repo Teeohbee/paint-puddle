@@ -90,19 +90,21 @@ func test_book_shows_the_stamps() -> void:
 	await frames(2)
 	check(book.first_focus.word == "Bath toy" and book.first_focus.subtitle == "Saturn", "close up it says what it was and where it went")
 
-func test_every_orbit_line_has_a_name_in_view() -> void:
+func test_orbit_names_do_not_crowd_the_screen() -> void:
 	await open_space_post()
 	view.sim.capture_cooldown = 999.0
 	for world in SpacePost.WORLDS.size():
+		var own: Array = view.orbit_lines.names.filter(func(entry: Dictionary) -> bool: return entry["world"] == world)
+		check(own.size() >= 2, "%s's line is named" % SpacePost.WORLDS[world]["name"])
 		for step in 8:
 			view.sim.orbit = -1
 			view.sim.ship_pos = SpacePost.point_on_orbit(world, TAU * step / 8.0)
 			view.sim.ship_vel = Vector2.ZERO
 			await frames(2)
 			view._sync(1.0, 0.0)
-			var seen: Array = view.orbit_lines.names.filter(func(entry: Dictionary) -> bool:
-				return entry["world"] == world and SCREEN.has_point(view.camera.unproject_position(entry["label"].global_position)))
-			check(not seen.is_empty(), "%s's line is named at step %d" % [SpacePost.WORLDS[world]["name"], step])
+			var seen: Array = own.filter(func(entry: Dictionary) -> bool:
+				return SCREEN.has_point(view.camera.unproject_position(entry["label"].global_position)))
+			check(seen.size() <= 2, "%s is named %d times at step %d" % [SpacePost.WORLDS[world]["name"], seen.size(), step])
 
 func test_orbit_name_arrows_point_the_shorter_way() -> void:
 	await open_space_post()
