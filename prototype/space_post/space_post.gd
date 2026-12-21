@@ -19,6 +19,8 @@ const LEAVE_KICK := 160.0
 const TURN_RATE := 10.0
 const WORLD_SIZE := Vector2(7100, 5900)
 const SUN := WORLD_SIZE * 0.5
+## Clears the ends of the Sun's rays, and stays just inside the closest Bop gets while orbiting Mercury.
+const SUN_ROOM := 330.0
 const EARTH_YEAR := 60.0
 const ORBIT_FLATTENING := 0.8
 
@@ -239,6 +241,7 @@ func _fly_free(delta: float) -> void:
 	if ship_vel.length() > 20.0:
 		_turn_towards(ship_vel.angle(), delta)
 	_keep_out_of_worlds()
+	_keep_out_of_sun()
 	_keep_in_bounds()
 	if capture_cooldown <= 0.0:
 		_try_capture()
@@ -308,6 +311,17 @@ func _keep_out_of_worlds() -> void:
 			var into := (ship_vel - velocities[i]).dot(n)
 			if into < 0.0:
 				ship_vel -= n * into
+
+
+func _keep_out_of_sun() -> void:
+	var room := Vector2(1.0, ORBIT_FLATTENING) * SUN_ROOM
+	var inside := (ship_pos - SUN) / room
+	if inside.length() >= 1.0:
+		return
+	var outward := inside.normalized() if inside.length() > 0.01 else Vector2.UP
+	ship_pos = SUN + outward * room
+	var n := (outward / room).normalized()
+	ship_vel -= n * minf(ship_vel.dot(n), 0.0)
 
 
 func _keep_in_bounds() -> void:

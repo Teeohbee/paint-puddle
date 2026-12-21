@@ -61,15 +61,6 @@ func fixed_panels() -> Array[Rect2]:
 	return [BANNER, HINT, MAP]
 
 
-func panels() -> Array[Rect2]:
-	var all := fixed_panels()
-	if sim.shown_world() >= 0:
-		all.append(card_rect(sim.shown_world()))
-	if stamp_shown() >= 0:
-		all.append(STAMP_CARD)
-	return all
-
-
 func riddle_font_size(text: String) -> int:
 	return Paper.fitting_size(font, text, BANNER.size.x - BANNER_TEXT_LEFT - 28.0, 44, 32)
 

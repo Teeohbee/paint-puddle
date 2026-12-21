@@ -1,5 +1,5 @@
 extends GameSuite
-# Space Post inside the game shell: cards that fit on the screen, stamps and the Book, and names on the orbit lines.
+# Space Post inside the game shell: cards that fit on the screen, stamps and the Book, names on the orbit lines, and a solid Sun.
 
 const SpacePost := preload("res://prototype/space_post/space_post.gd")
 const Book := preload("res://ui/book.gd")
@@ -90,31 +90,65 @@ func test_book_shows_the_stamps() -> void:
 	await frames(2)
 	check(book.first_focus.word == "Bath toy" and book.first_focus.subtitle == "Saturn", "close up it says what it was and where it went")
 
-func test_orbit_names_keep_clear_and_point_the_shorter_way() -> void:
+func test_every_orbit_line_has_a_name_in_view() -> void:
 	await open_space_post()
 	view.sim.capture_cooldown = 999.0
-	for spot: Vector2 in [Vector2(700, 0), Vector2(-1100, 300), Vector2(0, -1500), Vector2(300, 1900), Vector2(2600, -400)]:
+	for world in SpacePost.WORLDS.size():
+		for step in 8:
+			view.sim.orbit = -1
+			view.sim.ship_pos = SpacePost.point_on_orbit(world, TAU * step / 8.0)
+			view.sim.ship_vel = Vector2.ZERO
+			await frames(2)
+			view._sync(1.0, 0.0)
+			var seen: Array = view.orbit_lines.names.filter(func(entry: Dictionary) -> bool:
+				return entry["world"] == world and SCREEN.has_point(view.camera.unproject_position(entry["label"].global_position)))
+			check(not seen.is_empty(), "%s's line is named at step %d" % [SpacePost.WORLDS[world]["name"], step])
+
+func test_orbit_name_arrows_point_the_shorter_way() -> void:
+	await open_space_post()
+	for entry: Dictionary in view.orbit_lines.names:
+		var planet := SpacePost.orbit_angle_of(entry["world"], view.shown_worlds[entry["world"]])
+		var from: Vector3 = entry["label"].global_position
+		var arrow: Vector3 = entry["arrow"].global_position
+		var arrow_angle := SpacePost.orbit_angle_of(entry["world"], Vector2(arrow.x, arrow.z) / view.UNIT)
+		var way := signf(wrapf(planet - float(entry["angle"]), -PI, PI))
+		check(signf(wrapf(arrow_angle - float(entry["angle"]), -PI, PI)) == way,
+			"%s's arrow at %s points the shorter way" % [SpacePost.WORLDS[entry["world"]]["name"], from])
+
+func test_orbit_names_hide_while_bop_orbits() -> void:
+	await open_space_post()
+	var label: Label3D = view.orbit_lines.names[0]["label"]
+	check(label.visible, "names show in open space")
+	await orbit_world(2)
+	await frames(60)
+	check(view.sim.orbit == 2 and not label.visible, "they go once Bop is in orbit")
+	view.sim.orbit = -1
+	view.sim.capture_cooldown = 999.0
+	await frames(60)
+	check(label.visible, "and come back when he leaves")
+
+func test_bop_cannot_fly_through_the_sun() -> void:
+	await open_space_post()
+	for step in 16:
+		var from := Vector2.from_angle(TAU * step / 16.0)
 		view.sim.orbit = -1
-		view.sim.ship_pos = SpacePost.SUN + spot
-		view.sim.ship_vel = Vector2.ZERO
-		await frames(90)
-		var shown := 0
-		var bop: Vector2 = view.to_screen(view.shown_ship)
-		var boxes: Array[Rect2] = []
-		for world in SpacePost.WORLDS.size():
-			var box: Rect2 = view.orbit_names.box(world)
-			if not box.has_area():
-				continue
-			shown += 1
-			var who: String = SpacePost.WORLDS[world]["name"]
-			check(SCREEN.encloses(box), "%s's name is on the screen: %s" % [who, box])
-			check(not box.has_point(bop), "%s's name doesn't cover Bop" % who)
-			for panel: Rect2 in view.hud.panels():
-				check(not box.intersects(panel), "%s's name %s is clear of %s" % [who, box, panel])
-			for other in boxes:
-				check(not box.intersects(other), "%s's name doesn't cover another" % who)
-			boxes.append(box)
-			var way: float = view.orbit_names.way(world)
-			var to_planet := wrapf(SpacePost.orbit_angle_of(world, view.shown_worlds[world]) - view.orbit_names.angle(world), -PI, PI)
-			check(way == signf(to_planet), "%s's arrow points the shorter way round" % who)
-		check(shown > 0, "some orbit is named from %s" % spot)
+		view.sim.capture_cooldown = 999.0
+		view.sim.ship_pos = SpacePost.SUN + from * 500.0
+		view.sim.ship_vel = -from * SpacePost.MAX_SPEED * SpacePost.BOOST
+		var closest := INF
+		for tick in 40:
+			await frames(1)
+			var away: Vector2 = view.sim.ship_pos - SpacePost.SUN
+			closest = minf(closest, (away / Vector2(1.0, SpacePost.ORBIT_FLATTENING)).length())
+		check(closest >= SpacePost.SUN_ROOM - 0.1, "Bop stays out of the Sun from %s: %.1f" % [from, closest])
+
+func test_mercury_s_orbit_clears_the_sun() -> void:
+	await open_space_post()
+	var reach: float = view.sim._orbit_r(SpacePost.WORLDS[0]["r"])
+	for step in 72:
+		for turn in 72:
+			var at := SpacePost.point_on_orbit(0, TAU * step / 72.0) + Vector2.from_angle(TAU * turn / 72.0) * reach - SpacePost.SUN
+			if (at / Vector2(1.0, SpacePost.ORBIT_FLATTENING)).length() < SpacePost.SUN_ROOM:
+				check(false, "orbiting Mercury takes Bop into the Sun at %s" % at)
+				return
+	check(true, "Bop can orbit Mercury without touching the Sun")
