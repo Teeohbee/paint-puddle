@@ -55,7 +55,7 @@ const DEFAULT_PROGRESS: Dictionary = {
 const CLOCK_PROGRESS_NAMES: Array[String] = ["clock_rungs_cleared", "clock_first_try_run", "clock_run_day", "clock_rung_intros_seen"]
 
 ## new_things_tried is the new modes and difficulties played since they were announced (see WhatsNew).
-const COLLECTION_NAMES: Array[String] = ["words_spelled", "colours_found", "book_parts_celebrated", "countries_found", "new_things_tried"]
+const COLLECTION_NAMES: Array[String] = ["words_spelled", "colours_found", "book_parts_celebrated", "countries_found", "new_things_tried", "stamps_collected"]
 
 var save_file_path: String = "user://save.json"
 var settings: Dictionary = {}

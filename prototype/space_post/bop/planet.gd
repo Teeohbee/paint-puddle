@@ -7,7 +7,11 @@ const EarthMap := preload("earth_map.gd")
 const Palette := preload("palette.gd")
 const FaceRig := preload("face_rig.gd")
 
+const RAY_COUNT := 12
+const RAY_COLOUR := Color("#ff9a1f")
+
 var body_radius := 1.0
+var rays: Node3D
 var face: FaceRig
 
 
@@ -28,6 +32,8 @@ func build_body(world: Dictionary) -> void:
 		var ring_pivot := add_ring(1.35, 1.65, 0.12, Color("#46e8c8"))
 		add_ring_band(ring_pivot, 1.72, 1.98, 0.12, Color("#2a9c9c"), 0.9)
 		ring_pivot.rotation = Vector3(0.5, 0.0, 0.2)
+	elif name_key == "sun":
+		add_rays()
 	elif world.has("ring"):
 		var ring_pivot := add_ring(1.22, 1.42, 0.04, colour.lightened(0.45))
 		ring_pivot.rotation = Vector3(0.45, 0.0, -0.25)
@@ -54,6 +60,8 @@ func make_body_material(name_key: String, colour: Color) -> Material:
 		"mercury", "moon", "ceres", "triton":
 			var crater_colour: Color = Palette.shader_parameters("mercury")["crater_color"] if name_key == "mercury" else colour.darkened(0.22)
 			return make_shader_material("mercury", CraterLayout.with_craters({"base_color": colour, "crater_color": crater_colour}))
+		"sun":
+			return make_shader_material("sun", {"base_color": colour})
 		"venus", "mars", "neptune":
 			var parameters := Palette.shader_parameters(name_key)
 			parameters["base_color"] = colour
@@ -71,6 +79,25 @@ func make_shader_material(shader_name: String, parameters: Dictionary) -> Shader
 	for parameter: String in parameters:
 		material.set_shader_parameter(parameter, parameters[parameter])
 	return material
+
+
+func add_rays() -> void:
+	rays = Node3D.new()
+	rays.position.z = -body_radius * 0.25
+	add_child(rays)
+	var felt := make_shader_material("felt_plain", {"felt_color": RAY_COLOUR, "wool_value": 1.0, "felt_scale": 0.13,
+		"wool_sheen": 0.0, "glow": 0.4, "glow_color": RAY_COLOUR})
+	var capsule := CapsuleMesh.new()
+	capsule.radius = body_radius * 0.13
+	capsule.height = body_radius * 0.55
+	for k in RAY_COUNT:
+		var angle := TAU * k / RAY_COUNT
+		var ray := MeshInstance3D.new()
+		ray.mesh = capsule
+		ray.material_override = felt
+		ray.position = Vector3(cos(angle), sin(angle), 0.0) * body_radius * 1.32
+		ray.rotation.z = angle - PI * 0.5
+		rays.add_child(ray)
 
 
 func add_ring(inner_ratio: float, outer_ratio: float, thickness_ratio: float, color: Color,

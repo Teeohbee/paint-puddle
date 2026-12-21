@@ -19,6 +19,7 @@ const TRACKS: Dictionary = {
 	"hills": {"beats_per_minute": 112, "melody_voice": "marimba", "melody_busyness": 0.7, "seed": 37, "ticks": true},
 	# Slow and calm for thinking, with the ticks keeping time like a clock
 	"clock": {"beats_per_minute": 72, "melody_voice": "bell", "melody_busyness": 0.35, "seed": 59, "ticks": true},
+	"space": {"beats_per_minute": 66, "melody_voice": "bell", "melody_busyness": 0.4, "seed": 71, "ticks": false},
 }
 
 ## C, A minor, F, G - each chord as MIDI notes for the pad, root first.

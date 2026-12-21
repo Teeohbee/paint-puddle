@@ -3,23 +3,28 @@ extends Node3D
 const SpacePost := preload("space_post.gd")
 const PlanetBody := preload("bop/planet.gd")
 const BopBody := preload("bop/bop.gd")
+const PlanetAtlas := preload("planet_atlas.gd")
+const Hud := preload("hud.gd")
+const OrbitLines := preload("orbit_lines.gd")
 const ToyMaterials := preload("bop/toy_materials.gd")
 
-const UNIT := 0.01
+const UNIT := SpacePost.UNIT
 const CAMERA_PITCH := deg_to_rad(52.0)
 const CAMERA_NEAR := 10.0
 const CAMERA_FAR := 13.5
-const EDGE_INSET := 70.0
-const ICON_GAP := 96.0
 const BOP_SCALE := 0.27
-const ORBIT_DASH_SPACING := 30.0
 const GRIN_SECONDS := 2.0
+const SUN_TURN := 0.05
 
 var sim: SpacePost
+var atlas: PlanetAtlas
+var hud: Hud
+var orbit_lines: OrbitLines
+var font: Font
 var camera: Camera3D
+var sun: PlanetBody
 var bodies: Array[PlanetBody] = []
 var rings: Array[MeshInstance3D] = []
-var labels: Array[Label3D] = []
 var bop: BopBody
 var trail_puffs: Array[MeshInstance3D] = []
 var camera_distance := CAMERA_NEAR
@@ -33,14 +38,11 @@ var next_heading := 0.0
 var shown_ship := Vector2.ZERO
 var shown_worlds := PackedVector2Array()
 var shown_heading := 0.0
-var edge_icons: Control
-
-
-static func to_3d(point: Vector2, height := 0.0) -> Vector3:
-	return Vector3(point.x * UNIT, height, point.y * UNIT)
 
 
 func _ready() -> void:
+	Music.play_track("space")
+	font = GameTheme.build().default_font
 	sim = SpacePost.new()
 	sim.name = "Sim"
 	add_child(sim)
@@ -51,10 +53,11 @@ func _ready() -> void:
 	_build_stage()
 	_build_sun()
 	_build_stars()
-	_build_orbit_lines()
+	orbit_lines = OrbitLines.new(font)
+	add_child(orbit_lines)
 	_build_worlds()
 	_build_bop()
-	_build_edge_icons()
+	_build_shell()
 	_sync(1.0, 0.0)
 
 
@@ -88,21 +91,14 @@ func _build_stage() -> void:
 
 
 func _build_sun() -> void:
-	var sun := MeshInstance3D.new()
-	var globe := SphereMesh.new()
-	globe.radius = 2.2
-	globe.height = 4.4
-	sun.mesh = globe
-	var glow := StandardMaterial3D.new()
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.albedo_color = Color(1, 0.82, 0.35)
-	glow.emission_enabled = true
-	glow.emission = Color(1, 0.7, 0.25)
-	glow.emission_energy_multiplier = 1.5
-	sun.material_override = glow
-	sun.position = to_3d(SpacePost.SUN)
+	sun = PlanetBody.new()
+	sun.scale = Vector3.ONE * SpacePost.SUN_RADIUS * UNIT
+	sun.position = SpacePost.to_3d(SpacePost.SUN)
 	add_child(sun)
-	sun.add_child(_puff(Color(1, 0.7, 0.3, 0.35), 8.0))
+	sun.build_body({"name": "Sun"})
+	var halo := _puff(Color(1.0, 0.65, 0.2, 0.3), 5.5)
+	halo.position.z = -0.3
+	sun.add_child(halo)
 
 
 func _build_stars() -> void:
@@ -129,41 +125,6 @@ func _build_stars() -> void:
 	add_child(stars)
 
 
-func _build_orbit_lines() -> void:
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.16, 0.035)
-	quad.orientation = PlaneMesh.FACE_Y
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.vertex_color_use_as_albedo = true
-	quad.material = material
-	var dots: Array[Transform3D] = []
-	var colours: Array[Color] = []
-	for world: Dictionary in SpacePost.WORLDS:
-		var radii := SpacePost.orbit_radii(world)
-		var count := int(TAU * (radii.x + radii.y) * 0.5 / ORBIT_DASH_SPACING)
-		var tint := (world["col"] as Color).lerp(Color.WHITE, 0.25)
-		tint.a = 0.6
-		for k in count:
-			var angle := TAU * k / count
-			var point := SpacePost.SUN + Vector2.from_angle(angle) * radii
-			var along := Vector2(-sin(angle) * radii.x, cos(angle) * radii.y)
-			dots.append(Transform3D(Basis(Vector3.UP, -along.angle()), to_3d(point, -0.06)))
-			colours.append(tint)
-	var multimesh := MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.use_colors = true
-	multimesh.mesh = quad
-	multimesh.instance_count = dots.size()
-	for k in dots.size():
-		multimesh.set_instance_transform(k, dots[k])
-		multimesh.set_instance_color(k, colours[k])
-	var orbits := MultiMeshInstance3D.new()
-	orbits.multimesh = multimesh
-	add_child(orbits)
-
-
 func _build_worlds() -> void:
 	for world: Dictionary in SpacePost.WORLDS:
 		var r: float = world["r"]
@@ -186,113 +147,45 @@ func _build_worlds() -> void:
 		ring.material_override = ring_material
 		add_child(ring)
 		rings.append(ring)
-		var label := Label3D.new()
-		label.text = world["name"]
-		label.font = sim.font
-		label.font_size = 64
-		label.pixel_size = 0.004
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.no_depth_test = true
-		label.outline_size = 12
-		label.outline_modulate = Color(0.03, 0.04, 0.1, 0.8)
-		label.modulate = Color(1, 1, 1, 0.9)
-		add_child(label)
-		labels.append(label)
 
 
 func _build_bop() -> void:
 	bop = BopBody.new(BOP_SCALE)
 	add_child(bop)
-	sim.captured.connect(func(_world: int) -> void: bop.squash())
+	sim.captured.connect(_on_captured)
 	sim.delivered.connect(_on_delivered)
+	sim.refused.connect(func(_world: int) -> void: Sound.play("wobble"))
+	sim.left_orbit.connect(func(_world: int) -> void: Sound.play("jump"))
 	for i in 24:
 		var puff := _puff(Color(0.6, 0.85, 1, 0.25), 0.12)
 		add_child(puff)
 		trail_puffs.append(puff)
 
 
-func _on_delivered(world: int) -> void:
-	bodies[world].grin(GRIN_SECONDS)
-	bop.grin(GRIN_SECONDS)
-
-
-func _build_edge_icons() -> void:
+func _build_shell() -> void:
+	atlas = PlanetAtlas.new()
+	add_child(atlas)
 	var layer := CanvasLayer.new()
-	layer.layer = 0
 	add_child(layer)
-	edge_icons = Control.new()
-	edge_icons.set_anchors_preset(Control.PRESET_FULL_RECT)
-	edge_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	edge_icons.draw.connect(_draw_edge_icons)
-	layer.add_child(edge_icons)
+	hud = Hud.new(sim, atlas, font)
+	layer.add_child(hud)
+	var pause_menu := PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	add_child(pause_menu)
+	sim.stamp_collected.connect(hud.show_stamp)
 
 
-func _draw_edge_icons() -> void:
-	var screen := edge_icons.get_viewport_rect()
-	var inset := screen.grow(-EDGE_INSET)
-	var ship := to_3d(shown_ship)
-	var origin := camera.unproject_position(ship)
-	var icons := []
-	for i in SpacePost.WORLDS.size():
-		var at := to_3d(shown_worlds[i])
-		if not camera.is_position_behind(at) and screen.has_point(camera.unproject_position(at)):
-			continue
-		var ahead := ship + (at - ship).normalized() * 2.0
-		var direction := (camera.unproject_position(ahead) - origin).normalized()
-		icons.append([shown_ship.distance_to(shown_worlds[i]), i, direction])
-	icons.sort_custom(func(a, b): return a[0] > b[0])
-	var pins := PackedVector2Array()
-	for icon: Array in icons:
-		var direction: Vector2 = icon[2]
-		var reach := INF
-		if direction.x != 0.0:
-			reach = minf(reach, ((inset.end.x if direction.x > 0.0 else inset.position.x) - origin.x) / direction.x)
-		if direction.y != 0.0:
-			reach = minf(reach, ((inset.end.y if direction.y > 0.0 else inset.position.y) - origin.y) / direction.y)
-		pins.append(origin + direction * reach)
-	_spread_pins(pins, inset, sim.hud_panels(screen.size))
-	for k in icons.size():
-		var icon: Array = icons[k]
-		var direction: Vector2 = icon[2]
-		var pin := pins[k]
-		var size := lerpf(36.0, 22.0, clampf(icon[0] / 4000.0, 0.0, 1.0))
-		edge_icons.draw_circle(pin, size + 6.0, Color(0.03, 0.04, 0.1, 0.75))
-		sim._draw_planet(edge_icons, icon[1], pin, size)
-		var tip := pin + direction * (size + 22.0)
-		var side := direction.orthogonal() * 9.0
-		edge_icons.draw_colored_polygon(PackedVector2Array([tip, tip - direction * 14.0 + side, tip - direction * 14.0 - side]),
-			Color(1, 1, 1, 0.8))
-		var world_name: String = SpacePost.WORLDS[icon[1]]["name"]
-		var under := pin + Vector2(-80, size + 26.0)
-		edge_icons.draw_string_outline(sim.font, under, world_name, HORIZONTAL_ALIGNMENT_CENTER, 160, 20, 8, Color(0.03, 0.04, 0.1, 0.8))
-		edge_icons.draw_string(sim.font, under, world_name, HORIZONTAL_ALIGNMENT_CENTER, 160, 20, Color(1, 1, 1, 0.9))
+func _on_captured(_world: int) -> void:
+	bop.squash()
+	Sound.play("plop")
 
 
-func _spread_pins(pins: PackedVector2Array, inset: Rect2, panels: Array[Rect2]) -> void:
-	for round in 6:
-		for a in pins.size():
-			for b in range(a + 1, pins.size()):
-				var apart := pins[b] - pins[a]
-				if apart.length() < ICON_GAP:
-					var push := (apart.normalized() if apart.length() > 1.0 else Vector2.RIGHT) * (ICON_GAP - apart.length()) * 0.5
-					pins[a] -= push
-					pins[b] += push
-		for k in pins.size():
-			var pin := pins[k].clamp(inset.position, inset.end)
-			for panel in panels:
-				var keep_out := panel.grow(56.0)
-				if not keep_out.has_point(pin):
-					continue
-				var exits := [Vector2(keep_out.position.x, pin.y), Vector2(keep_out.end.x, pin.y),
-					Vector2(pin.x, keep_out.position.y), Vector2(pin.x, keep_out.end.y)]
-				var best := pin
-				var best_move := INF
-				for exit: Vector2 in exits:
-					if inset.has_point(exit) and exit.distance_to(pin) < best_move:
-						best = exit
-						best_move = exit.distance_to(pin)
-				pin = best
-			pins[k] = pin
+func _on_delivered(world: int) -> void:
+	hud.celebrate()
+	Sound.play("chime", 0.0)
+	bodies[world].grin(GRIN_SECONDS)
+	sun.grin(GRIN_SECONDS)
+	bop.grin(GRIN_SECONDS)
 
 
 func _puff(tint: Color, size: float) -> MeshInstance3D:
@@ -331,11 +224,11 @@ func _process(delta: float) -> void:
 	var zoom_out := clampf((speed - 450.0) / 450.0, 0.0, 1.0)
 	camera_distance = lerpf(camera_distance, lerpf(CAMERA_NEAR, CAMERA_FAR, zoom_out), minf(1.0, delta * 1.5))
 	_sync(minf(1.0, delta * 6.0), delta)
-	edge_icons.queue_redraw()
+	orbit_lines.update(shown_worlds, sim.orbit < 0, delta)
 
 
 func _sync(follow: float, delta: float) -> void:
-	var ship := to_3d(shown_ship, 0.4)
+	var ship := SpacePost.to_3d(shown_ship, 0.4)
 	var view_from := Vector3(0, sin(CAMERA_PITCH), cos(CAMERA_PITCH)) * camera_distance
 	var target := (camera.position - view_from).lerp(ship, follow)
 	camera.position = target + view_from
@@ -346,13 +239,16 @@ func _sync(follow: float, delta: float) -> void:
 		for i in rings.size():
 			(rings[i].material_override as StandardMaterial3D).albedo_color = Color(1, 1, 1, 0.4 if i == lit_ring else 0.12)
 	for i in bodies.size():
-		bodies[i].position = to_3d(shown_worlds[i])
+		bodies[i].position = SpacePost.to_3d(shown_worlds[i])
 		bodies[i].look_at(camera.global_position, Vector3.UP, true)
-		rings[i].position = to_3d(shown_worlds[i], -0.05)
+		rings[i].position = SpacePost.to_3d(shown_worlds[i], -0.05)
 		var r: float = SpacePost.WORLDS[i]["r"]
-		labels[i].position = to_3d(shown_worlds[i] + Vector2(0, r + 34.0), 0.1)
 		var nearness := 1.0 - smoothstep(sim.capture_r(r), maxf(r * 8.0, 500.0), shown_ship.distance_to(shown_worlds[i]))
 		bodies[i].react(ship, nearness, delta)
+
+	sun.look_at(camera.global_position, Vector3.UP, true)
+	sun.rays.rotation.z += SUN_TURN * delta
+	sun.react(ship, 1.0 - smoothstep(400.0, 1000.0, shown_ship.distance_to(SpacePost.SUN)), delta)
 
 	bop.position = ship
 	var heading := Vector3(cos(shown_heading), 0.0, sin(shown_heading))
@@ -363,4 +259,4 @@ func _sync(follow: float, delta: float) -> void:
 		var k := trail.size() - 1 - i * 3
 		trail_puffs[i].visible = k >= 0
 		if k >= 0:
-			trail_puffs[i].position = to_3d(trail[k], 0.3)
+			trail_puffs[i].position = SpacePost.to_3d(trail[k], 0.3)

@@ -3,6 +3,9 @@ extends RefCounted
 ## Little pictures for menu tiles, drawn in code. Each fits in a square of
 ## the given size around the centre.
 
+const SpacePost := preload("res://prototype/space_post/space_post.gd")
+const StampArt := preload("res://prototype/space_post/stamp_art.gd")
+
 static func draw_icon(canvas: CanvasItem, kind: String, centre: Vector2, size: float, colour: Color) -> void:
 	if kind.begins_with("text:"):
 		draw_big_text(canvas, kind.trim_prefix("text:"), centre, size, colour)
@@ -319,6 +322,9 @@ static func draw_picture(canvas: CanvasItem, picture: String, centre: Vector2, s
 	if picture.begins_with("flag:"):
 		FlagDrawings.draw(canvas, picture.trim_prefix("flag:"), centre, size * 1.05)
 		return
+	if picture.begins_with("stamp:"):
+		StampArt.draw(canvas, SpacePost.parcel_named(picture.trim_prefix("stamp:")), centre, size)
+		return
 	if picture.begins_with("thing:"):
 		var scale: float = size / 110.0
 		canvas.draw_set_transform(centre + Vector2(0, -ThingDrawings.GROUND_Y * 0.3 * scale), 0.0, Vector2(scale, scale))
@@ -327,8 +333,16 @@ static func draw_picture(canvas: CanvasItem, picture: String, centre: Vector2, s
 
 
 static func draw_space_post(canvas: CanvasItem, centre: Vector2, size: float, colour: Color) -> void:
-	canvas.draw_line(centre - Vector2(size * 0.22, 0), centre - Vector2(size * 0.55, -size * 0.2), colour, size * 0.13, true)
-	canvas.draw_circle(centre, size * 0.32, colour)
-	canvas.draw_circle(centre + Vector2(-size * 0.1, -size * 0.03), size * 0.035, PaintColours.INK)
-	canvas.draw_circle(centre + Vector2(size * 0.1, -size * 0.03), size * 0.035, PaintColours.INK)
-	canvas.draw_arc(centre + Vector2(0, size * 0.03), size * 0.1, 0.2, PI - 0.2, 20, PaintColours.INK, size * 0.025, true)
+	var head: Vector2 = centre + Vector2(size * 0.12, -size * 0.1)
+	var radius: float = size * 0.3
+	var tail_tip: Vector2 = centre + Vector2(-size * 0.5, size * 0.36)
+	var side: Vector2 = (head - tail_tip).normalized().orthogonal() * radius * 0.92
+	canvas.draw_colored_polygon(PackedVector2Array([head + side, tail_tip, head - side]), PaintColours.YELLOW)
+	canvas.draw_circle(head, radius, PaintColours.YELLOW, true, -1.0, true)
+	for eye_x in [-0.1, 0.1]:
+		canvas.draw_circle(head + Vector2(eye_x, -0.03) * size, size * 0.035, PaintColours.INK, true, -1.0, true)
+	canvas.draw_arc(head + Vector2(0, size * 0.03), size * 0.1, 0.2, PI - 0.2, 20, PaintColours.INK, size * 0.025, true)
+	var parcel: Rect2 = Rect2(centre + Vector2(0.06, 0.12) * size, Vector2(0.4, 0.32) * size)
+	canvas.draw_rect(parcel, colour)
+	canvas.draw_line(Vector2(parcel.get_center().x, parcel.position.y), Vector2(parcel.get_center().x, parcel.end.y), PaintColours.RED, size * 0.06)
+	canvas.draw_line(Vector2(parcel.position.x, parcel.get_center().y), Vector2(parcel.end.x, parcel.get_center().y), PaintColours.RED, size * 0.06)

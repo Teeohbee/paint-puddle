@@ -6,6 +6,7 @@ const TubeBuilder := preload("tube_builder.gd")
 const FaceRig := preload("face_rig.gd")
 
 const COLOUR := Color("#ffd24a")
+const TAIL_COLOUR := Color("#2e9dff")
 const HALO_COLOUR := Color(1.0, 0.8, 0.4, 0.28)
 const TAIL_POINTS := 28
 const TAIL_RING_SEGMENTS := 10
@@ -63,7 +64,8 @@ func _ready() -> void:
 		var ribbon := MeshInstance3D.new()
 		ribbon.top_level = true
 		ribbon.mesh = ArrayMesh.new()
-		ribbon.material_override = material if k == 0 else ToyMaterials.flat_toon(COLOUR.lightened(0.35))
+		ribbon.material_override = ToyMaterials.flat_toon_gradient(TAIL_COLOUR, TAIL_COLOUR.lightened(0.5)) if k == 0 \
+			else ToyMaterials.flat_toon(TAIL_COLOUR.lightened(0.35))
 		add_child(ribbon)
 		ribbons.append(ribbon)
 	_build_sparkles()
@@ -72,7 +74,7 @@ func _ready() -> void:
 func _build_sparkles() -> void:
 	var ramp := Gradient.new()
 	ramp.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
-	ramp.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1.0, 0.9, 0.55, 0.8), Color(1.0, 0.7, 0.4, 0.0)])
+	ramp.colors = PackedColorArray([Color(TAIL_COLOUR.lightened(0.75), 0.9), Color(TAIL_COLOUR.lerp(Color.WHITE, 0.5), 0.8), Color(TAIL_COLOUR, 0.0)])
 	var ramp_texture := GradientTexture1D.new()
 	ramp_texture.gradient = ramp
 	var shrink := Curve.new()

@@ -1,0 +1,156 @@
+extends GameSuite
+# Space Post inside the game shell: cards that fit on the screen, stamps and the Book, names on the orbit lines, and a solid Sun.
+
+const SpacePost := preload("res://prototype/space_post/space_post.gd")
+const Book := preload("res://ui/book.gd")
+const SCREEN := Rect2(0, 0, 1920, 1080)
+
+var view: Node
+
+func open_space_post() -> void:
+	get_tree().change_scene_to_file("res://prototype/space_post/space_post.tscn")
+	await frames(3)
+	view = get_tree().current_scene
+
+func press(action: String) -> void:
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await frames(2)
+
+func orbit_world(world: int) -> void:
+	view.sim.ship_pos = view.sim.positions[world] + Vector2(view.sim.capture_r(SpacePost.WORLDS[world]["r"]) - 5.0, 0)
+	view.sim.ship_vel = view.sim.velocities[world]
+	view.sim.capture_cooldown = 0.0
+	view.sim.leaving = -1
+	await frames(3)
+
+func test_every_world_card_fits_on_the_screen() -> void:
+	await open_space_post()
+	for world in SpacePost.WORLDS.size():
+		var card: Rect2 = view.hud.card_rect(world)
+		check(SCREEN.encloses(card), "%s's card fits: %s" % [SpacePost.WORLDS[world]["name"], card])
+		for panel: Rect2 in [view.hud.BANNER, view.hud.HINT, view.hud.MAP]:
+			check(not card.intersects(panel), "%s's card is clear of %s" % [SpacePost.WORLDS[world]["name"], panel])
+
+func test_every_riddle_fits_the_banner_on_one_line() -> void:
+	await open_space_post()
+	for parcel: Dictionary in SpacePost.PARCELS:
+		check(view.hud.riddle_font_size(parcel["text"]) >= 34, "'%s' fits at a readable size" % parcel["text"])
+
+func test_only_the_right_world_takes_the_parcel() -> void:
+	await open_space_post()
+	var riddle: int = view.sim.riddle
+	var right := SpacePost.world_named(SpacePost.PARCELS[riddle]["to"])
+	view.sim.orbit = -1
+	await orbit_world((right + 1) % SpacePost.WORLDS.size())
+	await press("act")
+	check(GameSettings.found_in("stamps_collected").is_empty() and view.sim.riddle == riddle, "the wrong world sends the parcel back")
+	view.sim.orbit = -1
+	await orbit_world(right)
+	await press("act")
+	check(GameSettings.has_found("stamps_collected", SpacePost.PARCELS[riddle]["contents"]), "the right world gives a stamp")
+	check(view.hud.stamp_shown() == riddle, "and says so")
+	check(view.sim.riddle != riddle, "and the next parcel is ready")
+
+func test_collected_stamps_are_not_dealt_again_until_all_are_found() -> void:
+	for i in SpacePost.PARCELS.size() - 1:
+		GameSettings.record_found("stamps_collected", SpacePost.PARCELS[i]["contents"])
+	await open_space_post()
+	var last := SpacePost.PARCELS.size() - 1
+	check(view.sim.riddle == last, "only the missing stamp's parcel is left")
+	await orbit_world(SpacePost.world_named(SpacePost.PARCELS[last]["to"]))
+	await press("act")
+	check(Book.is_finished("stamps"), "that finishes the Stamps part of the Book")
+	check(view.sim.riddle >= 0, "and there are still parcels to deliver")
+
+func test_every_parcel_has_its_own_stamp_name() -> void:
+	var names := {}
+	for parcel: Dictionary in SpacePost.PARCELS:
+		names[parcel["contents"]] = true
+	check(names.size() == SpacePost.PARCELS.size(), "stamps are saved by name, so names never repeat")
+
+func test_book_shows_the_stamps() -> void:
+	GameSettings.record_found("stamps_collected", "Bath toy")
+	get_tree().change_scene_to_file("res://ui/book.tscn")
+	await frames(3)
+	var book: Node = get_tree().current_scene
+	for tile: MenuTile in book.find_children("*", "MenuTile", true, false):
+		check(SCREEN.encloses(tile.get_global_rect()), "%s fits on the Book's first page" % tile.word)
+	book.open_section("stamps")
+	await frames(2)
+	check(book.entry_tiles.size() == SpacePost.PARCELS.size(), "a place for every stamp")
+	var found: Array = book.entry_tiles.filter(func(tile: MenuTile) -> bool: return not tile.is_locked)
+	check(found.size() == 1 and found[0].picture == "stamp:Bath toy", "only the collected one shows")
+	book.show_close_up(found[0])
+	await frames(2)
+	check(book.first_focus.word == "Bath toy" and book.first_focus.subtitle == "Saturn", "close up it says what it was and where it went")
+
+func test_orbit_names_do_not_crowd_the_screen() -> void:
+	await open_space_post()
+	view.sim.capture_cooldown = 999.0
+	for world in SpacePost.WORLDS.size():
+		var own: Array = view.orbit_lines.names.filter(func(entry: Dictionary) -> bool: return entry["world"] == world)
+		check(own.size() >= 2, "%s's line is named" % SpacePost.WORLDS[world]["name"])
+		for step in 8:
+			view.sim.orbit = -1
+			view.sim.ship_pos = SpacePost.point_on_orbit(world, TAU * step / 8.0)
+			view.sim.ship_vel = Vector2.ZERO
+			await frames(2)
+			view._sync(1.0, 0.0)
+			var seen: Array = own.filter(func(entry: Dictionary) -> bool:
+				return SCREEN.has_point(view.camera.unproject_position(entry["label"].global_position)))
+			check(seen.size() <= 2, "%s is named %d times at step %d" % [SpacePost.WORLDS[world]["name"], seen.size(), step])
+
+func test_orbit_name_arrows_point_the_shorter_way() -> void:
+	await open_space_post()
+	for entry: Dictionary in view.orbit_lines.names:
+		var planet := SpacePost.orbit_angle_of(entry["world"], view.shown_worlds[entry["world"]])
+		var from: Vector3 = entry["label"].global_position
+		var arrow: Vector3 = entry["arrow"].global_position
+		var arrow_angle := SpacePost.orbit_angle_of(entry["world"], Vector2(arrow.x, arrow.z) / SpacePost.UNIT)
+		var way := signf(wrapf(planet - float(entry["angle"]), -PI, PI))
+		check(signf(wrapf(arrow_angle - float(entry["angle"]), -PI, PI)) == way,
+			"%s's arrow at %s points the shorter way" % [SpacePost.WORLDS[entry["world"]]["name"], from])
+
+func test_orbit_names_hide_while_bop_orbits() -> void:
+	await open_space_post()
+	var label: Label3D = view.orbit_lines.names[0]["label"]
+	check(label.visible, "names show in open space")
+	await orbit_world(2)
+	await frames(60)
+	check(view.sim.orbit == 2 and not label.visible, "they go once Bop is in orbit")
+	view.sim.orbit = -1
+	view.sim.capture_cooldown = 999.0
+	await frames(60)
+	check(label.visible, "and come back when he leaves")
+
+func test_bop_cannot_fly_through_the_sun() -> void:
+	await open_space_post()
+	var ray: MeshInstance3D = view.sun.rays.get_child(0)
+	var ray_tip: float = SpacePost.SUN_RADIUS * (ray.position.length() + ray.mesh.height * 0.5)
+	check(SpacePost.SUN_ROOM > ray_tip + view.BOP_SCALE / SpacePost.UNIT, "the space kept round the Sun covers its rays and Bop")
+	for step in 16:
+		var from := Vector2.from_angle(TAU * step / 16.0)
+		view.sim.orbit = -1
+		view.sim.capture_cooldown = 999.0
+		view.sim.ship_pos = SpacePost.SUN + from * 500.0
+		view.sim.ship_vel = -from * SpacePost.MAX_SPEED * SpacePost.BOOST
+		var closest := INF
+		for tick in 40:
+			await frames(1)
+			closest = minf(closest, SpacePost.sun_distance(view.sim.ship_pos))
+		check(closest >= SpacePost.SUN_ROOM - 0.1, "Bop stays out of the Sun from %s: %.1f" % [from, closest])
+
+func test_mercury_s_orbit_clears_the_sun() -> void:
+	await open_space_post()
+	var reach: float = view.sim._orbit_r(SpacePost.WORLDS[0]["r"])
+	for step in 72:
+		for turn in 72:
+			var at := SpacePost.point_on_orbit(0, TAU * step / 72.0) + Vector2.from_angle(TAU * turn / 72.0) * reach
+			if SpacePost.sun_distance(at) < SpacePost.SUN_ROOM:
+				check(false, "orbiting Mercury takes Bop into the Sun at %s" % at)
+				return
+	check(true, "Bop can orbit Mercury without touching the Sun")
