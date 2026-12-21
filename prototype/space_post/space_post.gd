@@ -277,20 +277,20 @@ func _physics_process(delta: float) -> void:
 	stick_input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	capture_cooldown = maxf(capture_cooldown - delta, 0.0)
 	if orbit >= 0:
-		_fly_orbit(stick_input, delta)
+		_fly_orbit(delta)
 	else:
-		_fly_free(stick_input, delta)
+		_fly_free(delta)
 	if trail.is_empty() or trail[trail.size() - 1].distance_to(ship_pos) > 12.0:
 		trail.append(ship_pos)
 		if trail.size() > 80:
 			trail.remove_at(0)
 
 
-func _fly_free(stick: Vector2, delta: float) -> void:
+func _fly_free(delta: float) -> void:
 	boosting = Input.is_action_pressed("act")
 	var power := BOOST if boosting else 1.0
-	thrusting = stick.length()
-	ship_vel += stick * THRUST * power * delta
+	thrusting = stick_input.length()
+	ship_vel += stick_input * THRUST * power * delta
 	if leaving >= 0 and ship_pos.distance_to(positions[leaving]) > _orbit_r(WORLDS[leaving]["r"]) + 70.0:
 		leaving = -1
 	for i in WORLDS.size():
@@ -336,7 +336,7 @@ func _try_capture() -> void:
 	captured.emit(best)
 
 
-func _fly_orbit(stick: Vector2, delta: float) -> void:
+func _fly_orbit(delta: float) -> void:
 	var w: Dictionary = WORLDS[orbit]
 	var r := _orbit_r(w["r"])
 	orbit_angle += orbit_dir * ORBIT_SPEED / r * delta
@@ -351,7 +351,7 @@ func _fly_orbit(stick: Vector2, delta: float) -> void:
 	if Input.is_action_just_pressed("act"):
 		_deliver(orbit)
 	var outward := (ship_pos - positions[orbit]).normalized()
-	if stick.length() > LEAVE_PUSH and stick.normalized().dot(outward) > LEAVE_INWARD_LIMIT:
+	if stick_input.length() > LEAVE_PUSH and stick_input.normalized().dot(outward) > LEAVE_INWARD_LIMIT:
 		leave_t += delta
 		if leave_t > 0.15:
 			ship_vel += outward * LEAVE_KICK

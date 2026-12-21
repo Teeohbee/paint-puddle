@@ -13,7 +13,8 @@ const TAIL_REST := 3.6
 const TAIL_BOOST := 5.6
 const TAIL_JUMP := 2.0
 const TAIL_SETTLE_SECONDS := 1.5
-const TAIL_STREAKS := [[0.0, 1.0, 1.0], [0.32, 0.7, 0.24], [-0.3, 0.62, 0.2]]
+## sin(fan angle), length, width
+const TAIL_STREAKS: Array[Vector3] = [Vector3(0.0, 1.0, 1.0), Vector3(0.3146, 0.7, 0.24), Vector3(-0.2955, 0.62, 0.2)]
 const FOLLOW := 6.0
 const SQUASH_SECONDS := 0.7
 const BOB_SPEED := 5.0
@@ -29,7 +30,10 @@ var stretch := 0.0
 var tail_stretch := 0.0
 var bob := 0.0
 var squash_at := -INF
-var now := 0.0
+
+
+func _init(radius: float) -> void:
+	scale = Vector3.ONE * radius
 
 
 func _ready() -> void:
@@ -107,17 +111,18 @@ func _build_sparkles() -> void:
 
 
 func squash() -> void:
-	squash_at = now
+	squash_at = face.now
 
 
 func grin(seconds: float) -> void:
-	face.show_expression("grin", now, seconds)
+	face.show_grin(seconds)
 
 
 ## heading: travel direction on the plane; stick: the player's push; push: 0..1 thrust.
 func pose(delta: float, heading: Vector3, stick: Vector2, push: float, boosting: bool, orbiting: bool,
 		camera: Camera3D) -> void:
-	now += delta
+	face.update(delta)
+	var now := face.now
 	var follow := 1.0 - exp(-FOLLOW * delta)
 	look_at(camera.global_position, Vector3.UP, true)
 	lean = lean.lerp(stick.limit_length(1.0), follow)
@@ -133,7 +138,6 @@ func pose(delta: float, heading: Vector3, stick: Vector2, push: float, boosting:
 	body_pivot.basis = Basis.from_euler(Vector3(lean.y * 0.3, lean.x * 0.5, -lean.x * 0.35)) \
 		* along * Basis.from_scale(squash_scale(stretch)) * along.inverse() \
 		* Basis.from_scale(squash_scale(squashed))
-	face.update(now, delta)
 	tail_stretch = lerpf(tail_stretch, push * (1.0 if boosting else 0.35), follow * 0.5)
 	_update_tail(delta, heading, camera)
 
@@ -162,13 +166,11 @@ func _update_tail(delta: float, heading: Vector3, camera: Camera3D) -> void:
 	var away := (head - camera.global_position).normalized()
 	var forward := -camera.global_basis.z
 	for streak_index in TAIL_STREAKS.size():
-		var streak: Array = TAIL_STREAKS[streak_index]
-		var fan := sin(float(streak[0]))
-		var centreline := PackedVector3Array()
-		centreline.resize(TAIL_POINTS)
+		var streak := TAIL_STREAKS[streak_index]
+		var centreline := _sample_path(length * streak.y, behind)
 		for k in TAIL_POINTS:
 			var t := float(k) / (TAIL_POINTS - 1)
-			var point := _along_path(length * t * float(streak[1]), behind)
+			var point := centreline[k]
 			var nearer := (point - head).dot(forward)
 			if nearer < 0.0:
 				point -= forward * nearer
@@ -183,8 +185,8 @@ func _update_tail(delta: float, heading: Vector3, camera: Camera3D) -> void:
 			var direction := centreline[mini(k + 1, TAIL_POINTS - 1)] - centreline[maxi(k - 1, 0)]
 			direction = Vector3(direction.x, 0.0, direction.z).normalized()
 			var reach := Vector2(centreline[k].x - head.x, centreline[k].z - head.z).length()
-			points[k] = centreline[k] + Vector3(-direction.z, 0.0, direction.x) * fan * reach
-			radii[k] = r * 0.92 * float(streak[2]) * pow(1.0 - t, 0.85) * (1.0 + 0.1 * sin(t * TAU))
+			points[k] = centreline[k] + Vector3(-direction.z, 0.0, direction.x) * streak.x * reach
+			radii[k] = r * 0.92 * streak.z * pow(1.0 - t, 0.85) * (1.0 + 0.1 * sin(t * TAU))
 		_limit_radii_to_bend(centreline, radii)
 		TubeBuilder.tapered_tube(ribbons[streak_index].mesh, points, radii, TAIL_RING_SEGMENTS, Vector3.UP)
 
@@ -192,6 +194,25 @@ func _update_tail(delta: float, heading: Vector3, camera: Camera3D) -> void:
 	var out := (tip - _along_path(length * 0.8, behind))
 	out = Vector3(out.x, 0.0, out.z).normalized() if out.length() > 0.0001 else behind
 	sparkles.global_transform = Transform3D(Basis(out, Vector3.UP, out.cross(Vector3.UP)), tip)
+
+
+## TAIL_POINTS points evenly along the first `length` of the path, in one walk down it.
+func _sample_path(length: float, behind: Vector3) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	points.resize(TAIL_POINTS)
+	var k := 1
+	var walked := 0.0
+	for n in TAIL_POINTS:
+		var distance := length * n / (TAIL_POINTS - 1)
+		while k < path.size() and walked + path[k].distance_to(path[k - 1]) < distance:
+			walked += path[k].distance_to(path[k - 1])
+			k += 1
+		if k < path.size():
+			var step := path[k].distance_to(path[k - 1])
+			points[n] = path[k - 1].lerp(path[k], (distance - walked) / step) if step > 0.0 else path[k - 1]
+		else:
+			points[n] = path[path.size() - 1] + behind * (distance - walked)
+	return points
 
 
 func _along_path(distance: float, behind: Vector3) -> Vector3:

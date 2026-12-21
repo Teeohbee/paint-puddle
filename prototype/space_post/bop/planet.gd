@@ -33,6 +33,16 @@ func build_body(world: Dictionary) -> void:
 		ring_pivot.rotation = Vector3(0.45, 0.0, -0.25)
 
 
+func grin(seconds: float) -> void:
+	face.show_grin(seconds)
+
+
+## Turns its face towards `ship` (global) by `nearness`, 0 to 1.
+func react(ship: Vector3, nearness: float, delta: float) -> void:
+	var towards := to_local(ship)
+	face.update(delta, Vector3(towards.x, towards.y, 0.0).normalized(), nearness)
+
+
 func make_body_material(name_key: String, colour: Color) -> Material:
 	match name_key:
 		"earth":

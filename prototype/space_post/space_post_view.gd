@@ -34,7 +34,6 @@ var shown_ship := Vector2.ZERO
 var shown_worlds := PackedVector2Array()
 var shown_heading := 0.0
 var edge_icons: Control
-var now := 0.0
 
 
 static func to_3d(point: Vector2, height := 0.0) -> Vector3:
@@ -202,8 +201,7 @@ func _build_worlds() -> void:
 
 
 func _build_bop() -> void:
-	bop = BopBody.new()
-	bop.scale = Vector3.ONE * BOP_SCALE
+	bop = BopBody.new(BOP_SCALE)
 	add_child(bop)
 	sim.captured.connect(func(_world: int) -> void: bop.squash())
 	sim.delivered.connect(_on_delivered)
@@ -214,7 +212,7 @@ func _build_bop() -> void:
 
 
 func _on_delivered(world: int) -> void:
-	bodies[world].face.show_expression("grin", now, GRIN_SECONDS)
+	bodies[world].grin(GRIN_SECONDS)
 	bop.grin(GRIN_SECONDS)
 
 
@@ -332,7 +330,6 @@ func _process(delta: float) -> void:
 	var speed: float = (sim.ship_vel - (sim.velocities[sim.orbit] if sim.orbit >= 0 else Vector2.ZERO)).length()
 	var zoom_out := clampf((speed - 450.0) / 450.0, 0.0, 1.0)
 	camera_distance = lerpf(camera_distance, lerpf(CAMERA_NEAR, CAMERA_FAR, zoom_out), minf(1.0, delta * 1.5))
-	now += delta
 	_sync(minf(1.0, delta * 6.0), delta)
 	edge_icons.queue_redraw()
 
@@ -354,9 +351,8 @@ func _sync(follow: float, delta: float) -> void:
 		rings[i].position = to_3d(shown_worlds[i], -0.05)
 		var r: float = SpacePost.WORLDS[i]["r"]
 		labels[i].position = to_3d(shown_worlds[i] + Vector2(0, r + 34.0), 0.1)
-		var towards := bodies[i].to_local(ship)
-		var near := 1.0 - smoothstep(sim.capture_r(r), maxf(r * 8.0, 500.0), shown_ship.distance_to(shown_worlds[i]))
-		bodies[i].face.update(now, delta, Vector3(towards.x, towards.y, 0.0).normalized(), near)
+		var nearness := 1.0 - smoothstep(sim.capture_r(r), maxf(r * 8.0, 500.0), shown_ship.distance_to(shown_worlds[i]))
+		bodies[i].react(ship, nearness, delta)
 
 	bop.position = ship
 	var heading := Vector3(cos(shown_heading), 0.0, sin(shown_heading))
