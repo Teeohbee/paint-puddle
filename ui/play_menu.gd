@@ -25,6 +25,10 @@ func _ready() -> void:
 	var players: MenuTile = make_players_tile()
 	var top_row: Array[MenuTile] = [meadow, hills, paint, write]
 	var bottom_row: Array[MenuTile] = [map, clock, book, players]
+	var space_post: MenuTile
+	if OS.is_debug_build():
+		space_post = make_tile("Space Post", "space_post", PaintColours.BLUE, PLACE_TILE_SIZE)
+		bottom_row.append(space_post)
 	# Back on its own on the left, then the places in two rows beside it
 	var row: HBoxContainer = make_tile_row(GRID_TOP, BACK_GAP)
 	row.get_parent().offset_bottom = GRID_TOP + PLACE_TILE_SIZE.y * 2 + TILE_GAP
@@ -50,6 +54,8 @@ func _ready() -> void:
 		"clock": [clock, "res://ui/clock_menu.tscn"],
 		"book": [book, "res://ui/book.tscn"],
 	}
+	if space_post != null:
+		places["space_post"] = [space_post, "res://prototype/space_post/space_post.tscn"]
 	for place_name in places:
 		var tile: MenuTile = places[place_name][0]
 		var scene_path: String = places[place_name][1]
@@ -69,8 +75,8 @@ func link_focus(back: MenuTile, top_row: Array[MenuTile], bottom_row: Array[Menu
 			var tile: MenuTile = tiles[column]
 			tile.focus_neighbor_left = (back if column == 0 else tiles[column - 1]).get_path()
 			tile.focus_neighbor_right = tiles[mini(column + 1, tiles.size() - 1)].get_path()
-			tile.focus_neighbor_top = top_row[column].get_path()
-			tile.focus_neighbor_bottom = bottom_row[column].get_path()
+			tile.focus_neighbor_top = top_row[mini(column, top_row.size() - 1)].get_path()
+			tile.focus_neighbor_bottom = bottom_row[mini(column, bottom_row.size() - 1)].get_path()
 	back.focus_neighbor_left = back.get_path()
 	back.focus_neighbor_right = top_row[0].get_path()
 	back.focus_neighbor_top = back.get_path()
