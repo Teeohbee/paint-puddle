@@ -26,9 +26,13 @@ var bop: Node3D
 var tail: Array[MeshInstance3D] = []
 var trail_puffs: Array[MeshInstance3D] = []
 var camera_distance := CAMERA_NEAR
-var stepped_ship: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
-var stepped_worlds: Array[PackedVector2Array] = [PackedVector2Array(), PackedVector2Array()]
-var stepped_heading: Array[float] = [0.0, 0.0]
+var lit_ring := -2
+var prev_ship := Vector2.ZERO
+var prev_worlds := PackedVector2Array()
+var prev_heading := 0.0
+var next_ship := Vector2.ZERO
+var next_worlds := PackedVector2Array()
+var next_heading := 0.0
 var shown_ship := Vector2.ZERO
 var shown_worlds := PackedVector2Array()
 var shown_heading := 0.0
@@ -140,7 +144,7 @@ func _build_orbit_lines() -> void:
 	var dots: Array[Transform3D] = []
 	var colours: Array[Color] = []
 	for world: Dictionary in SpacePost.WORLDS:
-		var radii := float(world["distance"]) * Vector2(1.0, SpacePost.ORBIT_FLATTENING)
+		var radii := SpacePost.orbit_radii(world)
 		var count := int(TAU * (radii.x + radii.y) * 0.5 / ORBIT_DASH_SPACING)
 		var tint := (world["col"] as Color).lerp(Color.WHITE, 0.25)
 		tint.a = 0.6
@@ -164,7 +168,6 @@ func _build_orbit_lines() -> void:
 
 
 func _build_worlds() -> void:
-	var font := GameTheme.build().default_font
 	for world: Dictionary in SpacePost.WORLDS:
 		var r: float = world["r"]
 		var body := PlanetBody.new()
@@ -174,10 +177,11 @@ func _build_worlds() -> void:
 		bodies.append(body)
 		var ring := MeshInstance3D.new()
 		var torus := TorusMesh.new()
-		var ring_r: float = (sim._orbit_r(r) + 30.0) * UNIT
+		var ring_r: float = sim.capture_r(r) * UNIT
 		torus.inner_radius = ring_r - 0.015
 		torus.outer_radius = ring_r + 0.015
 		torus.rings = 64
+		torus.ring_segments = 4
 		ring.mesh = torus
 		var ring_material := StandardMaterial3D.new()
 		ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -187,7 +191,7 @@ func _build_worlds() -> void:
 		rings.append(ring)
 		var label := Label3D.new()
 		label.text = world["name"]
-		label.font = font
+		label.font = sim.font
 		label.font_size = 64
 		label.pixel_size = 0.004
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -230,7 +234,6 @@ func _build_edge_icons() -> void:
 func _draw_edge_icons() -> void:
 	var screen := edge_icons.get_viewport_rect()
 	var inset := screen.grow(-EDGE_INSET)
-	var font := GameTheme.build().default_font
 	var ship := to_3d(shown_ship)
 	var origin := camera.unproject_position(ship)
 	var icons := []
@@ -263,10 +266,10 @@ func _draw_edge_icons() -> void:
 		var side := direction.orthogonal() * 9.0
 		edge_icons.draw_colored_polygon(PackedVector2Array([tip, tip - direction * 14.0 + side, tip - direction * 14.0 - side]),
 			Color(1, 1, 1, 0.8))
-		edge_icons.draw_string_outline(font, pin + Vector2(-80, size + 26.0), SpacePost.WORLDS[icon[1]]["name"],
-			HORIZONTAL_ALIGNMENT_CENTER, 160, 20, 8, Color(0.03, 0.04, 0.1, 0.8))
-		edge_icons.draw_string(font, pin + Vector2(-80, size + 26.0), SpacePost.WORLDS[icon[1]]["name"],
-			HORIZONTAL_ALIGNMENT_CENTER, 160, 20, Color(1, 1, 1, 0.9))
+		var world_name: String = SpacePost.WORLDS[icon[1]]["name"]
+		var under := pin + Vector2(-80, size + 26.0)
+		edge_icons.draw_string_outline(sim.font, under, world_name, HORIZONTAL_ALIGNMENT_CENTER, 160, 20, 8, Color(0.03, 0.04, 0.1, 0.8))
+		edge_icons.draw_string(sim.font, under, world_name, HORIZONTAL_ALIGNMENT_CENTER, 160, 20, Color(1, 1, 1, 0.9))
 
 
 func _spread_pins(pins: PackedVector2Array, inset: Rect2, panels: Array[Rect2]) -> void:
@@ -310,17 +313,20 @@ func _physics_process(_delta: float) -> void:
 
 
 func _record_step() -> void:
-	stepped_ship = [stepped_ship[1], sim.ship_pos]
-	stepped_worlds = [stepped_worlds[1], sim.positions.duplicate()]
-	stepped_heading = [stepped_heading[1], sim.heading]
+	prev_ship = next_ship
+	prev_worlds = next_worlds
+	prev_heading = next_heading
+	next_ship = sim.ship_pos
+	next_worlds = sim.positions.duplicate()
+	next_heading = sim.heading
 
 
 func _blend_steps(weight: float) -> void:
-	shown_ship = stepped_ship[0].lerp(stepped_ship[1], weight)
-	shown_heading = lerp_angle(stepped_heading[0], stepped_heading[1], weight)
-	shown_worlds.resize(stepped_worlds[1].size())
+	shown_ship = prev_ship.lerp(next_ship, weight)
+	shown_heading = lerp_angle(prev_heading, next_heading, weight)
+	shown_worlds.resize(next_worlds.size())
 	for i in shown_worlds.size():
-		shown_worlds[i] = stepped_worlds[0][i].lerp(stepped_worlds[1][i], weight)
+		shown_worlds[i] = prev_worlds[i].lerp(next_worlds[i], weight)
 
 
 func _process(delta: float) -> void:
@@ -333,28 +339,32 @@ func _process(delta: float) -> void:
 
 
 func _sync(follow: float) -> void:
-	var positions := shown_worlds
 	var ship := to_3d(shown_ship, 0.4)
 	var view_from := Vector3(0, sin(CAMERA_PITCH), cos(CAMERA_PITCH)) * camera_distance
-	var target := camera.position - view_from if follow < 1.0 else ship
-	target = target.lerp(ship, follow)
+	var target := (camera.position - view_from).lerp(ship, follow)
 	camera.position = target + view_from
 	camera.look_at(target)
 
+	if lit_ring != sim.orbit:
+		lit_ring = sim.orbit
+		for i in rings.size():
+			(rings[i].material_override as StandardMaterial3D).albedo_color = Color(1, 1, 1, 0.4 if i == lit_ring else 0.12)
 	for i in bodies.size():
-		bodies[i].position = to_3d(positions[i])
+		bodies[i].position = to_3d(shown_worlds[i])
 		bodies[i].look_at(camera.global_position, Vector3.UP, true)
-		rings[i].position = to_3d(positions[i], -0.05)
-		(rings[i].material_override as StandardMaterial3D).albedo_color = Color(1, 1, 1, 0.4 if i == sim.orbit else 0.12)
+		rings[i].position = to_3d(shown_worlds[i], -0.05)
 		var r: float = SpacePost.WORLDS[i]["r"]
-		labels[i].position = to_3d(positions[i] + Vector2(0, r + 34.0), 0.1)
+		labels[i].position = to_3d(shown_worlds[i] + Vector2(0, r + 34.0), 0.1)
 
-	var pose: Vector2 = sim.bop_pose()
+	var lean := clampf(sim.ship_vel.x / SpacePost.MAX_SPEED, -1.0, 1.0)
+	var stretch := 1.0 + (0.12 if sim.boosting else 0.05) * sim.thrusting
+	if sim.orbit >= 0:
+		stretch = 1.0 + sin(sim.elapsed * 6.0) * 0.04
 	bop_pivot.position = ship
 	bop_pivot.look_at(camera.global_position, Vector3.UP, true)
-	bop.rotation.z = -pose.x
-	bop.rotation.y = clampf(sim.ship_vel.x / SpacePost.MAX_SPEED, -1.0, 1.0) * 0.5
-	bop.scale = Vector3(pose.y, 1.0 / pose.y, pose.y) * BOP_SCALE
+	bop.rotation.z = -lean * 0.35
+	bop.rotation.y = lean * 0.5
+	bop.scale = Vector3(stretch, 1.0 / stretch, stretch) * BOP_SCALE
 
 	var behind := -Vector3(cos(shown_heading), 0, sin(shown_heading))
 	var length: float = (0.65 + 0.7 * sim.thrusting * (1.6 if sim.boosting else 1.0))

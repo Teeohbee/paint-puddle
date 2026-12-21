@@ -120,20 +120,21 @@ var album_page := 0
 var message := ""
 var message_t := 0.0
 var hud: Control
+var font: Font
 var planet_atlas: SubViewport
 
 
 func _ready() -> void:
 	_check_riddles()
-	if InputMap.has_action("space_post_album"):
-		InputMap.erase_action("space_post_album")
-	InputMap.add_action("space_post_album")
-	var album_key := InputEventKey.new()
-	album_key.physical_keycode = KEY_TAB
-	InputMap.action_add_event("space_post_album", album_key)
-	var album_button := InputEventJoypadButton.new()
-	album_button.button_index = JOY_BUTTON_Y
-	InputMap.action_add_event("space_post_album", album_button)
+	if not InputMap.has_action("space_post_album"):
+		InputMap.add_action("space_post_album")
+		var album_key := InputEventKey.new()
+		album_key.physical_keycode = KEY_TAB
+		InputMap.action_add_event("space_post_album", album_key)
+		var album_button := InputEventJoypadButton.new()
+		album_button.button_index = JOY_BUTTON_Y
+		InputMap.action_add_event("space_post_album", album_button)
+	font = GameTheme.build().default_font
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud = Control.new()
@@ -148,7 +149,8 @@ func _ready() -> void:
 
 func _build_planet_atlas() -> void:
 	planet_atlas = SubViewport.new()
-	planet_atlas.size = Vector2i(ATLAS_COLUMNS, 3) * ATLAS_TILE
+	var rows := ceili(WORLDS.size() / float(ATLAS_COLUMNS))
+	planet_atlas.size = Vector2i(ATLAS_COLUMNS, rows) * ATLAS_TILE
 	planet_atlas.own_world_3d = true
 	planet_atlas.transparent_bg = true
 	planet_atlas.msaa_3d = Viewport.MSAA_2X
@@ -156,7 +158,7 @@ func _build_planet_atlas() -> void:
 	add_child(planet_atlas)
 	var lens := Camera3D.new()
 	lens.projection = Camera3D.PROJECTION_ORTHOGONAL
-	lens.size = 3.0 * ATLAS_SPACING
+	lens.size = rows * ATLAS_SPACING
 	lens.position.z = 12.0
 	planet_atlas.add_child(lens)
 	lens.make_current()
@@ -171,7 +173,7 @@ func _build_planet_atlas() -> void:
 	for i in WORLDS.size():
 		var body := PlanetBody.new()
 		@warning_ignore("integer_division")
-		body.position = Vector3(i % ATLAS_COLUMNS - 2, 1 - i / ATLAS_COLUMNS, 0) * ATLAS_SPACING
+		body.position = Vector3(i % ATLAS_COLUMNS - (ATLAS_COLUMNS - 1) * 0.5, (rows - 1) * 0.5 - i / ATLAS_COLUMNS, 0) * ATLAS_SPACING
 		planet_atlas.add_child(body)
 		body.build_body(WORLDS[i])
 
@@ -245,13 +247,21 @@ func _orbit_r(r: float) -> float:
 	return r + maxf(40.0, r * 0.45)
 
 
+func capture_r(r: float) -> float:
+	return _orbit_r(r) + 30.0
+
+
+static func orbit_radii(world: Dictionary) -> Vector2:
+	return Vector2(1.0, ORBIT_FLATTENING) * float(world["distance"])
+
+
 func _update_worlds(delta: float) -> void:
 	elapsed += delta
 	for i in WORLDS.size():
 		var world: Dictionary = WORLDS[i]
 		var angular_speed := TAU / (float(world["period"]) * EARTH_YEAR)
 		var direction := Vector2.from_angle(elapsed * angular_speed + i * 2.4)
-		var shape := Vector2(1.0, ORBIT_FLATTENING) * float(world["distance"])
+		var shape := orbit_radii(world)
 		positions[i] = SUN + direction * shape
 		velocities[i] = Vector2(-direction.y, direction.x) * angular_speed * shape
 
@@ -307,7 +317,7 @@ func _try_capture() -> void:
 	for i in WORLDS.size():
 		var w: Dictionary = WORLDS[i]
 		var d := ship_pos.distance_to(positions[i])
-		if i != leaving and d < _orbit_r(w["r"]) + 30.0 and d < best_d:
+		if i != leaving and d < capture_r(w["r"]) and d < best_d:
 			best = i
 			best_d = d
 	if best < 0 or (ship_vel - velocities[best]).length() > CAPTURE_SPEED:
@@ -410,18 +420,8 @@ func _process(delta: float) -> void:
 	hud.queue_redraw()
 
 
-func bop_pose() -> Vector2:
-	var lean := clampf(ship_vel.x / MAX_SPEED, -1.0, 1.0) * 0.35
-	var stretch := 1.0 + (0.12 if boosting else 0.05) * thrusting
-	if orbit >= 0:
-		stretch = 1.0 + sin(elapsed * 6.0) * 0.04
-	return Vector2(lean, stretch)
-
-
-
 func _draw_hud() -> void:
 	var size := hud.get_viewport_rect().size
-	var font := GameTheme.build().default_font
 	var paper := Color(0.98, 0.95, 0.86)
 	var ink := Color(0.15, 0.12, 0.1)
 	var red := Color(0.75, 0.3, 0.25)
@@ -430,7 +430,7 @@ func _draw_hud() -> void:
 		_draw_album(size, font, paper, ink)
 		return
 
-	var parcel := Rect2(24, 24, minf(780, size.x * 0.45), 176)
+	var parcel := _parcel_rect(size)
 	_draw_panel(parcel, paper, red)
 	var title: String = "All parcels delivered" if riddle < 0 else PARCELS[riddle]["contents"]
 	hud.draw_string(font, parcel.position + Vector2(28, 49), title, HORIZONTAL_ALIGNMENT_LEFT, parcel.size.x - 56, 34, red)
@@ -440,14 +440,14 @@ func _draw_hud() -> void:
 	var tip := "Slow down near a world to orbit"
 	if orbit >= 0:
 		tip = "A / Space: deliver   •   Stick / WASD: fly away"
-	_draw_panel(Rect2(24, 218, 780, 58), Color(0.06, 0.08, 0.16, 0.92))
+	_draw_panel(_tip_rect(), Color(0.06, 0.08, 0.16, 0.92))
 	hud.draw_string(font, Vector2(44, 257), tip, HORIZONTAL_ALIGNMENT_LEFT, 740, 26, Color.WHITE)
 
-	var show := orbit if orbit >= 0 else _nearest_readable()
+	var show := _shown_world()
 	if show >= 0:
 		_draw_card(WORLDS[show], _card_rect(size), font, orbit >= 0)
 
-	_draw_panel(Rect2(12, size.y - 112, 710, 104), Color(0.06, 0.08, 0.16, 0.92))
+	_draw_panel(_bar_rect(size), Color(0.06, 0.08, 0.16, 0.92))
 	hud.draw_string(font, Vector2(24, size.y - 72), "Y / Tab: Album   %d / %d" % [stamps.size(), PARCELS.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
 
 	var mm := _map_rect(size)
@@ -456,7 +456,7 @@ func _draw_hud() -> void:
 	hud.draw_circle(mm.position + SUN * scale, 5.0, Color(1.0, 0.8, 0.35))
 	for i in WORLDS.size():
 		var w: Dictionary = WORLDS[i]
-		var radii := scale * float(w["distance"]) * Vector2(1.0, ORBIT_FLATTENING)
+		var radii := scale * orbit_radii(w)
 		var points := PackedVector2Array()
 		for segment in 65:
 			points.append(mm.position + SUN * scale + Vector2.from_angle(TAU * segment / 64.0) * radii)
@@ -469,6 +469,22 @@ func _draw_hud() -> void:
 		hud.draw_string(font, Vector2(0, size.y * 0.5 + 180), message, HORIZONTAL_ALIGNMENT_CENTER, size.x, 30, Color(1, 1, 1))
 
 
+func _shown_world() -> int:
+	return orbit if orbit >= 0 else _nearest_readable()
+
+
+func _parcel_rect(size: Vector2) -> Rect2:
+	return Rect2(24, 24, minf(780, size.x * 0.45), 176)
+
+
+func _tip_rect() -> Rect2:
+	return Rect2(24, 218, 780, 58)
+
+
+func _bar_rect(size: Vector2) -> Rect2:
+	return Rect2(12, size.y - 112, 710, 104)
+
+
 func _card_rect(size: Vector2) -> Rect2:
 	return Rect2(size.x - 600, 24, 576, 580)
 
@@ -479,8 +495,8 @@ func _map_rect(size: Vector2) -> Rect2:
 
 
 func hud_panels(size: Vector2) -> Array[Rect2]:
-	var panels: Array[Rect2] = [Rect2(24, 24, 780, 252), Rect2(12, size.y - 112, 710, 104), _map_rect(size)]
-	if orbit >= 0 or _nearest_readable() >= 0:
+	var panels: Array[Rect2] = [_parcel_rect(size).merge(_tip_rect()), _bar_rect(size), _map_rect(size)]
+	if _shown_world() >= 0:
 		panels.append(_card_rect(size))
 	return panels
 
