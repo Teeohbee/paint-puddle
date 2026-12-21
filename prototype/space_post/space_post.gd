@@ -14,6 +14,9 @@ const GRAV := 900.0
 const CAPTURE_SPEED := 640.0
 const ORBIT_SPEED := 240.0
 const LEAVE_PUSH := 0.6
+const LEAVE_INWARD_LIMIT := -0.5
+const LEAVE_KICK := 160.0
+const TURN_RATE := 10.0
 const WORLD_SIZE := Vector2(7100, 5900)
 const SUN := WORLD_SIZE * 0.5
 const EARTH_YEAR := 60.0
@@ -108,6 +111,7 @@ var orbit_dir := 1.0
 var orbit_angle := 0.0
 var leave_t := 0.0
 var capture_cooldown := 0.0
+var leaving := -1
 var trail := PackedVector2Array()
 var deck: Array = []
 var riddle := 0
@@ -245,6 +249,7 @@ func _restart() -> void:
 	heading = 0.0
 	orbit = -1
 	capture_cooldown = 0.0
+	leaving = -1
 	trail.clear()
 	stamps.clear()
 	album_open = false
@@ -316,7 +321,11 @@ func _fly_free(stick: Vector2, delta: float) -> void:
 	var power := BOOST if boosting else 1.0
 	thrusting = stick.length()
 	ship_vel += stick * THRUST * power * delta
+	if leaving >= 0 and ship_pos.distance_to(positions[leaving]) > _orbit_r(WORLDS[leaving]["r"]) + 70.0:
+		leaving = -1
 	for i in WORLDS.size():
+		if i == leaving:
+			continue
 		var w: Dictionary = WORLDS[i]
 		var to := positions[i] - ship_pos
 		var r: float = w["r"]
@@ -329,7 +338,7 @@ func _fly_free(stick: Vector2, delta: float) -> void:
 		ship_vel = ship_vel.lerp(ship_vel.limit_length(cap), minf(1.0, delta * 3.0))
 	ship_pos += ship_vel * delta
 	if ship_vel.length() > 20.0:
-		heading = ship_vel.angle()
+		_turn_towards(ship_vel.angle(), delta)
 	_keep_out_of_worlds()
 	_keep_in_bounds()
 	if capture_cooldown <= 0.0:
@@ -342,7 +351,7 @@ func _try_capture() -> void:
 	for i in WORLDS.size():
 		var w: Dictionary = WORLDS[i]
 		var d := ship_pos.distance_to(positions[i])
-		if d < _orbit_r(w["r"]) + 30.0 and d < best_d:
+		if i != leaving and d < _orbit_r(w["r"]) + 30.0 and d < best_d:
 			best = i
 			best_d = d
 	if best < 0 or (ship_vel - velocities[best]).length() > CAPTURE_SPEED:
@@ -365,19 +374,25 @@ func _fly_orbit(stick: Vector2, delta: float) -> void:
 	var target := positions[orbit] + Vector2.from_angle(orbit_angle) * r
 	ship_pos = ship_pos.lerp(target, minf(1.0, delta * 5.0))
 	ship_vel = (ship_pos - before) / maxf(delta, 0.0001)
-	heading = orbit_angle + orbit_dir * PI * 0.5
+	_turn_towards(orbit_angle + orbit_dir * PI * 0.5, delta)
 	thrusting = 0.0
 	boosting = false
 	if Input.is_action_just_pressed("act"):
 		_deliver(orbit)
-	if stick.length() > LEAVE_PUSH:
+	var outward := (ship_pos - positions[orbit]).normalized()
+	if stick.length() > LEAVE_PUSH and stick.normalized().dot(outward) > LEAVE_INWARD_LIMIT:
 		leave_t += delta
 		if leave_t > 0.15:
-			ship_vel = velocities[orbit] + stick.normalized() * 520.0
+			ship_vel += outward * LEAVE_KICK
+			leaving = orbit
 			orbit = -1
 			capture_cooldown = 0.65
 	else:
 		leave_t = 0.0
+
+
+func _turn_towards(target: float, delta: float) -> void:
+	heading = lerp_angle(heading, target, 1.0 - exp(-TURN_RATE * delta))
 
 
 func _keep_out_of_worlds() -> void:
@@ -391,7 +406,7 @@ func _keep_out_of_worlds() -> void:
 			ship_pos = wp + n * (r + 14.0)
 			var into := (ship_vel - velocities[i]).dot(n)
 			if into < 0.0:
-				ship_vel -= n * into * 1.5
+				ship_vel -= n * into
 
 
 func _keep_in_bounds() -> void:
