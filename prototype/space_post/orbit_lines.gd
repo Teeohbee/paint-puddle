@@ -2,7 +2,6 @@ extends Node3D
 
 const SpacePost := preload("space_post.gd")
 
-const UNIT := 0.01
 const HEIGHT := -0.06
 const DASH_SPACING := 30.0
 const NAME_SPACING := 1500.0
@@ -14,8 +13,8 @@ const FADE_SECONDS := 0.4
 var font: Font
 var names: Array[Dictionary] = []
 var names_shown := 1.0
-var arrow_materials: Array[StandardMaterial3D] = []
-var gap_material: StandardMaterial3D
+var arrow_mesh := _arrow_mesh()
+var gap_dashes: MultiMeshInstance3D
 
 
 func _init(name_font: Font) -> void:
@@ -37,9 +36,9 @@ func _ready() -> void:
 			var dash := Transform3D(Basis(Vector3.UP, -_along(world, angle).angle()), _place(world, angle))
 			(gaps if in_gap.has(k) else line).append(dash)
 			(gap_colours if in_gap.has(k) else line_colours).append(_tint(world))
-	_add_dashes(line, line_colours, _flat_material(LINE_ALPHA))
-	gap_material = _flat_material(0.0)
-	_add_dashes(gaps, gap_colours, gap_material)
+	_add_dashes(line, line_colours)
+	gap_dashes = _add_dashes(gaps, gap_colours)
+	gap_dashes.visible = false
 
 
 ## Points every arrow the shorter way round to its planet, and fades the names out when `shows` is false.
@@ -58,19 +57,19 @@ func update(worlds: PackedVector2Array, shows: bool, delta: float) -> void:
 		return
 	names_shown = shown
 	for entry in names:
-		(entry["label"] as Label3D).modulate.a = NAME_ALPHA * shown
-		(entry["label"] as Label3D).visible = shown > 0.0
-	for material in arrow_materials:
-		material.albedo_color.a = NAME_ALPHA * shown
-	gap_material.albedo_color.a = LINE_ALPHA * (1.0 - shown)
+		var label: Label3D = entry["label"]
+		label.visible = shown > 0.0
+		label.transparency = 1.0 - shown
+		(entry["arrow"] as MeshInstance3D).transparency = 1.0 - shown
+	gap_dashes.visible = shown < 1.0
+	gap_dashes.transparency = shown
 
 
 ## Returns the dashes to leave out so the line makes room for its names.
 func _build_names(world: int, dash_count: int, name_count: int) -> Dictionary:
 	var word: String = SpacePost.WORLDS[world]["name"]
-	var material := _flat_material(NAME_ALPHA)
-	material.albedo_color = Color(_tint(world), NAME_ALPHA)
-	arrow_materials.append(material)
+	var colour := Color(_tint(world), NAME_ALPHA)
+	var material := _flat_material(colour)
 	var in_gap := {}
 	for n in name_count:
 		var middle := int(dash_count * (0.25 + (n + 0.25 * (world % 2)) / name_count)) % dash_count
@@ -84,26 +83,26 @@ func _build_names(world: int, dash_count: int, name_count: int) -> Dictionary:
 		label.font_size = 64
 		label.pixel_size = 0.004
 		label.outline_size = 0
-		label.modulate = Color(_tint(world), NAME_ALPHA)
+		label.modulate = colour
 		label.transform = Transform3D(Basis(right, Vector3.UP.cross(right), Vector3.UP), _place(world, angle))
 		add_child(label)
 		var half_width := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x * label.pixel_size * 0.5
 		var arrow := MeshInstance3D.new()
-		arrow.mesh = _arrow_mesh()
+		arrow.mesh = arrow_mesh
 		arrow.material_override = material
 		label.add_child(arrow)
 		names.append({"world": world, "angle": angle, "reads": reads, "way": 0.0, "half_width": half_width, "label": label, "arrow": arrow})
-		var reach := roundi((half_width + ARROW_GAP * 1.5) / UNIT / DASH_SPACING)
+		var reach := roundi((half_width + ARROW_GAP * 1.5) / SpacePost.UNIT / DASH_SPACING)
 		for k in range(middle - reach, middle + reach + 1):
 			in_gap[posmod(k, dash_count)] = true
 	return in_gap
 
 
-func _add_dashes(places: Array[Transform3D], colours: Array[Color], material: Material) -> void:
+func _add_dashes(places: Array[Transform3D], colours: Array[Color]) -> MultiMeshInstance3D:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.16, 0.035)
 	quad.orientation = PlaneMesh.FACE_Y
-	quad.material = material
+	quad.material = _flat_material(Color(1, 1, 1, LINE_ALPHA))
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_colors = true
@@ -115,15 +114,16 @@ func _add_dashes(places: Array[Transform3D], colours: Array[Color], material: Ma
 	var dashes := MultiMeshInstance3D.new()
 	dashes.multimesh = multimesh
 	add_child(dashes)
+	return dashes
 
 
-func _flat_material(alpha: float) -> StandardMaterial3D:
+func _flat_material(colour: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.vertex_color_use_as_albedo = true
-	material.albedo_color = Color(1, 1, 1, alpha)
+	material.albedo_color = colour
 	return material
 
 
@@ -145,5 +145,4 @@ func _along(world: int, angle: float) -> Vector2:
 
 
 func _place(world: int, angle: float) -> Vector3:
-	var at := SpacePost.point_on_orbit(world, angle)
-	return Vector3(at.x * UNIT, HEIGHT, at.y * UNIT)
+	return SpacePost.to_3d(SpacePost.point_on_orbit(world, angle), HEIGHT)

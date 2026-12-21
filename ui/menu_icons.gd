@@ -3,6 +3,7 @@ extends RefCounted
 ## Little pictures for menu tiles, drawn in code. Each fits in a square of
 ## the given size around the centre.
 
+const SpacePost := preload("res://prototype/space_post/space_post.gd")
 const StampArt := preload("res://prototype/space_post/stamp_art.gd")
 
 static func draw_icon(canvas: CanvasItem, kind: String, centre: Vector2, size: float, colour: Color) -> void:
@@ -322,7 +323,7 @@ static func draw_picture(canvas: CanvasItem, picture: String, centre: Vector2, s
 		FlagDrawings.draw(canvas, picture.trim_prefix("flag:"), centre, size * 1.05)
 		return
 	if picture.begins_with("stamp:"):
-		StampArt.draw(canvas, StampArt.parcel_named(picture.trim_prefix("stamp:")), centre, size)
+		StampArt.draw(canvas, SpacePost.parcel_named(picture.trim_prefix("stamp:")), centre, size)
 		return
 	if picture.begins_with("thing:"):
 		var scale: float = size / 110.0

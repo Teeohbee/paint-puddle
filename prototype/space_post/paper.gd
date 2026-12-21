@@ -14,11 +14,6 @@ static func draw_card(canvas: CanvasItem, rect: Rect2, colour := Color.WHITE, co
 	canvas.draw_style_box(card, rect)
 
 
-static func draw_centred(canvas: CanvasItem, font: Font, text: String, centre: Vector2, font_size: int, colour := PaintColours.INK) -> void:
-	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	canvas.draw_string(font, centre + Vector2(-width * 0.5, font_size * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
-
-
 static func fitting_size(font: Font, text: String, width: float, largest: int, smallest: int) -> int:
 	for font_size in range(largest, smallest, -2):
 		if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:

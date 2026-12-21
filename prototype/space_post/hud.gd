@@ -57,10 +57,6 @@ func stamp_shown() -> int:
 	return stamp if stamp_t > 0.0 else -1
 
 
-func fixed_panels() -> Array[Rect2]:
-	return [BANNER, HINT, MAP]
-
-
 func riddle_font_size(text: String) -> int:
 	return Paper.fitting_size(font, text, BANNER.size.x - BANNER_TEXT_LEFT - 28.0, 44, 32)
 
@@ -124,11 +120,10 @@ func _draw_map() -> void:
 	var inner := MAP.grow(-10)
 	var shrink := inner.size / SpacePost.WORLD_SIZE
 	var sun := inner.position + SpacePost.SUN * shrink
-	for world: Dictionary in SpacePost.WORLDS:
-		var radii := shrink * SpacePost.orbit_radii(world)
+	for world in SpacePost.WORLDS.size():
 		var points := PackedVector2Array()
 		for segment in 65:
-			points.append(sun + Vector2.from_angle(TAU * segment / 64.0) * radii)
+			points.append(inner.position + SpacePost.point_on_orbit(world, TAU * segment / 64.0) * shrink)
 		draw_polyline(points, Color(1, 1, 1, 0.22), 1.0, true)
 	draw_circle(sun, 6.0, PaintColours.YELLOW, true, -1.0, true)
 	for i in SpacePost.WORLDS.size():
@@ -160,4 +155,4 @@ func _draw_message() -> void:
 	var width := font.get_string_size(sim.message, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 	var pill := Rect2(MESSAGE_CENTRE - Vector2(width * 0.5 + 40, 40), Vector2(width + 80, 80))
 	Paper.draw_card(self, pill, Color.WHITE, 40)
-	Paper.draw_centred(self, font, sim.message, MESSAGE_CENTRE, 40)
+	draw_string(font, MESSAGE_CENTRE + Vector2(-width * 0.5, 14), sim.message, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, PaintColours.INK)

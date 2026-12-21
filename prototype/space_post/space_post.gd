@@ -18,7 +18,9 @@ const LEAVE_INWARD_LIMIT := -0.5
 const LEAVE_KICK := 160.0
 const TURN_RATE := 10.0
 const WORLD_SIZE := Vector2(7100, 5900)
+const UNIT := 0.01
 const SUN := WORLD_SIZE * 0.5
+const SUN_RADIUS := 170.0
 ## Clears the ends of the Sun's rays, and stays just inside the closest Bop gets while orbiting Mercury.
 const SUN_ROOM := 330.0
 const EARTH_YEAR := 60.0
@@ -126,7 +128,12 @@ var message_t := 0.0
 
 func _ready() -> void:
 	_check_riddles()
-	_restart()
+	positions.resize(WORLDS.size())
+	velocities.resize(WORLDS.size())
+	_update_worlds(0.0)
+	ship_pos = positions[0] + Vector2(40, 175)
+	_next_parcel()
+	_say("Read the address, find the world, deliver the parcel!", 5.0)
 
 
 func _check_riddles() -> void:
@@ -146,23 +153,6 @@ func _has_all(tags: Array, need: Array) -> bool:
 	return true
 
 
-func _restart() -> void:
-	elapsed = 0.0
-	positions.resize(WORLDS.size())
-	velocities.resize(WORLDS.size())
-	_update_worlds(0.0)
-	ship_pos = positions[0] + Vector2(40, 175)
-	ship_vel = Vector2.ZERO
-	heading = 0.0
-	orbit = -1
-	capture_cooldown = 0.0
-	leaving = -1
-	trail.clear()
-	deck.clear()
-	_next_parcel()
-	_say("Read the address, find the world, deliver the parcel!", 5.0)
-
-
 func _next_parcel() -> void:
 	if deck.is_empty():
 		deck = range(PARCELS.size()).filter(func(i: int) -> bool: return not GameSettings.has_found(STAMPS, PARCELS[i]["contents"]))
@@ -178,6 +168,18 @@ func _orbit_r(r: float) -> float:
 
 func capture_r(r: float) -> float:
 	return _orbit_r(r) + 30.0
+
+
+static func to_3d(point: Vector2, height := 0.0) -> Vector3:
+	return Vector3(point.x * UNIT, height, point.y * UNIT)
+
+
+static func world_named(world_name: String) -> int:
+	return WORLDS.find_custom(func(world: Dictionary) -> bool: return world["name"] == world_name)
+
+
+static func parcel_named(contents: String) -> int:
+	return PARCELS.find_custom(func(parcel: Dictionary) -> bool: return parcel["contents"] == contents)
 
 
 static func orbit_radii(world: Dictionary) -> Vector2:
@@ -313,11 +315,16 @@ func _keep_out_of_worlds() -> void:
 				ship_vel -= n * into
 
 
+## Measured on the same flattened shape as the orbits.
+static func sun_distance(at: Vector2) -> float:
+	return ((at - SUN) / Vector2(1.0, ORBIT_FLATTENING)).length()
+
+
 func _keep_out_of_sun() -> void:
+	if sun_distance(ship_pos) >= SUN_ROOM:
+		return
 	var room := Vector2(1.0, ORBIT_FLATTENING) * SUN_ROOM
 	var inside := (ship_pos - SUN) / room
-	if inside.length() >= 1.0:
-		return
 	var outward := inside.normalized() if inside.length() > 0.01 else Vector2.UP
 	ship_pos = SUN + outward * room
 	var n := (outward / room).normalized()

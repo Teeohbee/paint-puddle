@@ -32,7 +32,7 @@ func test_every_world_card_fits_on_the_screen() -> void:
 	for world in SpacePost.WORLDS.size():
 		var card: Rect2 = view.hud.card_rect(world)
 		check(SCREEN.encloses(card), "%s's card fits: %s" % [SpacePost.WORLDS[world]["name"], card])
-		for panel: Rect2 in view.hud.fixed_panels():
+		for panel: Rect2 in [view.hud.BANNER, view.hud.HINT, view.hud.MAP]:
 			check(not card.intersects(panel), "%s's card is clear of %s" % [SpacePost.WORLDS[world]["name"], panel])
 
 func test_every_riddle_fits_the_banner_on_one_line() -> void:
@@ -43,10 +43,7 @@ func test_every_riddle_fits_the_banner_on_one_line() -> void:
 func test_only_the_right_world_takes_the_parcel() -> void:
 	await open_space_post()
 	var riddle: int = view.sim.riddle
-	var right := -1
-	for world in SpacePost.WORLDS.size():
-		if SpacePost.WORLDS[world]["name"] == SpacePost.PARCELS[riddle]["to"]:
-			right = world
+	var right := SpacePost.world_named(SpacePost.PARCELS[riddle]["to"])
 	view.sim.orbit = -1
 	await orbit_world((right + 1) % SpacePost.WORLDS.size())
 	await press("act")
@@ -64,7 +61,8 @@ func test_collected_stamps_are_not_dealt_again_until_all_are_found() -> void:
 	await open_space_post()
 	var last := SpacePost.PARCELS.size() - 1
 	check(view.sim.riddle == last, "only the missing stamp's parcel is left")
-	view.sim._deliver(SpacePost.WORLDS.size() - 1)
+	await orbit_world(SpacePost.world_named(SpacePost.PARCELS[last]["to"]))
+	await press("act")
 	check(Book.is_finished("stamps"), "that finishes the Stamps part of the Book")
 	check(view.sim.riddle >= 0, "and there are still parcels to deliver")
 
@@ -112,7 +110,7 @@ func test_orbit_name_arrows_point_the_shorter_way() -> void:
 		var planet := SpacePost.orbit_angle_of(entry["world"], view.shown_worlds[entry["world"]])
 		var from: Vector3 = entry["label"].global_position
 		var arrow: Vector3 = entry["arrow"].global_position
-		var arrow_angle := SpacePost.orbit_angle_of(entry["world"], Vector2(arrow.x, arrow.z) / view.UNIT)
+		var arrow_angle := SpacePost.orbit_angle_of(entry["world"], Vector2(arrow.x, arrow.z) / SpacePost.UNIT)
 		var way := signf(wrapf(planet - float(entry["angle"]), -PI, PI))
 		check(signf(wrapf(arrow_angle - float(entry["angle"]), -PI, PI)) == way,
 			"%s's arrow at %s points the shorter way" % [SpacePost.WORLDS[entry["world"]]["name"], from])
@@ -131,6 +129,9 @@ func test_orbit_names_hide_while_bop_orbits() -> void:
 
 func test_bop_cannot_fly_through_the_sun() -> void:
 	await open_space_post()
+	var ray: MeshInstance3D = view.sun.rays.get_child(0)
+	var ray_tip: float = SpacePost.SUN_RADIUS * (ray.position.length() + ray.mesh.height * 0.5)
+	check(SpacePost.SUN_ROOM > ray_tip + view.BOP_SCALE / SpacePost.UNIT, "the space kept round the Sun covers its rays and Bop")
 	for step in 16:
 		var from := Vector2.from_angle(TAU * step / 16.0)
 		view.sim.orbit = -1
@@ -140,8 +141,7 @@ func test_bop_cannot_fly_through_the_sun() -> void:
 		var closest := INF
 		for tick in 40:
 			await frames(1)
-			var away: Vector2 = view.sim.ship_pos - SpacePost.SUN
-			closest = minf(closest, (away / Vector2(1.0, SpacePost.ORBIT_FLATTENING)).length())
+			closest = minf(closest, SpacePost.sun_distance(view.sim.ship_pos))
 		check(closest >= SpacePost.SUN_ROOM - 0.1, "Bop stays out of the Sun from %s: %.1f" % [from, closest])
 
 func test_mercury_s_orbit_clears_the_sun() -> void:
@@ -149,8 +149,8 @@ func test_mercury_s_orbit_clears_the_sun() -> void:
 	var reach: float = view.sim._orbit_r(SpacePost.WORLDS[0]["r"])
 	for step in 72:
 		for turn in 72:
-			var at := SpacePost.point_on_orbit(0, TAU * step / 72.0) + Vector2.from_angle(TAU * turn / 72.0) * reach - SpacePost.SUN
-			if (at / Vector2(1.0, SpacePost.ORBIT_FLATTENING)).length() < SpacePost.SUN_ROOM:
+			var at := SpacePost.point_on_orbit(0, TAU * step / 72.0) + Vector2.from_angle(TAU * turn / 72.0) * reach
+			if SpacePost.sun_distance(at) < SpacePost.SUN_ROOM:
 				check(false, "orbiting Mercury takes Bop into the Sun at %s" % at)
 				return
 	check(true, "Bop can orbit Mercury without touching the Sun")

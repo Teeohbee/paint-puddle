@@ -8,13 +8,12 @@ const Hud := preload("hud.gd")
 const OrbitLines := preload("orbit_lines.gd")
 const ToyMaterials := preload("bop/toy_materials.gd")
 
-const UNIT := 0.01
+const UNIT := SpacePost.UNIT
 const CAMERA_PITCH := deg_to_rad(52.0)
 const CAMERA_NEAR := 10.0
 const CAMERA_FAR := 13.5
 const BOP_SCALE := 0.27
 const GRIN_SECONDS := 2.0
-const SUN_RADIUS := 1.7
 const SUN_TURN := 0.05
 
 var sim: SpacePost
@@ -39,10 +38,6 @@ var next_heading := 0.0
 var shown_ship := Vector2.ZERO
 var shown_worlds := PackedVector2Array()
 var shown_heading := 0.0
-
-
-static func to_3d(point: Vector2, height := 0.0) -> Vector3:
-	return Vector3(point.x * UNIT, height, point.y * UNIT)
 
 
 func _ready() -> void:
@@ -97,8 +92,8 @@ func _build_stage() -> void:
 
 func _build_sun() -> void:
 	sun = PlanetBody.new()
-	sun.scale = Vector3.ONE * SUN_RADIUS
-	sun.position = to_3d(SpacePost.SUN)
+	sun.scale = Vector3.ONE * SpacePost.SUN_RADIUS * UNIT
+	sun.position = SpacePost.to_3d(SpacePost.SUN)
 	add_child(sun)
 	sun.build_body({"name": "Sun"})
 	var halo := _puff(Color(1.0, 0.65, 0.2, 0.3), 5.5)
@@ -180,10 +175,6 @@ func _build_shell() -> void:
 	sim.stamp_collected.connect(hud.show_stamp)
 
 
-func to_screen(point: Vector2) -> Vector2:
-	return camera.unproject_position(to_3d(point))
-
-
 func _on_captured(_world: int) -> void:
 	bop.squash()
 	Sound.play("plop")
@@ -237,7 +228,7 @@ func _process(delta: float) -> void:
 
 
 func _sync(follow: float, delta: float) -> void:
-	var ship := to_3d(shown_ship, 0.4)
+	var ship := SpacePost.to_3d(shown_ship, 0.4)
 	var view_from := Vector3(0, sin(CAMERA_PITCH), cos(CAMERA_PITCH)) * camera_distance
 	var target := (camera.position - view_from).lerp(ship, follow)
 	camera.position = target + view_from
@@ -248,9 +239,9 @@ func _sync(follow: float, delta: float) -> void:
 		for i in rings.size():
 			(rings[i].material_override as StandardMaterial3D).albedo_color = Color(1, 1, 1, 0.4 if i == lit_ring else 0.12)
 	for i in bodies.size():
-		bodies[i].position = to_3d(shown_worlds[i])
+		bodies[i].position = SpacePost.to_3d(shown_worlds[i])
 		bodies[i].look_at(camera.global_position, Vector3.UP, true)
-		rings[i].position = to_3d(shown_worlds[i], -0.05)
+		rings[i].position = SpacePost.to_3d(shown_worlds[i], -0.05)
 		var r: float = SpacePost.WORLDS[i]["r"]
 		var nearness := 1.0 - smoothstep(sim.capture_r(r), maxf(r * 8.0, 500.0), shown_ship.distance_to(shown_worlds[i]))
 		bodies[i].react(ship, nearness, delta)
@@ -268,4 +259,4 @@ func _sync(follow: float, delta: float) -> void:
 		var k := trail.size() - 1 - i * 3
 		trail_puffs[i].visible = k >= 0
 		if k >= 0:
-			trail_puffs[i].position = to_3d(trail[k], 0.3)
+			trail_puffs[i].position = SpacePost.to_3d(trail[k], 0.3)

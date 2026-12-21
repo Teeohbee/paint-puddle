@@ -153,35 +153,31 @@ func show_sections(section_to_focus: String) -> void:
 	page_holder = row.get_parent()
 	var back: MenuTile = make_back_tile()
 	back.chosen.connect(func(): SceneManager.go_to("res://ui/play_menu.tscn"))
-	var words: MenuTile = make_tile("Words", "", PaintColours.ORANGE, Vector2(400, 400))
+	var tile_size: Vector2 = Vector2.ONE * (340 if shows_stamps() else 400)
+	var words: MenuTile = make_tile("Words", "", PaintColours.ORANGE, tile_size)
 	words.picture = "thing:cat"
-	var colours: MenuTile = make_tile("Colours", "colour_set:paint", PaintColours.BLUE, Vector2(400, 400))
-	var countries: MenuTile = make_tile("Countries", "", PaintColours.GREEN, Vector2(400, 400))
+	var colours: MenuTile = make_tile("Colours", "colour_set:paint", PaintColours.BLUE, tile_size)
+	var countries: MenuTile = make_tile("Countries", "", PaintColours.GREEN, tile_size)
 	countries.picture = "flag:japan"
-	var parts: Array = [[words, "words"], [colours, "colours"], [countries, "countries"]]
-	var stamps: MenuTile
+	var parts: Dictionary = {"words": words, "colours": colours, "countries": countries}
 	if shows_stamps():
-		stamps = make_tile("Stamps", "", PaintColours.CYAN, Vector2(400, 400))
+		var stamps: MenuTile = make_tile("Stamps", "", PaintColours.CYAN, tile_size)
 		stamps.picture = "stamp:Ring polish"
 		stamps.icon_scale = 0.38
 		stamps.icon_height = 0.36
-		parts.append([stamps, "stamps"])
-	for tile_and_section in parts:
-		var tile: MenuTile = tile_and_section[0]
-		var book_section: String = tile_and_section[1]
+		parts["stamps"] = stamps
+	for book_section: String in parts:
+		var tile: MenuTile = parts[book_section]
 		var total: int = entries_for(book_section).size()
 		tile.subtitle = "%d of %d" % [found_count(book_section), total]
 		if is_finished(book_section):
 			tile.subtitle = "All %d!" % total
 			tile.has_gold_star = true
 		tile.chosen.connect(open_section.bind(book_section))
-	var tiles: Array = [back] + parts.map(func(part: Array) -> MenuTile: return part[0])
-	for tile in tiles:
-		if parts.size() > 3 and tile != back:
-			tile.custom_minimum_size = Vector2(340, 340)
+	for tile: MenuTile in [back] + parts.values():
 		tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(tile)
-	first_focus = {"colours": colours, "countries": countries, "stamps": stamps if stamps != null else words}.get(section_to_focus, words)
+	first_focus = parts.get(section_to_focus, words)
 	first_focus.grab_focus_quietly.call_deferred()
 
 
@@ -443,7 +439,7 @@ func show_close_up(from_tile: MenuTile) -> void:
 	elif from_tile.picture.begins_with("flag:"):
 		big.subtitle = MapData.continent(MapData.country(from_tile.picture.trim_prefix("flag:"))["home"])["name"]
 	elif from_tile.picture.begins_with("stamp:"):
-		big.subtitle = SpacePost.PARCELS[stamps_in_the_book().find(from_tile.picture.trim_prefix("stamp:"))]["to"]
+		big.subtitle = SpacePost.PARCELS[SpacePost.parcel_named(from_tile.picture.trim_prefix("stamp:"))]["to"]
 	holder.add_child(big)
 	big.chosen.connect(hide_close_up.bind(from_tile))
 	keep_focus_on(big)
