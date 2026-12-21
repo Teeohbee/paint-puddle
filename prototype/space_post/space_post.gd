@@ -14,86 +14,60 @@ const GRAV := 900.0
 const CAPTURE_SPEED := 640.0
 const ORBIT_SPEED := 240.0
 const LEAVE_PUSH := 0.6
-const WORLD_SIZE := Vector2(9600, 7900)
+const WORLD_SIZE := Vector2(7100, 5900)
 const SUN := WORLD_SIZE * 0.5
 const EARTH_YEAR := 60.0
 const ORBIT_FLATTENING := 0.8
-const MOON_DAY := 2.5
 
 const WORLDS := [
-	{"name": "Mercury", "distance": 420, "period": 0.241, "parent": -1, "r": 28.0, "col": Color(0.62, 0.6, 0.58),
+	{"name": "Mercury", "distance": 420, "period": 0.241, "r": 28.0, "col": Color(0.62, 0.6, 0.58),
 		"facts": ["Type: planet", "Size: 4,879 km across", "Moons: none", "From the Sun: 58 million km", "One year: 88 Earth days"],
 		"prose": "Mercury has almost no air, so nothing holds the heat in. Its days are hotter than an oven and its nights are colder than any freezer.",
 		"tags": ["planet", "no_moons", "no_air", "year_88"]},
-	{"name": "Venus", "distance": 640, "period": 0.615, "parent": -1, "r": 36.0, "col": Color(0.93, 0.82, 0.55),
+	{"name": "Venus", "distance": 640, "period": 0.615, "r": 36.0, "col": Color(0.93, 0.82, 0.55),
 		"facts": ["Type: planet", "Size: 12,104 km across", "Moons: none", "From the Sun: 108 million km", "One year: 225 Earth days"],
 		"prose": "Venus is wrapped in thick, poisonous clouds that trap the heat, which makes it the hottest planet. It is covered in volcanoes. It spins so slowly that one day there lasts longer than its whole year. Spacecraft have landed there, but none lasted much more than two hours in the heat.",
 		"tags": ["planet", "no_moons", "landed", "thick_air", "volcano", "hottest"]},
-	{"name": "Earth", "distance": 1020, "period": 1, "parent": -1, "r": 38.0, "col": Color(0.3, 0.55, 0.95),
+	{"name": "Earth", "distance": 900, "period": 1, "r": 38.0, "col": Color(0.3, 0.55, 0.95),
 		"facts": ["Type: planet", "Size: 12,742 km across", "Moons: 1", "From the Sun: 150 million km", "One year: 365 days"],
 		"prose": "The only world we know of with living things. Most of it is covered in liquid water, and it has active volcanoes too.",
 		"tags": ["planet", "life", "water", "volcano", "one_moon"]},
-	{"name": "Moon", "distance": 210, "period": 27.3, "parent": 2, "r": 22.0, "col": Color(0.82, 0.82, 0.8),
-		"facts": ["Type: moon", "Goes round: Earth", "Size: 3,475 km across", "Trip round Earth: 27 days"],
-		"prose": "The only other world people have walked on. There is no air or wind, so their footprints are still there. Robot rovers have driven about on it too. The same side always faces Earth.",
-		"tags": ["moon", "landed", "rovers", "no_air", "walked"]},
-	{"name": "Mars", "distance": 1390, "period": 1.88, "parent": -1, "r": 32.0, "col": Color(0.88, 0.35, 0.22),
+	{"name": "Mars", "distance": 1160, "period": 1.88, "r": 32.0, "col": Color(0.88, 0.35, 0.22),
 		"facts": ["Type: planet", "Size: 6,779 km across", "Moons: 2", "From the Sun: 228 million km", "One year: 687 Earth days"],
 		"prose": "Mars is red because its dust is full of rust. It has the tallest volcano in the solar system, Olympus Mons, more than twice as tall as Mount Everest. Robot rovers drive about on it, taking photos and testing rocks.",
 		"tags": ["planet", "volcano", "landed", "rovers", "olympus"]},
-	{"name": "Ceres", "distance": 1560, "period": 4.6, "parent": -1, "r": 22.0, "col": Color(0.55, 0.53, 0.5),
+	{"name": "Ceres", "distance": 1400, "period": 4.6, "r": 22.0, "col": Color(0.55, 0.53, 0.5),
 		"facts": ["Type: dwarf planet", "Size: 940 km across", "Moons: none", "From the Sun: 414 million km", "One year: 4.6 Earth years"],
 		"prose": "Ceres is the biggest thing in the asteroid belt, between Mars and Jupiter. It has bright white spots, which are salt left behind by salty water from inside it.",
 		"tags": ["dwarf", "no_moons", "water", "no_air", "belt"]},
-	{"name": "Jupiter", "distance": 2230, "period": 11.86, "parent": -1, "r": 90.0, "col": Color(0.85, 0.65, 0.45), "ring": 0.15,
+	{"name": "Jupiter", "distance": 1720, "period": 11.86, "r": 90.0, "col": Color(0.85, 0.65, 0.45), "ring": 0.15,
 		"facts": ["Type: planet", "Size: 139,820 km across", "Moons: over 90", "From the Sun: 778 million km", "One year: 12 Earth years"],
 		"prose": "The biggest planet: more than a thousand Earths could fit inside. It is made mostly of gas, so there is nowhere to land. Its Great Red Spot is a storm bigger than Earth that has been spinning for well over a hundred years. It has faint rings too.",
 		"tags": ["planet", "gas", "rings", "storms", "big_storm", "biggest"]},
-	{"name": "Io", "distance": 265, "period": 1.77, "parent": 6, "r": 22.0, "col": Color(0.95, 0.85, 0.35),
-		"facts": ["Type: moon", "Goes round: Jupiter", "Size: 3,643 km across", "Trip round Jupiter: 42 hours"],
-		"prose": "Io is the most volcanic place in the solar system, with hundreds of volcanoes. Some throw lava and gas hundreds of kilometres up. Sulphur from the volcanoes paints it yellow and orange.",
-		"tags": ["moon", "orbits_jupiter", "volcano", "sulphur"]},
-	{"name": "Europa", "distance": 460, "period": 3.55, "parent": 6, "r": 21.0, "col": Color(0.88, 0.85, 0.78),
-		"facts": ["Type: moon", "Goes round: Jupiter", "Size: 3,122 km across", "Trip round Jupiter: 3.5 days"],
-		"prose": "Long cracks cross Europa’s icy shell. Under the ice is an ocean of salty water, with more water than all of Earth's oceans put together. Scientists wonder if something could live there.",
-		"tags": ["moon", "orbits_jupiter", "water", "ice", "icy_cracks"]},
-	{"name": "Saturn", "distance": 3220, "period": 29.46, "parent": -1, "r": 76.0, "col": Color(0.92, 0.8, 0.5), "ring": 0.9,
+	{"name": "Saturn", "distance": 2100, "period": 29.46, "r": 76.0, "col": Color(0.92, 0.8, 0.5), "ring": 0.9,
 		"facts": ["Type: planet", "Size: 116,460 km across", "Moons: over 140", "From the Sun: 1.4 billion km", "One year: 29 Earth years"],
 		"prose": "Saturn's rings are mostly ice, with billions of pieces of ice and rock, some as small as a grain of sand and some as big as a house. Saturn is so light for its size that it would float in a bath, if you could find one big enough.",
 		"tags": ["planet", "gas", "rings", "would_float", "icy_rings"]},
-	{"name": "Titan", "distance": 255, "period": 15.95, "parent": 9, "r": 26.0, "col": Color(0.9, 0.65, 0.3),
-		"facts": ["Type: moon", "Goes round: Saturn", "Size: 5,150 km across", "Trip round Saturn: 16 days"],
-		"prose": "Titan is bigger than the planet Mercury. It has thick orange air, and lakes and rivers full of liquid methane instead of water. It even rains methane. A probe called Huygens landed there in 2005.",
-		"tags": ["moon", "thick_air", "landed", "methane_rain"]},
-	{"name": "Uranus", "distance": 3680, "period": 84, "parent": -1, "r": 54.0, "col": Color(0.6, 0.85, 0.88), "ring": 0.35,
+	{"name": "Uranus", "distance": 2440, "period": 84, "r": 54.0, "col": Color(0.6, 0.85, 0.88), "ring": 0.35,
 		"facts": ["Type: planet", "Size: 50,724 km across", "Moons: 28", "From the Sun: 2.9 billion km", "One year: 84 Earth years"],
 		"prose": "Uranus rolls round the Sun on its side, like a ball. It was the first planet found with a telescope. Its air is the coldest of any planet, even colder than Neptune's.",
 		"tags": ["planet", "gas", "rings", "on_its_side", "first_telescope"]},
-	{"name": "Neptune", "distance": 4000, "period": 165, "parent": -1, "r": 52.0, "col": Color(0.25, 0.4, 0.9), "ring": 0.25,
+	{"name": "Neptune", "distance": 2750, "period": 165, "r": 52.0, "col": Color(0.25, 0.4, 0.9), "ring": 0.25,
 		"facts": ["Type: planet", "Size: 49,244 km across", "Moons: 16", "From the Sun: 4.5 billion km", "One year: 165 Earth years"],
 		"prose": "Neptune has the fastest winds in the solar system, much faster than a jet plane. It was found by maths: astronomers worked out where it had to be before anyone saw it through a telescope.",
 		"tags": ["planet", "gas", "rings", "storms", "found_by_maths", "fastest_winds"]},
-	{"name": "Triton", "distance": 225, "period": -5.88, "parent": 12, "r": 21.0, "col": Color(0.85, 0.82, 0.86),
-		"facts": ["Type: moon", "Goes round: Neptune", "Size: 2,707 km across", "Trip round Neptune: 6 days"],
-		"prose": "Triton goes round Neptune backwards, the only big moon that does. It is far from the Sun and covered in ice, and it has geysers that shoot dark plumes into its thin air.",
-		"tags": ["moon", "ice", "far", "retrograde"]},
-	{"name": "Pluto", "distance": 4300, "period": 248, "parent": -1, "r": 24.0, "col": Color(0.85, 0.75, 0.65),
+	{"name": "Pluto", "distance": 3020, "period": 248, "r": 24.0, "col": Color(0.85, 0.75, 0.65),
 		"facts": ["Type: dwarf planet", "Size: 2,377 km across", "Moons: 5", "From the Sun: about 5.9 billion km", "One year: 248 Earth years"],
 		"prose": "Pluto was called a planet until 2006, when it became a dwarf planet. It is far out in the cold, and has a big heart-shaped plain of ice. A spacecraft called New Horizons flew past it in 2015.",
 		"tags": ["dwarf", "ice", "far", "heart"]},
 ]
 
 const PARCELS := [
-	{"contents": "Lava lamp", "to": "Io", "text": "To a moon of Jupiter that has volcanoes.", "tags": ["orbits_jupiter", "volcano"]},
-	{"contents": "Ocean postcards", "to": "Europa", "text": "To a moon of Jupiter that has water.", "tags": ["orbits_jupiter", "water"]},
 	{"contents": "Oven timer", "to": "Venus", "text": "To a planet with no moons where a spacecraft has landed.", "tags": ["planet", "no_moons", "landed"]},
-	{"contents": "Weather balloon", "to": "Titan", "text": "To a moon with thick air.", "tags": ["moon", "thick_air"]},
 	{"contents": "Winter gloves", "to": "Pluto", "text": "To a dwarf planet far out in the cold.", "tags": ["dwarf", "far"]},
 	{"contents": "Small telescope", "to": "Ceres", "text": "To a dwarf planet with no moons.", "tags": ["dwarf", "no_moons"]},
 	{"contents": "Maths puzzle", "to": "Neptune", "text": "To the planet found by maths before anyone saw it.", "tags": ["found_by_maths"]},
-	{"contents": "Ice scraper", "to": "Triton", "text": "To an icy moon far from the Sun.", "tags": ["moon", "ice", "far"]},
 	{"contents": "Rover wheels", "to": "Mars", "text": "To a world with volcanoes where robots drive about.", "tags": ["volcano", "rovers"]},
-	{"contents": "Dust bags", "to": "Moon", "text": "To a moon where robots have driven about.", "tags": ["moon", "rovers"]},
 	{"contents": "Sun hat", "to": "Mercury", "text": "To a planet with no moons and almost no air.", "tags": ["planet", "no_moons", "no_air"]},
 	{"contents": "Seed packet", "to": "Earth", "text": "To the only world we know with living things.", "tags": ["life"]},
 	{"contents": "Storm kite", "to": "Jupiter", "text": "To the planet with a storm bigger than Earth.", "tags": ["big_storm"]},
@@ -102,17 +76,12 @@ const PARCELS := [
 	{"contents": "Heatproof mittens", "to": "Mercury", "text": "To the planet that takes only 88 days to go round the Sun.", "tags": ["year_88"]},
 	{"contents": "Cloud goggles", "to": "Venus", "text": "To the hottest planet.", "tags": ["hottest"]},
 	{"contents": "Rain boots", "to": "Earth", "text": "To the planet with exactly one moon.", "tags": ["one_moon"]},
-	{"contents": "Footprint brush", "to": "Moon", "text": "To the moon where people have walked.", "tags": ["walked"]},
 	{"contents": "Red crayons", "to": "Mars", "text": "To the home of Olympus Mons.", "tags": ["olympus"]},
 	{"contents": "Salt shaker", "to": "Ceres", "text": "To the biggest world in the asteroid belt.", "tags": ["belt"]},
 	{"contents": "Giant scarf", "to": "Jupiter", "text": "To the biggest planet.", "tags": ["biggest"]},
-	{"contents": "Yellow paint", "to": "Io", "text": "To the moon coloured yellow by sulphur from its volcanoes.", "tags": ["sulphur"]},
-	{"contents": "Ice skates", "to": "Europa", "text": "To the moon with long cracks across its icy shell.", "tags": ["icy_cracks"]},
 	{"contents": "Ring polish", "to": "Saturn", "text": "To the planet whose rings are made mostly of ice.", "tags": ["icy_rings"]},
-	{"contents": "Orange umbrella", "to": "Titan", "text": "To the moon where it rains methane.", "tags": ["methane_rain"]},
 	{"contents": "Telescope lens", "to": "Uranus", "text": "To the first planet discovered with a telescope.", "tags": ["first_telescope"]},
 	{"contents": "Wind socks", "to": "Neptune", "text": "To the planet with the fastest winds.", "tags": ["fastest_winds"]},
-	{"contents": "Backwards badge", "to": "Triton", "text": "To the big moon that goes round its planet backwards.", "tags": ["retrograde"]},
 	{"contents": "Heart stickers", "to": "Pluto", "text": "To the dwarf planet with a heart-shaped patch of ice.", "tags": ["heart"]},
 ]
 
@@ -308,16 +277,11 @@ func _update_worlds(delta: float) -> void:
 	elapsed += delta
 	for i in WORLDS.size():
 		var world: Dictionary = WORLDS[i]
-		var parent: int = world["parent"]
-		var centre := SUN if parent < 0 else positions[parent]
-		var parent_velocity := Vector2.ZERO if parent < 0 else velocities[parent]
-		var period_scale := EARTH_YEAR if parent < 0 else MOON_DAY
-		var angular_speed := TAU / (float(world["period"]) * period_scale)
+		var angular_speed := TAU / (float(world["period"]) * EARTH_YEAR)
 		var direction := Vector2.from_angle(elapsed * angular_speed + i * 2.4)
-		var radius: float = world["distance"]
-		var shape := Vector2(1.0, ORBIT_FLATTENING) if parent < 0 else Vector2.ONE
-		positions[i] = centre + direction * radius * shape
-		velocities[i] = parent_velocity + Vector2(-direction.y, direction.x) * angular_speed * radius * shape
+		var shape := Vector2(1.0, ORBIT_FLATTENING) * float(world["distance"])
+		positions[i] = SUN + direction * shape
+		velocities[i] = Vector2(-direction.y, direction.x) * angular_speed * shape
 
 
 func _physics_process(delta: float) -> void:
@@ -556,14 +520,10 @@ func _draw_hud() -> void:
 	hud.draw_circle(mm.position + SUN * scale, 5.0, Color(1.0, 0.8, 0.35))
 	for i in WORLDS.size():
 		var w: Dictionary = WORLDS[i]
-		var parent: int = w["parent"]
-		var centre := SUN if parent < 0 else positions[parent]
-		var radii := scale * float(w["distance"])
-		if parent < 0:
-			radii.y *= ORBIT_FLATTENING
+		var radii := scale * float(w["distance"]) * Vector2(1.0, ORBIT_FLATTENING)
 		var points := PackedVector2Array()
 		for segment in 65:
-			points.append(mm.position + centre * scale + Vector2.from_angle(TAU * segment / 64.0) * radii)
+			points.append(mm.position + SUN * scale + Vector2.from_angle(TAU * segment / 64.0) * radii)
 		hud.draw_polyline(points, Color(1, 1, 1, 0.22), 1.0, true)
 		hud.draw_circle(mm.position + positions[i] * scale, maxf(2.0, float(w["r"]) * 0.05), w["col"])
 	hud.draw_circle(mm.position + ship_pos * scale, 4.0, Color.WHITE)

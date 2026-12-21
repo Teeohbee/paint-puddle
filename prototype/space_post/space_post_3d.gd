@@ -189,8 +189,6 @@ func _draw_edge_icons() -> void:
 	var origin := camera.unproject_position(ship)
 	var icons := []
 	for i in SpacePost.WORLDS.size():
-		if SpacePost.WORLDS[i]["parent"] >= 0:
-			continue
 		var at := to_3d(sim.positions[i])
 		if not camera.is_position_behind(at) and screen.has_point(camera.unproject_position(at)):
 			continue
