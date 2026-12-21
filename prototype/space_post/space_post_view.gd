@@ -42,7 +42,6 @@ static func to_3d(point: Vector2, height := 0.0) -> Vector3:
 func _ready() -> void:
 	sim = SpacePost.new()
 	sim.name = "Sim"
-	sim.view_3d = true
 	add_child(sim)
 	process_physics_priority = 1
 	_record_step()

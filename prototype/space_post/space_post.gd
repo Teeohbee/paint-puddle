@@ -1,7 +1,6 @@
-extends Node2D
+extends Node
 
 const PlanetBody := preload("bop/planet.gd")
-const BopBody := preload("bop/bop.gd")
 const ATLAS_TILE := 384
 const ATLAS_COLUMNS := 5
 const ATLAS_SPACING := 4.6
@@ -120,12 +119,8 @@ var album_open := false
 var album_page := 0
 var message := ""
 var message_t := 0.0
-var stars := PackedVector2Array()
-var camera: Camera2D
 var hud: Control
 var planet_atlas: SubViewport
-var bop_view: SubViewport
-var view_3d := false
 
 
 func _ready() -> void:
@@ -139,16 +134,6 @@ func _ready() -> void:
 	var album_button := InputEventJoypadButton.new()
 	album_button.button_index = JOY_BUTTON_Y
 	InputMap.action_add_event("space_post_album", album_button)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
-	for i in 2200:
-		stars.append(Vector2(rng.randf_range(-600, WORLD_SIZE.x + 600), rng.randf_range(-600, WORLD_SIZE.y + 600)))
-	camera = Camera2D.new()
-	camera.zoom = Vector2(1.05, 1.05)
-	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 6.0
-	add_child(camera)
-	camera.make_current()
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud = Control.new()
@@ -156,8 +141,6 @@ func _ready() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.draw.connect(_draw_hud)
 	_build_planet_atlas()
-	if not view_3d:
-		_build_bop()
 	add_child(PauseMenu.new())
 	layer.add_child(hud)
 	_restart()
@@ -191,27 +174,6 @@ func _build_planet_atlas() -> void:
 		body.position = Vector3(i % ATLAS_COLUMNS - 2, 1 - i / ATLAS_COLUMNS, 0) * ATLAS_SPACING
 		planet_atlas.add_child(body)
 		body.build_body(WORLDS[i])
-
-
-func _build_bop() -> void:
-	bop_view = SubViewport.new()
-	bop_view.size = Vector2i(384, 384)
-	bop_view.own_world_3d = true
-	bop_view.transparent_bg = true
-	bop_view.msaa_3d = Viewport.MSAA_2X
-	bop_view.render_target_update_mode = SubViewport.UPDATE_ONCE
-	add_child(bop_view)
-	var lens := Camera3D.new()
-	lens.projection = Camera3D.PROJECTION_ORTHOGONAL
-	lens.size = 3.0
-	lens.position.z = 12.0
-	bop_view.add_child(lens)
-	lens.make_current()
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-35, -30, 0)
-	light.light_energy = 1.3
-	bop_view.add_child(light)
-	bop_view.add_child(BopBody.new())
 
 
 func _draw_planet(canvas: CanvasItem, index: int, centre: Vector2, radius: float) -> void:
@@ -256,8 +218,6 @@ func _restart() -> void:
 	album_page = 0
 	deck.clear()
 	_next_parcel()
-	camera.position = ship_pos
-	camera.reset_smoothing()
 	_say("Space Post! Read the address, find the world, deliver the parcel.", 4.0)
 
 
@@ -271,9 +231,6 @@ func _next_parcel() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		_restart()
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_V:
-		get_tree().change_scene_to_file("res://prototype/space_post/space_post%s.tscn" % ("" if view_3d else "_3d"))
-		return
 
 	if event.is_action_pressed("ui_cancel") and album_open:
 		album_open = false
@@ -309,7 +266,6 @@ func _physics_process(delta: float) -> void:
 		_fly_orbit(stick, delta)
 	else:
 		_fly_free(stick, delta)
-	camera.position = ship_pos
 	if trail.is_empty() or trail[trail.size() - 1].distance_to(ship_pos) > 12.0:
 		trail.append(ship_pos)
 		if trail.size() > 80:
@@ -451,52 +407,7 @@ func _say(text: String, secs: float) -> void:
 
 func _process(delta: float) -> void:
 	message_t = maxf(message_t - delta, 0.0)
-	queue_redraw()
 	hud.queue_redraw()
-
-
-func _draw() -> void:
-	if view_3d:
-		return
-	draw_rect(Rect2(Vector2(-2000, -2000), WORLD_SIZE + Vector2(4000, 4000)), Color(0.03, 0.04, 0.1))
-	for s in stars:
-		draw_circle(s, 2.0, Color(1, 1, 1, 0.6))
-	draw_rect(Rect2(Vector2.ZERO, WORLD_SIZE), Color(1, 1, 1, 0.05), false, 4.0)
-	for k in 4:
-		draw_circle(SUN, 230.0 + k * 32.0, Color(1, 0.75, 0.3, 0.06))
-	draw_circle(SUN, 220.0, Color(1, 0.82, 0.35))
-
-	var font := ThemeDB.fallback_font
-	for i in WORLDS.size():
-		var w: Dictionary = WORLDS[i]
-		var wp := positions[i]
-		var r: float = w["r"]
-		draw_arc(wp, _orbit_r(r) + 30.0, 0.0, TAU, 64, Color(1, 1, 1, 0.35 if i == orbit else 0.1), 2.0)
-		if planet_atlas != null:
-			_draw_planet(self, i, wp, r)
-		draw_string(font, wp + Vector2(-100, r + 34), w["name"], HORIZONTAL_ALIGNMENT_CENTER, 200, 26, Color(1, 1, 1, 0.85))
-
-	if trail.size() > 1:
-		draw_polyline(trail, Color(0.6, 0.85, 1, 0.35), 4.0)
-	_draw_ship()
-
-
-func _draw_ship() -> void:
-	var direction := Vector2.from_angle(heading)
-	var side := direction.orthogonal()
-	var length := 65.0 + 70.0 * thrusting * (1.6 if boosting else 1.0)
-	for i in 3:
-		var spread := float(i - 1) * 0.18
-		var colour := Color("#2e9dff") if i == 1 else Color("#98d5ff")
-		var start := ship_pos - direction * 15.0 + side * spread * 30.0
-		var end := ship_pos - direction * length + side * spread * length
-		draw_line(start, end, colour, 12.0 if i == 1 else 4.0, true)
-	draw_circle(ship_pos, 40.0, Color(1.0, 0.8, 0.4, 0.12), true, -1.0, true)
-	if bop_view != null:
-		var pose := bop_pose()
-		draw_set_transform(ship_pos, pose.x, Vector2(pose.y, 1.0 / pose.y))
-		draw_texture_rect(bop_view.get_texture(), Rect2(-Vector2.ONE * 38.0, Vector2.ONE * 76.0), false)
-		draw_set_transform(Vector2.ZERO)
 
 
 func bop_pose() -> Vector2:
