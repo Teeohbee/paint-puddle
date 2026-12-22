@@ -311,8 +311,7 @@ static func draw_cat(canvas: CanvasItem) -> void:
 
 
 static func draw_dog(canvas: CanvasItem) -> void:
-	canvas.draw_line(Vector2(38, 0), Vector2(56, -22), FUR_BROWN.darkened(0.35), 12, true)
-	canvas.draw_line(Vector2(38, 0), Vector2(56, -22), FUR_BROWN, 8, true)
+	tapered(canvas, curve(Vector2(36, 4), Vector2(50, 0), Vector2(58, -12), Vector2(54, -28)), 7, 3, FUR_BROWN)
 	for leg_x in [-24.0, -8.0, 12.0, 28.0]:
 		leg(canvas, Vector2(leg_x, 20), FUR_BROWN, 10)
 	shape(canvas, Vector2(4, 10), Vector2(42, 24), FUR_BROWN)
