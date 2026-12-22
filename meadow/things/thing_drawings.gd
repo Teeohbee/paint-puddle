@@ -1129,16 +1129,15 @@ static func draw_chick(canvas: CanvasItem) -> void:
 static func draw_goat(canvas: CanvasItem) -> void:
 	var goat_fur: Color = Color(0.9, 0.86, 0.8)
 	var horn: Color = Color(0.75, 0.66, 0.55)
-	canvas.draw_line(Vector2(42, 0), Vector2(50, -12), goat_fur.darkened(0.35), 10, true)
+	tapered(canvas, curve(Vector2(40, 0), Vector2(48, 0), Vector2(52, -6), Vector2(54, -14)), 5, 2.5, goat_fur)
 	for leg_x in [-20.0, -6.0, 14.0, 28.0]:
 		leg(canvas, Vector2(leg_x, 18), goat_fur, 8)
 	shape(canvas, Vector2(6, 8), Vector2(40, 20), goat_fur)
-	for horn_x in [-40.0, -30.0]:
-		canvas.draw_arc(Vector2(horn_x + 12, -44), 12, PI, PI * 1.8, 24, horn.darkened(0.35), 8, true)
-		canvas.draw_arc(Vector2(horn_x + 12, -44), 12, PI, PI * 1.8, 24, horn, 5, true)
-	shape(canvas, Vector2(-54, -32), Vector2(10, 5), goat_fur, 0.3)
+	for horn_x in [-30.0, -38.0]:
+		tapered(canvas, curve(Vector2(horn_x, -40), Vector2(horn_x, -60), Vector2(horn_x + 14, -66), Vector2(horn_x + 26, -56)), 4, 1.5, horn)
+	tapered(canvas, curve(Vector2(-42, -8), Vector2(-42, 0), Vector2(-44, 6), Vector2(-48, 14)), 6, 1, goat_fur.darkened(0.15))
+	shape(canvas, Vector2(-16, -28), Vector2(11, 5), goat_fur, 0.5)
 	shape(canvas, Vector2(-36, -24), Vector2(15, 20), goat_fur, 0.4)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(-48, -8), Vector2(-42, 10), Vector2(-38, -10)]), goat_fur.darkened(0.15))
 	eye(canvas, Vector2(-36, -30), 5)
 	canvas.draw_circle(Vector2(-46, -14), 2.5, PaintColours.INK)
 
