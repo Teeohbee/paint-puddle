@@ -865,10 +865,10 @@ static func draw_elephant(canvas: CanvasItem) -> void:
 	shape(canvas, Vector2(14, 2), Vector2(38, 26), GREY_ELEPHANT)
 	shape(canvas, Vector2(-14, -18), Vector2(20, 24), GREY_ELEPHANT.lightened(0.1))
 	patch(canvas, Vector2(-14, -18), Vector2(13, 17), PIG_PINK.darkened(0.05))
+	var trunk: PackedVector2Array = curve(Vector2(-44, -14), Vector2(-60, 0), Vector2(-46, 40), Vector2(-66, 24))
+	tapered(canvas, trunk, 10, 5, GREY_ELEPHANT)
 	shape(canvas, Vector2(-34, -20), Vector2(20, 19), GREY_ELEPHANT)
-	var trunk: PackedVector2Array = PackedVector2Array([Vector2(-48, -14), Vector2(-56, 4), Vector2(-56, 20), Vector2(-48, 28)])
-	canvas.draw_polyline(trunk, GREY_ELEPHANT.darkened(0.35), 16, true)
-	canvas.draw_polyline(trunk, GREY_ELEPHANT, 12, true)
+	tapered(canvas, trunk, 10, 5, GREY_ELEPHANT, false)
 	eye(canvas, Vector2(-40, -26), 5)
 	canvas.draw_circle(Vector2(-28, -12), 4, Color(1.0, 0.5, 0.55, 0.5))
 
