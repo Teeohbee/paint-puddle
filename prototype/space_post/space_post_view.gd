@@ -14,6 +14,7 @@ const CAMERA_FAR := 13.5
 const BOP_SCALE := 0.27
 const GRIN_SECONDS := 2.0
 const SUN_TURN := 0.05
+const MAX_3D_SIZE := Vector2(1920, 1080)
 
 var sim: SpacePost
 var hud: Hud
@@ -41,6 +42,8 @@ var shown_heading := 0.0
 func _ready() -> void:
 	Music.play_track("space")
 	WhatsNew.mark_tried("space_post")
+	get_window().size_changed.connect(_cap_3d_resolution)
+	_cap_3d_resolution()
 	font = GameTheme.build().default_font
 	sim = SpacePost.new()
 	sim.name = "Sim"
@@ -58,6 +61,20 @@ func _ready() -> void:
 	_build_bop()
 	_build_shell()
 	_sync(1.0, 0.0)
+
+
+func _exit_tree() -> void:
+	get_window().scaling_3d_scale = 1.0
+
+
+## Only the 3D is drawn smaller on a 4K screen: words and cards stay sharp.
+func _cap_3d_resolution() -> void:
+	get_window().scaling_3d_scale = scale_3d_for(get_window().size)
+
+
+static func scale_3d_for(screen: Vector2) -> float:
+	var picture := screen / MAX_3D_SIZE
+	return minf(1.0, 1.0 / maxf(minf(picture.x, picture.y), 0.01))
 
 
 func _build_stage() -> void:

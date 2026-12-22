@@ -119,6 +119,21 @@ func test_every_parcel_has_a_picture_for_its_stamp() -> void:
 	for parcel: Dictionary in SpacePost.PARCELS:
 		check(ParcelDrawings.can_draw(parcel["contents"]), "%s has a picture" % parcel["contents"])
 
+func test_the_3d_is_capped_at_1080p_and_only_in_space_post() -> void:
+	await open_space_post()
+	check(view.scale_3d_for(Vector2(3840, 2160)) == 0.5, "half size on a 4K screen")
+	check(view.scale_3d_for(Vector2(3840, 2400)) == 0.5, "black bars don't count")
+	check(view.scale_3d_for(Vector2(1920, 1080)) == 1.0 and view.scale_3d_for(Vector2(1280, 720)) == 1.0, "full size at 1080p and below")
+	var window := get_tree().root
+	var size_before := window.size
+	window.size = Vector2i(3840, 2160)
+	await frames(2)
+	check(is_equal_approx(window.scaling_3d_scale, view.scale_3d_for(window.size)), "it follows the screen: %s at %s" % [window.scaling_3d_scale, window.size])
+	get_tree().change_scene_to_file("res://ui/play_menu.tscn")
+	await frames(3)
+	check(window.scaling_3d_scale == 1.0, "everywhere else is back to normal")
+	window.size = size_before
+
 func test_the_baked_planets_cover_every_world() -> void:
 	var rows := ceili(SpacePost.WORLDS.size() / float(PlanetAtlas.COLUMNS))
 	check(PlanetAtlas.TEXTURE.get_size() == Vector2(PlanetAtlas.COLUMNS, rows) * PlanetAtlas.TILE, "a tile for each world: %s" % PlanetAtlas.TEXTURE.get_size())
