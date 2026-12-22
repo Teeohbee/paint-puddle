@@ -1003,9 +1003,11 @@ static func draw_crab(canvas: CanvasItem) -> void:
 			var knee: Vector2 = Vector2(side * (46 + leg_index * 2), 16 + leg_index * 6)
 			outlined_line(canvas, PackedVector2Array([hip, knee, Vector2(side * (52 + leg_index * 4), GROUND_Y - 2)]), crab_red, 5)
 		outlined_line(canvas, PackedVector2Array([Vector2(side * 22, 0), Vector2(side * 40, -10), Vector2(side * 44, -24)]), crab_red, 6)
-		shape(canvas, Vector2(side * 46, -34), Vector2(13, 12), crab_red)
-		canvas.draw_colored_polygon(PackedVector2Array([Vector2(side * 44, -36), Vector2(side * 52, -50), Vector2(side * 60, -38)]),
-			Color(0.55, 0.8, 0.4))
+		var claw: PackedVector2Array = PackedVector2Array([Vector2(side * 45, -31)])
+		var opening: float = Vector2(side * 0.4, -1).angle()
+		for step in 25:
+			claw.append(Vector2(side * 46, -36) + Vector2.from_angle(opening + lerpf(0.5, TAU - 0.5, step / 24.0)) * 15)
+		outlined_polygon(canvas, claw, crab_red)
 		outlined_line(canvas, PackedVector2Array([Vector2(side * 10, -6), Vector2(side * 14, -28)]), crab_red, 4)
 		eye(canvas, Vector2(side * 14, -30), 6)
 	shape(canvas, Vector2(0, 12), Vector2(36, 22), crab_red)
