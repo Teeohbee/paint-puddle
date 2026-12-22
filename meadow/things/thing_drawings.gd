@@ -1377,8 +1377,8 @@ static func draw_shell(canvas: CanvasItem) -> void:
 	for bump_index in 7:
 		var start_angle: float = PI * 1.12 + bump_index * PI * 0.76 / 7.0
 		var bump_centre: Vector2 = Vector2(0, 34) + Vector2.from_angle(start_angle + PI * 0.054) * 56
-		for step in 5:
-			fan.append(bump_centre + Vector2.from_angle(start_angle + PI * 0.054 - PI * 0.5 + step * PI / 4.0) * 11)
+		for step in range(1, 16):
+			fan.append(bump_centre + Vector2.from_angle(start_angle + PI * 0.054 - PI * 0.5 + step * PI / 16.0) * 10)
 	outlined_polygon(canvas, fan, shell_pink)
 	for ridge_index in range(1, 7):
 		var angle: float = PI * 1.12 + ridge_index * PI * 0.76 / 7.0
