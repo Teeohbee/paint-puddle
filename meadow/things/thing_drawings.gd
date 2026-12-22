@@ -1583,7 +1583,11 @@ static func draw_volcano(canvas: CanvasItem) -> void:
 	var rock: Color = Color(0.55, 0.42, 0.36)
 	var lava: Color = Color(1.0, 0.45, 0.2)
 	puffs(canvas, [Vector2(-8, -50), Vector2(8, -58), Vector2(-2, -70)], 9, Color(0.78, 0.78, 0.8))
-	outlined_polygon(canvas, PackedVector2Array([Vector2(-66, 40), Vector2(-18, -32), Vector2(18, -32), Vector2(66, 40)]), rock)
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-18, -32), Vector2(18, -32), Vector2(22, -24), Vector2(14, -18), Vector2(10, -4),
-		Vector2(4, -18), Vector2(-4, -16), Vector2(-10, 6), Vector2(-14, -20), Vector2(-22, -24)]), lava)
-	patch(canvas, Vector2(0, -32), Vector2(18, 5), GOLD)
+	var left_slope: PackedVector2Array = curve(Vector2(-66, 40), Vector2(-40, 30), Vector2(-26, -4), Vector2(-19, -32))
+	var right_slope: PackedVector2Array = curve(Vector2(19, -32), Vector2(26, -4), Vector2(40, 30), Vector2(66, 40))
+	outlined_polygon(canvas, left_slope + right_slope, rock)
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(18, 37), Vector2(6, -30)]) + offset_points(right_slope, Vector2(-4, -3)), rock.darkened(0.15))
+	for drip in [[Vector2(-12, -30), Vector2(-22, 10)], [Vector2(0, -30), Vector2(0, -8)], [Vector2(12, -30), Vector2(20, 20)]]:
+		tapered(canvas, curve(drip[0], drip[0] + Vector2(0, 14), drip[1] - Vector2(0, 14), drip[1]), 7, 4.5, lava, false)
+	patch(canvas, Vector2(0, -32), Vector2(20, 7), lava)
+	patch(canvas, Vector2(0, -33), Vector2(14, 4), GOLD)
