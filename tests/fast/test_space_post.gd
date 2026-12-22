@@ -8,10 +8,11 @@ const SCREEN := Rect2(0, 0, 1920, 1080)
 
 var view: Node
 
-func open_space_post() -> void:
+func open_space_post(already_flying := true) -> void:
 	get_tree().change_scene_to_file("res://prototype/space_post/space_post.tscn")
 	await frames(3)
 	view = get_tree().current_scene
+	view.sim.has_set_off = already_flying
 
 func press(action: String) -> void:
 	for pressed in [true, false]:
@@ -27,6 +28,45 @@ func orbit_world(world: int) -> void:
 	view.sim.capture_cooldown = 0.0
 	view.sim.leaving = -1
 	await frames(3)
+
+func test_the_instructions_wait_for_the_first_push() -> void:
+	await open_space_post(false)
+	var start: Vector2 = view.sim.ship_pos
+	await frames(400)
+	check(view.sim.message == SpacePost.INSTRUCTIONS and view.sim.message_t > 0.0, "the instructions stay up while nobody plays")
+	check(not view.hud.message_rect(SpacePost.INSTRUCTIONS).intersects(view.hud.MAP), "clear of the map")
+	check(view.sim.ship_pos == start and view.sim.orbit == -1, "and Bop waits where he started")
+	Input.action_press("move_right", 1.0)
+	await frames(30)
+	check(view.sim.ship_pos != start and view.sim.message_t > 0.0, "he flies at the first push, with time left to finish reading")
+	Input.action_release("move_right")
+	await frames(240)
+	check(view.sim.message_t == 0.0, "then the instructions go")
+
+func test_no_world_sweeps_over_bop_before_he_sets_off() -> void:
+	await open_space_post(false)
+	for world in SpacePost.WORLDS.size():
+		var closest := INF
+		for step in 720:
+			closest = minf(closest, view.sim.ship_pos.distance_to(SpacePost.point_on_orbit(world, TAU * step / 720.0)))
+		check(closest > view.sim.capture_r(SpacePost.WORLDS[world]["r"]), "%s passes Bop by: %.0f" % [SpacePost.WORLDS[world]["name"], closest])
+
+func test_the_full_card_only_opens_in_orbit() -> void:
+	await open_space_post()
+	view.sim.capture_cooldown = 999.0
+	view.sim.ship_pos = view.sim.positions[5] + Vector2(260, 0)
+	view.sim.ship_vel = view.sim.velocities[5]
+	await frames(3)
+	check(view.hud.name_plate_world() == 5 and view.hud.card_world() == -1, "flying past Jupiter shows its name alone")
+	check(not view.hud.shows_deliver_prompt(), "with nothing to deliver to yet")
+	view.sim.message_t = 0.0
+	await orbit_world(5)
+	check(view.hud.card_world() == 5 and view.hud.name_plate_world() == -1, "in orbit the card opens in its place")
+	check(view.hud.shows_deliver_prompt(), "and A to deliver shows, with no message in the way")
+
+func test_every_banner_says_to_deliver() -> void:
+	await open_space_post()
+	check(view.hud.errand(SpacePost.parcel_named("Slow clock")) == "Deliver the slow clock", "the banner starts with what to do")
 
 func test_every_world_card_fits_on_the_screen() -> void:
 	await open_space_post()
@@ -131,6 +171,21 @@ func test_orbit_names_hide_while_bop_orbits() -> void:
 	view.sim.capture_cooldown = 999.0
 	await frames(60)
 	check(label.visible, "and come back when he leaves")
+
+func test_the_controls_hint_is_a_stick_that_follows_the_push() -> void:
+	await open_space_post()
+	var hint: ControlsHint = view.hud.hint
+	check(hint.shows_stick and hint.glow.keys() == ["jump"], "a stick and A, with no arrows to light")
+	Input.action_press("move_right", 0.6)
+	await frames(30)
+	var part_way: Vector2 = hint.stick_push
+	Input.action_press("move_right", 1.0)
+	await frames(30)
+	check(part_way.x > 0.2 and part_way.x < 0.8, "a gentle push moves it part of the way: %s" % part_way)
+	check(hint.stick_push.x > 0.95, "a full push moves it all the way: %s" % hint.stick_push)
+	Input.action_release("move_right")
+	await frames(30)
+	check(hint.stick_push.length() < 0.05, "letting go springs it back: %s" % hint.stick_push)
 
 func test_bop_cannot_fly_through_the_sun() -> void:
 	await open_space_post()

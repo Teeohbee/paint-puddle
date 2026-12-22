@@ -16,6 +16,7 @@ const CARD_HEADER := 124.0
 const FACT_SIZE := 30
 const FACT_SPACING := 42.0
 const MESSAGE_CENTRE := Vector2(960, 1000)
+const DELIVER_PROMPT := Rect2(760, 940, 400, 116)
 const STAMP_CARD := Rect2(560, 800, 700, 256)
 const STAMP_SECONDS := 4.5
 const STAMP_POP := 0.35
@@ -41,6 +42,7 @@ func _ready() -> void:
 	hint = ControlsHint.new()
 	hint.shows_jump = false
 	hint.shows_act_button = true
+	hint.shows_stick = true
 	add_child(hint)
 
 
@@ -55,6 +57,22 @@ func show_stamp(parcel: int) -> void:
 
 func stamp_shown() -> int:
 	return stamp if stamp_t > 0.0 else -1
+
+
+func card_world() -> int:
+	return sim.orbit
+
+
+func name_plate_world() -> int:
+	return sim.passing_world()
+
+
+func shows_deliver_prompt() -> bool:
+	return sim.orbit >= 0 and stamp_shown() < 0 and sim.message_t <= 0.0
+
+
+func errand(parcel: int) -> String:
+	return "Deliver the %s" % (SpacePost.PARCELS[parcel]["contents"] as String).to_lower()
 
 
 func riddle_font_size(text: String) -> int:
@@ -72,19 +90,23 @@ func card_rect(world: int) -> Rect2:
 func _process(delta: float) -> void:
 	stamp_t = maxf(stamp_t - delta, 0.0)
 	flash = move_toward(flash, 0.0, delta * 1.5)
-	hint.caption = "Deliver with A, or fly away" if sim.orbit >= 0 else "Hold A to zoom"
+	hint.caption = "Fly away with the stick" if sim.orbit >= 0 else "Hold A to zoom"
 	queue_redraw()
 
 
 func _draw() -> void:
 	_draw_banner()
-	if sim.shown_world() >= 0:
-		_draw_world_card(sim.shown_world())
+	if card_world() >= 0:
+		_draw_world_card(card_world())
+	elif name_plate_world() >= 0:
+		_draw_world_heading(name_plate_world(), Rect2(card_rect(name_plate_world()).position, Vector2(CARD_WIDTH, CARD_HEADER)))
 	_draw_map()
 	if stamp_shown() >= 0:
 		_draw_stamp_card()
 	elif sim.message_t > 0.0:
 		_draw_message()
+	elif shows_deliver_prompt():
+		_draw_deliver_prompt()
 
 
 func _draw_banner() -> void:
@@ -92,16 +114,14 @@ func _draw_banner() -> void:
 	Paper.draw_parcel(self, BANNER.position + Vector2(70, 64), 74.0)
 	var left := BANNER.position + Vector2(BANNER_TEXT_LEFT, 0)
 	var parcel: Dictionary = SpacePost.PARCELS[sim.riddle]
-	draw_string(font, left + Vector2(0, 46), parcel["contents"], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, PaintColours.RED.darkened(0.2))
+	draw_string(font, left + Vector2(0, 46), errand(sim.riddle), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, PaintColours.RED.darkened(0.2))
 	draw_string(font, left + Vector2(0, 98), parcel["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, riddle_font_size(parcel["text"]), PaintColours.INK)
 
 
 func _draw_world_card(world: int) -> void:
 	var w: Dictionary = SpacePost.WORLDS[world]
 	var rect := card_rect(world)
-	Paper.draw_card(self, rect, PaintColours.CREAM)
-	atlas.draw_planet(self, world, rect.position + Vector2(84, 66), 34.0)
-	draw_string(font, rect.position + Vector2(162, 84), w["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 52, PaintColours.INK)
+	_draw_world_heading(world, rect)
 	var x := rect.position.x + CARD_PADDING
 	var y := rect.position.y + CARD_HEADER + 30.0
 	for fact: String in w["facts"]:
@@ -113,6 +133,21 @@ func _draw_world_card(world: int) -> void:
 		y += FACT_SPACING
 	draw_multiline_string(font, Vector2(x, y + 16.0), w["prose"], HORIZONTAL_ALIGNMENT_LEFT, CARD_WIDTH - CARD_PADDING * 2.0,
 		FACT_SIZE, -1, PaintColours.INK)
+
+
+func _draw_world_heading(world: int, card: Rect2) -> void:
+	Paper.draw_card(self, card, PaintColours.CREAM)
+	atlas.draw_planet(self, world, card.position + Vector2(84, 66), 34.0)
+	draw_string(font, card.position + Vector2(162, 84), SpacePost.WORLDS[world]["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 52, PaintColours.INK)
+
+
+func _draw_deliver_prompt() -> void:
+	Paper.draw_card(self, DELIVER_PROMPT, Color.WHITE, 58)
+	var button := DELIVER_PROMPT.position + Vector2(66, 58)
+	draw_circle(button, 42.0, PaintColours.GREEN, true, -1.0, true)
+	var letter_width := font.get_string_size("A", HORIZONTAL_ALIGNMENT_LEFT, -1, 56).x
+	draw_string(font, button + Vector2(-letter_width * 0.5, 20), "A", HORIZONTAL_ALIGNMENT_LEFT, -1, 56, Color.WHITE)
+	draw_string(font, DELIVER_PROMPT.position + Vector2(130, 78), "Deliver", HORIZONTAL_ALIGNMENT_LEFT, -1, 60, PaintColours.INK)
 
 
 func _draw_map() -> void:
@@ -151,8 +186,12 @@ func _draw_stamp_card() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+func message_rect(text: String) -> Rect2:
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+	return Rect2(MESSAGE_CENTRE - Vector2(width * 0.5 + 40, 40), Vector2(width + 80, 80))
+
+
 func _draw_message() -> void:
-	var width := font.get_string_size(sim.message, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
-	var pill := Rect2(MESSAGE_CENTRE - Vector2(width * 0.5 + 40, 40), Vector2(width + 80, 80))
+	var pill := message_rect(sim.message)
 	Paper.draw_card(self, pill, Color.WHITE, 40)
-	draw_string(font, MESSAGE_CENTRE + Vector2(-width * 0.5, 14), sim.message, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, PaintColours.INK)
+	draw_string(font, pill.position + Vector2(40, 54), sim.message, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, PaintColours.INK)

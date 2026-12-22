@@ -333,16 +333,21 @@ static func draw_picture(canvas: CanvasItem, picture: String, centre: Vector2, s
 
 
 static func draw_space_post(canvas: CanvasItem, centre: Vector2, size: float, colour: Color) -> void:
-	var head: Vector2 = centre + Vector2(size * 0.12, -size * 0.1)
-	var radius: float = size * 0.3
-	var tail_tip: Vector2 = centre + Vector2(-size * 0.5, size * 0.36)
-	var side: Vector2 = (head - tail_tip).normalized().orthogonal() * radius * 0.92
-	canvas.draw_colored_polygon(PackedVector2Array([head + side, tail_tip, head - side]), PaintColours.YELLOW)
-	canvas.draw_circle(head, radius, PaintColours.YELLOW, true, -1.0, true)
-	for eye_x in [-0.1, 0.1]:
-		canvas.draw_circle(head + Vector2(eye_x, -0.03) * size, size * 0.035, PaintColours.INK, true, -1.0, true)
-	canvas.draw_arc(head + Vector2(0, size * 0.03), size * 0.1, 0.2, PI - 0.2, 20, PaintColours.INK, size * 0.025, true)
-	var parcel: Rect2 = Rect2(centre + Vector2(0.06, 0.12) * size, Vector2(0.4, 0.32) * size)
-	canvas.draw_rect(parcel, colour)
-	canvas.draw_line(Vector2(parcel.get_center().x, parcel.position.y), Vector2(parcel.get_center().x, parcel.end.y), PaintColours.RED, size * 0.06)
-	canvas.draw_line(Vector2(parcel.position.x, parcel.get_center().y), Vector2(parcel.end.x, parcel.get_center().y), PaintColours.RED, size * 0.06)
+	# The shadow pass hands in a see-through colour, so the trimmings follow it
+	var is_shadow: bool = colour.a < 1.0
+	var ribbon: Color = colour if is_shadow else PaintColours.RED
+	var ring_colour: Color = colour if is_shadow else PaintColours.YELLOW
+	var ring: PackedVector2Array = PackedVector2Array()
+	for step in 65:
+		ring.append(centre + (Vector2.from_angle(PI + TAU * step / 64.0) * Vector2(0.76, 0.2) * size).rotated(-0.3))
+	canvas.draw_polyline(ring.slice(0, 33), ring_colour, size * 0.09, true)
+	var box: Rect2 = Rect2(centre + Vector2(-0.4, -0.3) * size, Vector2(0.8, 0.68) * size)
+	var card: StyleBoxFlat = StyleBoxFlat.new()
+	card.bg_color = colour
+	card.set_corner_radius_all(int(size * 0.09))
+	card.anti_aliasing = true
+	canvas.draw_style_box(card, box)
+	canvas.draw_line(Vector2(centre.x, box.position.y), Vector2(centre.x, box.end.y), ribbon, size * 0.12)
+	for side in [-1.0, 1.0]:
+		canvas.draw_arc(Vector2(centre.x + side * size * 0.13, box.position.y - size * 0.09), size * 0.105, 0.0, TAU, 24, ribbon, size * 0.075, true)
+	canvas.draw_polyline(ring.slice(32), ring_colour, size * 0.09, true)

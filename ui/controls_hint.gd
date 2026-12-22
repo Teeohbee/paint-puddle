@@ -1,6 +1,6 @@
 class_name ControlsHint
 extends Control
-## A soft reminder of the controls in the top corner: the D-pad to move and,
+## A soft reminder of the controls in the top corner: the D-pad (or stick) to move and,
 ## in the hills, the A button to jump. Each part lights up while it's
 ## pressed, so it shows which thumb does what.
 
@@ -14,11 +14,17 @@ const BUTTON_RADIUS: float = 36.0
 const RESTING_COLOUR: Color = Color(1, 1, 1, 0.85)
 const ARROW_COLOUR: Color = Color(PaintColours.INK, 0.45)
 const FADE_SPEED: float = 3.0
+const STICK_BASE_RADIUS: float = 46.0
+const STICK_KNOB_RADIUS: float = 29.0
+const STICK_TRAVEL: float = 22.0
+const STICK_SPEED: float = 18.0
 
 ## Set before adding: false shows all four arrows and no jump button.
 var shows_jump: bool = true
 ## With shows_jump off: all four arrows and the A button, for places where A does something else.
 var shows_act_button: bool = false
+## Set before adding: a stick in place of the D-pad, for places where how far you push matters.
+var shows_stick: bool = false
 ## False for places where left does nothing (the clock only winds on): no
 ## left arrow, and the left arm never lights. Can change while showing.
 var shows_left: bool = true:
@@ -40,20 +46,21 @@ var caption: String = "":
 ## How lit each part is, from 0 (resting) to 1 (pressed).
 var glow: Dictionary = {}
 var actions: Dictionary = {}
+## Where the drawn stick is, from the middle (zero) to pushed all the way (length 1).
+var stick_push: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
 	position = Vector2(24, 14)
 	size = CARD_SIZE if (shows_jump or shows_act_button) else DPAD_ONLY_CARD_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	actions = {"left": "move_left", "right": "move_right"}
-	if shows_jump:
+	if not shows_stick:
+		actions = {"left": "move_left", "right": "move_right"}
+		if not shows_jump:
+			actions["up"] = "move_up"
+			actions["down"] = "move_down"
+	if shows_jump or shows_act_button:
 		actions["jump"] = "act"
-	else:
-		actions["up"] = "move_up"
-		actions["down"] = "move_down"
-		if shows_act_button:
-			actions["jump"] = "act"
 	if not shows_left:
 		actions.erase("left")
 	for part in actions:
@@ -66,6 +73,9 @@ func _process(delta: float) -> void:
 			glow[part] = 1.0
 		else:
 			glow[part] = move_toward(glow[part], 0.0, FADE_SPEED * delta)
+	if shows_stick:
+		var pushed: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		stick_push = stick_push.lerp(pushed, 1.0 - exp(-STICK_SPEED * delta))
 	queue_redraw()
 
 
@@ -75,7 +85,10 @@ func _draw() -> void:
 	card.set_corner_radius_all(44)
 	card.anti_aliasing = true
 	draw_style_box(card, Rect2(Vector2.ZERO, size))
-	draw_dpad()
+	if shows_stick:
+		draw_stick()
+	else:
+		draw_dpad()
 	if glow.has("jump"):
 		draw_jump_button()
 	if caption != "":
@@ -106,6 +119,15 @@ func draw_dpad() -> void:
 		var side: Vector2 = direction.orthogonal() * 10.0
 		var back: Vector2 = tip - direction * 14.0
 		draw_colored_polygon(PackedVector2Array([tip, back + side, back - side]), ARROW_COLOUR.lerp(PaintColours.INK, lit))
+
+
+func draw_stick() -> void:
+	draw_circle(DPAD_CENTRE, STICK_BASE_RADIUS, Color(PaintColours.INK, 0.35), true, -1.0, true)
+	draw_circle(DPAD_CENTRE, STICK_BASE_RADIUS, RESTING_COLOUR, false, 5.0, true)
+	var knob: Vector2 = DPAD_CENTRE + stick_push * STICK_TRAVEL
+	var knob_colour: Color = Color(RESTING_COLOUR, 1.0).lerp(PaintColours.YELLOW, stick_push.length())
+	draw_circle(knob, STICK_KNOB_RADIUS, knob_colour, true, -1.0, true)
+	draw_circle(knob, STICK_KNOB_RADIUS * 0.62, ARROW_COLOUR, false, 4.0, true)
 
 
 func draw_jump_button() -> void:
