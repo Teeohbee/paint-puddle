@@ -1537,10 +1537,12 @@ static func draw_pizza(canvas: CanvasItem) -> void:
 	shape(canvas, Vector2(0, 0), Vector2(52, 42), Color(0.92, 0.7, 0.42))
 	patch(canvas, Vector2(0, 0), Vector2(44, 35), Color(0.9, 0.3, 0.22))
 	patch(canvas, Vector2(0, 0), Vector2(40, 31), Color(1.0, 0.86, 0.45))
-	for pepperoni in [Vector2(-20, -12), Vector2(14, -18), Vector2(22, 8), Vector2(-8, 16), Vector2(-26, 10), Vector2(4, -2)]:
-		canvas.draw_circle(pepperoni, 6, Color(0.82, 0.25, 0.22))
+	for slice_index in 6:
+		var middle: Vector2 = Vector2.from_angle((slice_index + 0.5) * PI / 3.0) * Vector2(40, 31)
+		canvas.draw_circle(middle * [0.66, 0.6, 0.68][slice_index % 3], 6.5, Color(0.82, 0.25, 0.22))
+		patch(canvas, middle.rotated(0.32) * 0.84, Vector2(3.5, 2), LEAF_GREEN, slice_index)
 	for slice_angle in [0.0, PI / 3.0, PI * 2.0 / 3.0]:
-		var direction: Vector2 = Vector2(cos(slice_angle) * 44, sin(slice_angle) * 35)
+		var direction: Vector2 = Vector2(cos(slice_angle) * 42, sin(slice_angle) * 33)
 		canvas.draw_line(-direction, direction, Color(0.92, 0.7, 0.42).darkened(0.25), 2, true)
 
 
