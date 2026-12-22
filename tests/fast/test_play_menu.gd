@@ -34,7 +34,7 @@ func centre(word):
 func test_the_places_sit_in_a_grid_with_back_on_its_own_to_the_left() -> void:
 	await open_play_menu()
 	var top_row = ["Meadow", "Hills", "Paint", "Write"]
-	var bottom_row = ["Map", "Clock", "Book", "1 Player"]
+	var bottom_row = ["Map", "Clock", "Book", "Space Post"]
 	var top_y = centre("Meadow").y
 	var bottom_y = centre("Map").y
 	check(bottom_y > top_y + 150, "the second row is below the first: %s vs %s" % [top_y, bottom_y])
@@ -42,10 +42,11 @@ func test_the_places_sit_in_a_grid_with_back_on_its_own_to_the_left() -> void:
 		check(absf(centre(top_row[column]).y - top_y) < 1.0, "%s is in the top row" % top_row[column])
 		check(absf(centre(bottom_row[column]).y - bottom_y) < 1.0, "%s is in the bottom row" % bottom_row[column])
 		check(absf(centre(top_row[column]).x - centre(bottom_row[column]).x) < 1.0, "%s sits over %s" % [top_row[column], bottom_row[column]])
+	check(centre("1 Player").x > centre("Space Post").x + 200 and absf(centre("1 Player").y - bottom_y) < 1.0, "1 Player ends the bottom row")
 	check(tile("Back").get_global_rect().end.x < tile("Meadow").get_global_rect().position.x, "Back is left of the grid")
 	check(absf(centre("Back").y - (top_y + bottom_y) / 2.0) < 1.0, "and halfway between the rows: %s" % centre("Back").y)
 	var screen = Rect2(Vector2.ZERO, Vector2(1920, 1080))
-	for word in ["Back"] + top_row + bottom_row:
+	for word in ["Back", "1 Player"] + top_row + bottom_row:
 		check(screen.encloses(tile(word).get_global_rect()), "%s is on the screen" % word)
 
 func test_the_d_pad_moves_around_the_grid_and_out_to_back() -> void:
@@ -55,9 +56,14 @@ func test_the_d_pad_moves_around_the_grid_and_out_to_back() -> void:
 		await press("ui_right")
 		check(focused_word() == word, "right along the top row reaches %s: %s" % [word, focused_word()])
 	await press("ui_down")
-	check(focused_word() == "1 Player", "down from Write is the tile below it: " + focused_word())
+	check(focused_word() == "Space Post", "down from Write is the tile below it: " + focused_word())
 	await press("ui_down")
-	check(focused_word() == "1 Player", "down on the bottom row stays put: " + focused_word())
+	check(focused_word() == "Space Post", "down on the bottom row stays put: " + focused_word())
+	await press("ui_right")
+	check(focused_word() == "1 Player", "right from there is 1 Player: " + focused_word())
+	await press("ui_up")
+	check(focused_word() == "Write", "up from 1 Player is the end of the top row: " + focused_word())
+	await press("ui_down")
 	for word in ["Book", "Clock", "Map", "Back", "Back"]:
 		await press("ui_left")
 		check(focused_word() == word, "left along the bottom row reaches %s: %s" % [word, focused_word()])

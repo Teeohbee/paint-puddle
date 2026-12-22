@@ -1,7 +1,7 @@
 extends GameSuite
 # Something new in a release - a mode, a difficulty - is announced on the title: a rainbow line along the bottom
 # and "New!" stickers on the tiles that lead to it. It only shows once he can get there, and it goes for good
-# once he's played it. Meadow Medium is the first.
+# once he's played it. The Meadow Medium tests start with Space Post already tried.
 
 const BirthdayScript = preload("res://core/birthday.gd")
 
@@ -39,6 +39,7 @@ func stickered_words() -> Array[String]:
 	return words
 
 func open_medium() -> void:
+	WhatsNew.mark_tried("space_post")
 	GameSettings.set_setting("open_hills_medium", 1)
 
 func test_the_title_announces_meadow_medium() -> void:
@@ -57,6 +58,7 @@ func test_the_trail_leads_to_medium() -> void:
 	check(stickered_words().is_empty(), "the Hills' Medium isn't new: %s" % [stickered_words()])
 
 func test_nothing_new_while_medium_is_locked() -> void:
+	WhatsNew.mark_tried("space_post")
 	var title = await open_title()
 	check(title.whats_new_line == null, "no line pointing at a padlock")
 	check(stickered_words().is_empty(), "and no stickers: %s" % [stickered_words()])
@@ -88,3 +90,13 @@ func test_a_birthday_has_the_bottom_line() -> void:
 	var title = await open_title()
 	check(title.birthday_message != null and title.whats_new_line == null, "the birthday message, not the new line")
 	check(stickered_words() == ["Play"], "the sticker stays: %s" % [stickered_words()])
+
+func test_space_post_is_announced_until_it_is_played() -> void:
+	var title = await open_title()
+	check(title.whats_new_line != null and title.whats_new_line.text == "New: Space Post!", "the title says Space Post is new")
+	check(stickered_words() == ["Play"], "with a sticker on Play: %s" % [stickered_words()])
+	await open("res://ui/play_menu.tscn")
+	check(stickered_words() == ["Space Post"], "and on its tile: %s" % [stickered_words()])
+	await open("res://prototype/space_post/space_post.tscn")
+	title = await open_title()
+	check(title.whats_new_line == null and stickered_words().is_empty(), "playing it once puts that away")

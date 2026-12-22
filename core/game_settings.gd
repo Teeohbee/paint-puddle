@@ -119,6 +119,7 @@ const RESET_PARTS: Dictionary = {
 	"clock": "Clock",
 	"words": "Book words",
 	"colours": "Book colours",
+	"stamps": "Book stamps",
 	"write": "Write",
 }
 
@@ -151,9 +152,9 @@ func reset_part(part: String) -> void:
 			clock_task_deck.clear()
 		"write":
 			progress["letters_traced"] = 0
-		"words", "colours":
-			var collection_name: String = "words_spelled" if part == "words" else "colours_found"
-			collections[collection_name].clear()
+		"words", "colours", "stamps":
+			var collection_names: Dictionary = {"words": "words_spelled", "colours": "colours_found", "stamps": "stamps_collected"}
+			collections[collection_names[part]].clear()
 			collections["book_parts_celebrated"].erase(part)
 	save_to_disk()
 

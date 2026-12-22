@@ -40,6 +40,7 @@ var shown_heading := 0.0
 
 func _ready() -> void:
 	Music.play_track("space")
+	WhatsNew.mark_tried("space_post")
 	font = GameTheme.build().default_font
 	sim = SpacePost.new()
 	sim.name = "Sim"

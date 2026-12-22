@@ -1,5 +1,5 @@
 extends MenuScreen
-## Where shall we play? The Meadow, the Hills, Paint, Splat, the Map or the Clock - or look at the book.
+## Where shall we play? The Meadow, the Hills, Paint, Write, the Map, the Clock or Space Post - or look at the book.
 ## Starts on whichever was picked last.
 
 const PLACE_TILE_SIZE: Vector2 = Vector2(250, 250)
@@ -22,13 +22,10 @@ func _ready() -> void:
 	var map: MenuTile = make_tile("Map", "map", PaintColours.PURPLE, PLACE_TILE_SIZE)
 	var clock: MenuTile = make_tile("Clock", "clock", PaintColours.CYAN, PLACE_TILE_SIZE)
 	var book: MenuTile = make_tile("Book", "book", PaintColours.ORANGE, PLACE_TILE_SIZE)
+	var space_post: MenuTile = make_tile("Space Post", "space_post", PaintColours.NIGHT, PLACE_TILE_SIZE)
 	var players: MenuTile = make_players_tile()
 	var top_row: Array[MenuTile] = [meadow, hills, paint, write]
-	var bottom_row: Array[MenuTile] = [map, clock, book, players]
-	var space_post: MenuTile
-	if OS.is_debug_build():
-		space_post = make_tile("Space Post", "space_post", PaintColours.NIGHT, PLACE_TILE_SIZE)
-		bottom_row.append(space_post)
+	var bottom_row: Array[MenuTile] = [map, clock, book, space_post, players]
 	# Back on its own on the left, then the places in two rows beside it
 	var row: HBoxContainer = make_tile_row(GRID_TOP, BACK_GAP)
 	row.get_parent().offset_bottom = GRID_TOP + PLACE_TILE_SIZE.y * 2 + TILE_GAP
@@ -53,9 +50,8 @@ func _ready() -> void:
 		"map": [map, "res://map/map_mode.tscn"],
 		"clock": [clock, "res://ui/clock_menu.tscn"],
 		"book": [book, "res://ui/book.tscn"],
+		"space_post": [space_post, "res://prototype/space_post/space_post.tscn"],
 	}
-	if space_post != null:
-		places["space_post"] = [space_post, "res://prototype/space_post/space_post.tscn"]
 	for place_name in places:
 		var tile: MenuTile = places[place_name][0]
 		var scene_path: String = places[place_name][1]

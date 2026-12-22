@@ -123,6 +123,15 @@ func test_the_baked_planets_cover_every_world() -> void:
 	var rows := ceili(SpacePost.WORLDS.size() / float(PlanetAtlas.COLUMNS))
 	check(PlanetAtlas.TEXTURE.get_size() == Vector2(PlanetAtlas.COLUMNS, rows) * PlanetAtlas.TILE, "a tile for each world: %s" % PlanetAtlas.TEXTURE.get_size())
 
+func test_resetting_the_stamps_leaves_the_rest_of_the_book() -> void:
+	GameSettings.record_found("stamps_collected", "Bath toy")
+	GameSettings.record_found("words_spelled", "cat")
+	GameSettings.record_found("book_parts_celebrated", "stamps")
+	GameSettings.reset_part("stamps")
+	check(GameSettings.found_in("stamps_collected").is_empty(), "the stamps are gone")
+	check(not GameSettings.has_found("book_parts_celebrated", "stamps"), "and finishing them again gets confetti")
+	check(GameSettings.has_found("words_spelled", "cat"), "but not the words")
+
 func test_book_shows_the_stamps() -> void:
 	GameSettings.record_found("stamps_collected", "Bath toy")
 	get_tree().change_scene_to_file("res://ui/book.tscn")

@@ -133,15 +133,13 @@ func test_space_post_from_play_menu() -> void:
 	for tile in get_tree().current_scene.find_children("*", "MenuTile", true, false):
 		if tile.word == "Space Post":
 			space_post = tile
-	check((space_post != null) == OS.is_debug_build(), "Space Post is available only in debug builds")
-	if space_post == null:
-		return
+	check(space_post != null, "Space Post has a tile")
 	var map: MenuTile
 	for tile in get_tree().current_scene.find_children("*", "MenuTile", true, false):
 		if tile.word == "Map":
 			map = tile
 	map.grab_focus()
-	for i in 4:
+	for i in 3:
 		await press("ui_right")
 	check(focused_word() == "Space Post", "the controller can reach Space Post")
 	await press("ui_accept")
