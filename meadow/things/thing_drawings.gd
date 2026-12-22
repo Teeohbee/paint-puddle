@@ -1083,12 +1083,13 @@ static func draw_snake(canvas: CanvasItem) -> void:
 static func draw_spider(canvas: CanvasItem) -> void:
 	canvas.draw_line(Vector2(0, -24), Vector2(0, -78), Color(0.85, 0.85, 0.9), 2, true)
 	for side in [-1.0, 1.0]:
-		for leg_index in 4:
-			var hip: Vector2 = Vector2(side * 18, -6 + leg_index * 8)
-			var knee: Vector2 = Vector2(side * (40 + leg_index * 3), -24 + leg_index * 10)
-			var foot: Vector2 = Vector2(side * (52 + leg_index * 4), 8 + leg_index * 10)
-			canvas.draw_polyline(PackedVector2Array([hip, knee, foot]), rim_of(NEAR_BLACK), 6, true)
-			canvas.draw_polyline(PackedVector2Array([hip, knee, foot]), NEAR_BLACK, 3, true)
+		for joints in [[Vector2(18, -10), Vector2(36, -32), Vector2(58, -22)], [Vector2(22, 0), Vector2(44, -12), Vector2(64, 4)],
+				[Vector2(22, 12), Vector2(44, 10), Vector2(58, 28)], [Vector2(16, 22), Vector2(32, 28), Vector2(38, 44)]]:
+			var spider_leg: PackedVector2Array = PackedVector2Array()
+			for joint in joints:
+				spider_leg.append(joint * Vector2(side, 1))
+			canvas.draw_polyline(spider_leg, rim_of(NEAR_BLACK), 7, true)
+			canvas.draw_polyline(spider_leg, NEAR_BLACK, 4, true)
 	shape(canvas, Vector2(0, 6), Vector2(28, 25), NEAR_BLACK)
 	eye(canvas, Vector2(-10, -2), 8)
 	eye(canvas, Vector2(10, -2), 8)
