@@ -1176,16 +1176,17 @@ static func draw_zebra(canvas: CanvasItem) -> void:
 	for leg_x in [-20.0, -6.0, 16.0, 30.0]:
 		leg(canvas, Vector2(leg_x, 18), FUR_WHITE, 8)
 		canvas.draw_line(Vector2(leg_x - 4, 30), Vector2(leg_x + 4, 30), NEAR_BLACK, 3)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(-30, 4), Vector2(-48, -34), Vector2(-34, -44), Vector2(-12, -4)]), FUR_WHITE)
+	var neck: PackedVector2Array = curve(Vector2(-14, 2), Vector2(-28, -8), Vector2(-28, -26), Vector2(-40, -38))
+	canvas.draw_polyline(offset_points(neck, Vector2(12, -7)), NEAR_BLACK, 9, true)
+	tapered(canvas, neck, 13, 8, FUR_WHITE)
 	shape(canvas, Vector2(6, 6), Vector2(42, 20), FUR_WHITE)
-	for stripe_x in [-20.0, -6.0, 8.0, 22.0, 34.0]:
+	tapered(canvas, neck, 13, 8, FUR_WHITE, false)
+	for stripe_x in [-4.0, 9.0, 22.0, 34.0]:
 		var half_height: float = 20.0 * sqrt(1.0 - pow((stripe_x - 6.0) / 42.0, 2))
 		canvas.draw_line(Vector2(stripe_x + 3, 6 - half_height), Vector2(stripe_x - 3, 6 + half_height * 0.7), NEAR_BLACK, 5)
-	for neck_t in [0.3, 0.55]:
-		var left: Vector2 = Vector2(-30, 4).lerp(Vector2(-48, -34), neck_t)
-		var right: Vector2 = Vector2(-12, -4).lerp(Vector2(-34, -44), neck_t)
-		canvas.draw_line(left.lerp(right, 0.1), right.lerp(left, 0.1), NEAR_BLACK, 5)
-	canvas.draw_polyline(PackedVector2Array([Vector2(-14, -6), Vector2(-24, -24), Vector2(-34, -44)]), NEAR_BLACK, 6, true)
+	for stripe_index in [10, 17, 24]:
+		var across: Vector2 = (neck[stripe_index + 1] - neck[stripe_index - 1]).normalized().orthogonal() * lerpf(12, 7, stripe_index / 32.0)
+		canvas.draw_line(neck[stripe_index] - across, neck[stripe_index] + across, NEAR_BLACK, 5)
 	shape(canvas, Vector2(-46, -40), Vector2(11, 19), FUR_WHITE, 0.8)
 	patch(canvas, Vector2(-58, -28), Vector2(8, 7), NEAR_BLACK)
 	for ear_x in [-44.0, -36.0]:
