@@ -1375,13 +1375,14 @@ static func draw_drum(canvas: CanvasItem) -> void:
 static func draw_truck(canvas: CanvasItem) -> void:
 	var cab_blue: Color = Color(0.3, 0.5, 0.85)
 	var box_orange: Color = Color(1.0, 0.6, 0.2)
-	rounded_box(canvas, Rect2(-62, -40, 80, 58), 3, box_orange)
+	rounded_box(canvas, Rect2(-18, -40, 80, 58), 3, box_orange)
 	for stripe_y in [-26.0, -10.0]:
-		canvas.draw_line(Vector2(-58, stripe_y), Vector2(14, stripe_y), box_orange.darkened(0.2), 3)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(22, 18), Vector2(22, -26), Vector2(46, -26), Vector2(62, -4), Vector2(62, 18)]), cab_blue)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(30, -20), Vector2(44, -20), Vector2(54, -6), Vector2(30, -6)]), GLASS.lightened(0.3))
+		canvas.draw_line(Vector2(-14, stripe_y), Vector2(58, stripe_y), box_orange.darkened(0.2), 3)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-22, 18), Vector2(-22, -26), Vector2(-46, -26), Vector2(-62, -4), Vector2(-62, 18)]), cab_blue)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-30, -20), Vector2(-44, -20), Vector2(-54, -6), Vector2(-30, -6)]), GLASS.lightened(0.3))
+	canvas.draw_circle(Vector2(-55, 6), 4, PaintColours.YELLOW)
 	rounded_box(canvas, Rect2(-64, 16, 128, 8), 2, NEAR_BLACK)
-	for wheel_x in [-42.0, -16.0, 44.0]:
+	for wheel_x in [42.0, 16.0, -44.0]:
 		wheel(canvas, Vector2(wheel_x, 28), 12)
 
 
