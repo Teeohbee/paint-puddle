@@ -976,13 +976,13 @@ static func draw_panda(canvas: CanvasItem) -> void:
 
 static func draw_pyramid(canvas: CanvasItem) -> void:
 	var sand: Color = Color(0.95, 0.8, 0.45)
+	shape(canvas, Vector2(-30, -34), Vector2(16, 16), PaintColours.YELLOW)
 	outlined_polygon(canvas, PackedVector2Array([Vector2(-70, 40), Vector2(70, 40), Vector2(0, -50)]), sand)
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2(0, -50), Vector2(70, 40), Vector2(14, 40)]), sand.darkened(0.15))
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(0, -45), Vector2(63, 37), Vector2(14, 37)]), sand.darkened(0.15))
 	for block_row in 3:
 		var row_y: float = -14.0 + block_row * 18.0
 		var half_width: float = (row_y + 50.0) / 90.0 * 70.0
 		canvas.draw_line(Vector2(-half_width, row_y), Vector2(half_width, row_y), sand.darkened(0.3), 2)
-	canvas.draw_circle(Vector2(-62, -40), 12, GOLD)
 
 
 static func draw_tower(canvas: CanvasItem) -> void:
