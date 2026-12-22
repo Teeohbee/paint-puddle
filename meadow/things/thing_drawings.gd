@@ -1424,14 +1424,14 @@ static func draw_robot(canvas: CanvasItem) -> void:
 		outlined_line(canvas, PackedVector2Array([Vector2(arm_side * 24, -2), Vector2(arm_side * 38, 14)]), SILVER.darkened(0.15), 7)
 		canvas.draw_circle(Vector2(arm_side * 38, 16), 6, Color(0.92, 0.36, 0.3))
 	rounded_box(canvas, Rect2(-24, -8, 48, 32), 5, SILVER)
-	for button in [[Vector2(-8, 8), Color(0.92, 0.36, 0.3)], [Vector2(2, 8), GOLD], [Vector2(12, 8), LEAF_GREEN]]:
+	for button in [[Vector2(-12, 8), Color(0.92, 0.36, 0.3)], [Vector2(0, 8), GOLD], [Vector2(12, 8), LEAF_GREEN]]:
 		canvas.draw_circle(button[0], 4, button[1])
 	canvas.draw_line(Vector2(0, -44), Vector2(0, -58), NEAR_BLACK, 3)
 	canvas.draw_circle(Vector2(0, -60), 5, Color(0.92, 0.36, 0.3))
 	rounded_box(canvas, Rect2(-22, -44, 44, 32), 6, SILVER)
-	for eye_x in [-14.0, 4.0]:
-		rounded_box(canvas, Rect2(eye_x, -36, 10, 10), 2, Color(0.3, 0.7, 0.95))
-	rounded_box(canvas, Rect2(-10, -22, 20, 5), 2, NEAR_BLACK)
+	for eye_x in [-15.0, 5.0]:
+		rounded_box(canvas, Rect2(eye_x, -38, 10, 10), 2, Color(0.3, 0.7, 0.95))
+	draw_rounded_rect(canvas, Rect2(-9, -20, 18, 5), 2, NEAR_BLACK)
 
 
 static func draw_dragon(canvas: CanvasItem) -> void:
