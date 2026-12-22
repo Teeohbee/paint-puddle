@@ -1341,11 +1341,14 @@ static func draw_king(canvas: CanvasItem) -> void:
 
 
 static func draw_queen(canvas: CanvasItem) -> void:
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-34, -4), Vector2(34, -4), Vector2(48, 40), Vector2(-48, 40)]), Color(0.92, 0.42, 0.62))
 	blob(canvas, Vector2(0, 4), 36, Color(0.72, 0.52, 0.92))
 	for cheek_side in [-1.0, 1.0]:
 		patch(canvas, Vector2(cheek_side * 20, 10), Vector2(6, 4), Color(1.0, 0.6, 0.7))
-	for pearl_index in 7:
-		canvas.draw_circle(Vector2(-18 + pearl_index * 6, 26 + sin(pearl_index * PI / 6.0) * 5), 3.5, FUR_WHITE)
+	for pearl_index in 11:
+		var angle: float = lerpf(0.35, PI - 0.35, pearl_index / 10.0)
+		canvas.draw_circle(Vector2(0, 4) + Vector2(cos(angle) * 38, sin(angle) * 34), 4, FUR_WHITE)
+	canvas.draw_circle(Vector2(0, 38), 5.5, Color(0.3, 0.6, 0.95))
 	outlined_polygon(canvas, PackedVector2Array([Vector2(-20, -26), Vector2(20, -26), Vector2(16, -42), Vector2(8, -34), Vector2(0, -50),
 		Vector2(-8, -34), Vector2(-16, -42)]), GOLD)
 	canvas.draw_circle(Vector2(0, -36), 4, Color(0.3, 0.6, 0.95))
