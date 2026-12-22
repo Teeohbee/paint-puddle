@@ -657,7 +657,7 @@ static func draw_dish(canvas: CanvasItem) -> void:
 
 
 static func draw_bell(canvas: CanvasItem) -> void:
-	canvas.draw_arc(Vector2(0, -50), 8, PI, TAU, 10, GOLD.darkened(0.35), 4, true)
+	canvas.draw_arc(Vector2(0, -43), 9, PI, TAU, 16, GOLD.darkened(0.35), 4, true)
 	outlined_polygon(canvas, PackedVector2Array([
 		Vector2(-20, -40), Vector2(20, -40), Vector2(30, -10), Vector2(36, 18), Vector2(48, 28),
 		Vector2(-48, 28), Vector2(-36, 18), Vector2(-30, -10),
