@@ -1301,8 +1301,8 @@ static func draw_plant(canvas: CanvasItem) -> void:
 static func draw_chair(canvas: CanvasItem) -> void:
 	for post_x in [-28.0, 22.0]:
 		rounded_box(canvas, Rect2(post_x, -54, 6, 50), 2, WOOD_BROWN)
-	for slat_y in [-50.0, -36.0, -22.0]:
-		rounded_box(canvas, Rect2(-26, slat_y, 52, 5), 2, WOOD_BROWN)
+	for slat_y in [-52.0, -32.0]:
+		rounded_box(canvas, Rect2(-26, slat_y, 52, 7), 2, WOOD_BROWN)
 	for leg_x in [-30.0, 24.0]:
 		rounded_box(canvas, Rect2(leg_x, 6, 6, 34), 2, WOOD_BROWN.darkened(0.1))
 	rounded_box(canvas, Rect2(-36, -4, 72, 12), 3, WOOD_BROWN)
