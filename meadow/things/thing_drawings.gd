@@ -1337,12 +1337,18 @@ static func draw_tooth(canvas: CanvasItem) -> void:
 static func draw_sandwich(canvas: CanvasItem) -> void:
 	var crust: Color = Color(0.85, 0.6, 0.32)
 	var bread: Color = Color(1.0, 0.94, 0.8)
-	var slice: PackedVector2Array = PackedVector2Array([Vector2(-44, 34), Vector2(48, 34), Vector2(-44, -50)])
-	outlined_polygon(canvas, offset_points(slice, Vector2(12, 4)), crust)
-	outlined_polygon(canvas, offset_points(slice, Vector2(7, -1)), Color(0.92, 0.3, 0.3))
-	outlined_polygon(canvas, offset_points(slice, Vector2(2, -6)), LEAF_GREEN)
-	outlined_polygon(canvas, offset_points(slice, Vector2(-4, -12)), crust)
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-42, 14), Vector2(24, 14), Vector2(-42, -48)]), bread)
+	rounded_box(canvas, Rect2(-52, 27, 104, 10), 4, bread)
+	rounded_box(canvas, Rect2(-50, 19, 100, 5), 2, Color(1.0, 0.66, 0.68))
+	rounded_box(canvas, Rect2(-52, 11, 104, 5), 2, GOLD)
+	for tomato_x in [-32.0, 0.0, 32.0]:
+		rounded_box(canvas, Rect2(tomato_x - 13, 4, 26, 5), 2, Color(0.92, 0.3, 0.3))
+	var lettuce: PackedVector2Array = PackedVector2Array()
+	for step in 65:
+		lettuce.append(Vector2(-52 + step * 104 / 64.0, 1 + sin(step * TAU / 10.0) * 2.5))
+	outlined_line(canvas, lettuce, LEAF_GREEN.lightened(0.15), 4)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-48, -14), Vector2(48, -14), Vector2(3, -54)]), crust)
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-34, -14), Vector2(35, -14), Vector2(3, -43)]), bread)
+	rounded_box(canvas, Rect2(-52, -14, 104, 9), 4, bread)
 
 
 static func offset_points(points: PackedVector2Array, offset: Vector2) -> PackedVector2Array:
