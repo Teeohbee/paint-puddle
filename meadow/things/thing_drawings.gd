@@ -272,11 +272,27 @@ static func star_points(centre: Vector2, outer_radius: float, inner_radius: floa
 	return points
 
 
+## A smooth curve from one point to another, pulled towards two more on the way.
+static func curve(from: Vector2, pull_1: Vector2, pull_2: Vector2, to: Vector2) -> PackedVector2Array:
+	var points: PackedVector2Array = PackedVector2Array()
+	for step in 33:
+		points.append(from.bezier_interpolate(pull_1, pull_2, to, step / 32.0))
+	return points
+
+
+## A tail, neck or arm that thins along its length. Drawn again without its rim after the body, it flows into it.
+static func tapered(canvas: CanvasItem, points: PackedVector2Array, start_radius: float, end_radius: float, colour: Color,
+		has_rim: bool = true) -> void:
+	for is_rim in ([true, false] if has_rim else [false]):
+		for index in points.size():
+			var radius: float = lerpf(start_radius, end_radius, index / float(points.size() - 1))
+			canvas.draw_circle(points[index], radius + (OUTLINE_WIDTH if is_rim else 0.0), rim_of(colour) if is_rim else colour)
+
+
 # --- Animals ---------------------------------------------------------------
 
 static func draw_cat(canvas: CanvasItem) -> void:
-	canvas.draw_arc(Vector2(42, -2), 22, -PI * 0.9, 0.2, 24, FUR_ORANGE.darkened(0.35), 12, true)
-	canvas.draw_arc(Vector2(42, -2), 22, -PI * 0.9, 0.2, 24, FUR_ORANGE, 8, true)
+	tapered(canvas, curve(Vector2(34, 10), Vector2(64, 14), Vector2(42, -26), Vector2(60, -38)), 6, 3.5, FUR_ORANGE)
 	for leg_x in [-24.0, -8.0, 12.0, 28.0]:
 		leg(canvas, Vector2(leg_x, 20), FUR_ORANGE, 9)
 	shape(canvas, Vector2(4, 12), Vector2(40, 22), FUR_ORANGE)
