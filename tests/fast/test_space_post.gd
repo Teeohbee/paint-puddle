@@ -4,6 +4,7 @@ extends GameSuite
 const SpacePost := preload("res://prototype/space_post/space_post.gd")
 const Book := preload("res://ui/book.gd")
 const ParcelDrawings := preload("res://prototype/space_post/parcel_drawings.gd")
+const PlanetAtlas := preload("res://prototype/space_post/planet_atlas.gd")
 const PlanetBody := preload("res://prototype/space_post/bop/planet.gd")
 const SCREEN := Rect2(0, 0, 1920, 1080)
 
@@ -117,6 +118,10 @@ func test_every_parcel_has_its_own_stamp_name() -> void:
 func test_every_parcel_has_a_picture_for_its_stamp() -> void:
 	for parcel: Dictionary in SpacePost.PARCELS:
 		check(ParcelDrawings.can_draw(parcel["contents"]), "%s has a picture" % parcel["contents"])
+
+func test_the_baked_planets_cover_every_world() -> void:
+	var rows := ceili(SpacePost.WORLDS.size() / float(PlanetAtlas.COLUMNS))
+	check(PlanetAtlas.TEXTURE.get_size() == Vector2(PlanetAtlas.COLUMNS, rows) * PlanetAtlas.TILE, "a tile for each world: %s" % PlanetAtlas.TEXTURE.get_size())
 
 func test_book_shows_the_stamps() -> void:
 	GameSettings.record_found("stamps_collected", "Bath toy")

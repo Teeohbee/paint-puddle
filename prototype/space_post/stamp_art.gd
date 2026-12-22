@@ -8,7 +8,7 @@ const SHAPE := Vector2(0.83, 1.0)
 const HOLES := Vector2i(10, 12)
 
 
-## `size` is the stamp's height. Its planet only shows while a PlanetAtlas is in the tree.
+## `size` is the stamp's height.
 ## Pass the canvas's own draw transform as `base`, as the item needs one on top of it.
 static func draw(canvas: CanvasItem, parcel: int, centre: Vector2, size: float, base := Transform2D.IDENTITY) -> void:
 	if parcel < 0:
@@ -36,8 +36,7 @@ static func draw(canvas: CanvasItem, parcel: int, centre: Vector2, size: float, 
 	var has_ring: bool = SpacePost.WORLDS[world].has("ring")
 	var radius := size * (0.155 if has_ring else 0.23)
 	var planet := frame.get_center() + (Vector2(0, 0.05) if is_worn else Vector2(-0.03 if has_ring else -0.07, -0.13)) * size
-	if is_instance_valid(PlanetAtlas.current):
-		PlanetAtlas.current.draw_planet(canvas, world, planet, radius)
+	PlanetAtlas.draw_planet(canvas, world, planet, radius)
 	var item := Transform2D(0.0, Vector2.ONE * radius / 50.0, 0.0, planet) if is_worn \
 		else Transform2D(0.0, Vector2.ONE * size / 265.0, 0.0, frame.get_center() + Vector2(0.11, 0.2) * size)
 	canvas.draw_set_transform_matrix(base * item)

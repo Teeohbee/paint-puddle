@@ -3,7 +3,6 @@ extends Node3D
 const SpacePost := preload("space_post.gd")
 const PlanetBody := preload("bop/planet.gd")
 const BopBody := preload("bop/bop.gd")
-const PlanetAtlas := preload("planet_atlas.gd")
 const Hud := preload("hud.gd")
 const OrbitLines := preload("orbit_lines.gd")
 const ToyMaterials := preload("bop/toy_materials.gd")
@@ -17,7 +16,6 @@ const GRIN_SECONDS := 2.0
 const SUN_TURN := 0.05
 
 var sim: SpacePost
-var atlas: PlanetAtlas
 var hud: Hud
 var orbit_lines: OrbitLines
 var font: Font
@@ -163,11 +161,9 @@ func _build_bop() -> void:
 
 
 func _build_shell() -> void:
-	atlas = PlanetAtlas.new()
-	add_child(atlas)
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	hud = Hud.new(sim, atlas, font)
+	hud = Hud.new(sim, font)
 	layer.add_child(hud)
 	var pause_menu := PauseMenu.new()
 	pause_menu.name = "PauseMenu"

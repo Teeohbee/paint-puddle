@@ -11,7 +11,6 @@ extends MenuScreen
 ## gold star, and confetti the first time the Book opens after.
 
 const SpacePost := preload("res://prototype/space_post/space_post.gd")
-const PlanetAtlas := preload("res://prototype/space_post/planet_atlas.gd")
 const ENTRY_TILE_SIZE: Vector2 = Vector2(150, 150)
 ## Smaller than the usual Back: on a page it tucks into the corner, as the page tabs take both sides.
 const PAGE_BACK_TILE_SIZE: Vector2 = Vector2(150, 150)
@@ -64,8 +63,6 @@ func _ready() -> void:
 	found_label = make_heading("", 165)
 	found_label.add_theme_font_size_override("font_size", 40)
 	found_label.add_theme_constant_override("outline_size", 16)
-	if shows_stamps():
-		add_child(PlanetAtlas.new())
 	show_sections(last_choice("book", "words"))
 	celebrate_newly_finished_parts()
 
