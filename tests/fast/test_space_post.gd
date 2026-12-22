@@ -3,6 +3,7 @@ extends GameSuite
 
 const SpacePost := preload("res://prototype/space_post/space_post.gd")
 const Book := preload("res://ui/book.gd")
+const PlanetBody := preload("res://prototype/space_post/bop/planet.gd")
 const SCREEN := Rect2(0, 0, 1920, 1080)
 
 var view: Node
@@ -158,3 +159,14 @@ func test_mercury_s_orbit_clears_the_sun() -> void:
 				check(false, "orbiting Mercury takes Bop into the Sun at %s" % at)
 				return
 	check(true, "Bop can orbit Mercury without touching the Sun")
+
+func test_only_saturn_and_uranus_wear_rings() -> void:
+	for world: Dictionary in SpacePost.WORLDS:
+		var body: Node3D = PlanetBody.new()
+		get_tree().root.add_child(body)
+		body.build_body(world)
+		var ring := body.find_child("RingPivot", true, false) as Node3D
+		check((ring != null) == (world["name"] in ["Saturn", "Uranus"]), "%s looks the way Bop's does" % world["name"])
+		if world["name"] == "Uranus" and ring != null:
+			check(absf(ring.basis.y.normalized().y) < 0.5, "Uranus's ring stands on its side")
+		body.free()

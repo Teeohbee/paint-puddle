@@ -34,9 +34,11 @@ func build_body(world: Dictionary) -> void:
 		ring_pivot.rotation = Vector3(0.5, 0.0, 0.2)
 	elif name_key == "sun":
 		add_rays()
-	elif world.has("ring"):
-		var ring_pivot := add_ring(1.22, 1.42, 0.04, colour.lightened(0.45))
-		ring_pivot.rotation = Vector3(0.45, 0.0, -0.25)
+	elif name_key == "uranus":
+		# Darker than Bop's own pinks: the light here is brighter and washes them out
+		var ring_pivot := add_ring(1.3, 1.45, 0.4, Color("#ff9fdc").darkened(0.4))
+		add_ring_band(ring_pivot, 1.52, 1.58, 0.4, Color("#d46fb0").darkened(0.4), 0.9)
+		ring_pivot.rotation = Vector3(deg_to_rad(75.0), 0.0, deg_to_rad(10.0))
 
 
 func grin(seconds: float) -> void:
