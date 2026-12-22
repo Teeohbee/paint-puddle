@@ -266,7 +266,6 @@ func _try_capture() -> void:
 	orbit_dir = 1.0 if rel.cross(ship_vel - velocities[best]) >= 0.0 else -1.0
 	orbit_angle = rel.angle()
 	leave_t = 0.0
-	_say("In orbit round %s." % w["name"], 1.5)
 	captured.emit(best)
 
 
@@ -356,7 +355,9 @@ func _deliver(i: int) -> void:
 		_say("Delivered to %s!" % WORLDS[i]["name"], 3.0)
 
 
-func _nearest_readable() -> int:
+func passing_world() -> int:
+	if orbit >= 0:
+		return -1
 	var best := -1
 	var best_d := INF
 	for i in WORLDS.size():
@@ -376,7 +377,3 @@ func _say(text: String, secs: float) -> void:
 
 func _process(delta: float) -> void:
 	message_t = maxf(message_t - delta, 0.0)
-
-
-func shown_world() -> int:
-	return orbit if orbit >= 0 else _nearest_readable()

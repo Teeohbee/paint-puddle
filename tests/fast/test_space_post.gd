@@ -28,6 +28,16 @@ func orbit_world(world: int) -> void:
 	view.sim.leaving = -1
 	await frames(3)
 
+func test_the_full_card_only_opens_in_orbit() -> void:
+	await open_space_post()
+	view.sim.capture_cooldown = 999.0
+	view.sim.ship_pos = view.sim.positions[5] + Vector2(260, 0)
+	view.sim.ship_vel = view.sim.velocities[5]
+	await frames(3)
+	check(view.hud.name_plate_world() == 5 and view.hud.card_world() == -1, "flying past Jupiter shows its name alone")
+	await orbit_world(5)
+	check(view.hud.card_world() == 5 and view.hud.name_plate_world() == -1, "in orbit the card opens in its place")
+
 func test_every_world_card_fits_on_the_screen() -> void:
 	await open_space_post()
 	for world in SpacePost.WORLDS.size():
