@@ -772,14 +772,12 @@ static func draw_penguin(canvas: CanvasItem) -> void:
 
 static func draw_octopus(canvas: CanvasItem) -> void:
 	var octopus_pink: Color = Color(0.95, 0.45, 0.65)
-	for leg_index in 6:
-		var leg_x: float = -40.0 + leg_index * 16.0
-		var wiggle: PackedVector2Array = PackedVector2Array()
-		for step in 7:
-			var t: float = step / 6.0
-			wiggle.append(Vector2(leg_x + sin(t * PI * 2.0 + leg_index) * 7.0 + (leg_x * 0.25) * t, lerpf(6, 38, t)))
-		canvas.draw_polyline(wiggle, octopus_pink.darkened(0.35), 14, true)
-		canvas.draw_polyline(wiggle, octopus_pink, 10, true)
+	for arm in [[Vector2(28, 0), Vector2(62, 6)], [Vector2(22, 6), Vector2(48, 24)], [Vector2(14, 8), Vector2(30, 32)], [Vector2(5, 8), Vector2(11, 34)]]:
+		for side in [-1.0, 1.0]:
+			var mirror: Vector2 = Vector2(side, 1)
+			var top: Vector2 = arm[0] * mirror
+			var tip: Vector2 = arm[1] * mirror
+			tapered(canvas, curve(top, top + Vector2(side * 4, 24), tip + Vector2(side * -2, 16), tip), 7, 3, octopus_pink)
 	shape(canvas, Vector2(0, -16), Vector2(38, 34), octopus_pink)
 	for spot in [Vector2(-18, -34), Vector2(14, -38), Vector2(24, -18)]:
 		canvas.draw_circle(spot, 4, octopus_pink.lightened(0.3))
