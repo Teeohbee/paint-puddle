@@ -1500,18 +1500,14 @@ static func draw_dragon(canvas: CanvasItem) -> void:
 	var dragon_green: Color = Color(0.42, 0.75, 0.38)
 	var wing_orange: Color = Color(1.0, 0.62, 0.3)
 	var belly_cream: Color = Color(1.0, 0.92, 0.62)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(2, -4), Vector2(14, -54), Vector2(26, -36), Vector2(40, -48), Vector2(44, -26),
-		Vector2(58, -30), Vector2(36, 2)]), wing_orange)
-	for finger_end in [Vector2(26, -36), Vector2(44, -26)]:
-		canvas.draw_line(Vector2(14, -54).lerp(Vector2(2, -4), 0.15), finger_end.lerp(Vector2(20, 0), 0.0), wing_orange.darkened(0.3), 2.5, true)
-	outlined_line(canvas, PackedVector2Array([Vector2(22, 26), Vector2(44, 30), Vector2(58, 18)]), dragon_green, 12)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(54, 16), Vector2(70, 0), Vector2(72, 18), Vector2(62, 24)]), wing_orange)
-	for spike in [[Vector2(-6, -6), -0.5], [Vector2(8, -8), 0.0], [Vector2(22, -4), 0.5]]:
-		var tip: Vector2 = spike[0] + Vector2.from_angle(-PI / 2.0 + spike[1]) * 13
-		outlined_polygon(canvas, PackedVector2Array([spike[0] + Vector2(-6, 2), tip, spike[0] + Vector2(6, 2)]), wing_orange)
+	wing(canvas, Vector2(4, -2), Vector2(20, -58), [Vector2(64, -44), Vector2(56, -22), Vector2(42, -8), Vector2(26, 2)], Color(0.72, 0.56, 0.9))
+	var tail: PackedVector2Array = curve(Vector2(26, 14), Vector2(38, 36), Vector2(66, 36), Vector2(62, 12))
+	outlined_polygon(canvas, PackedVector2Array([Vector2(62, -8), Vector2(72, 10), Vector2(62, 14), Vector2(52, 10)]), wing_orange)
+	tapered(canvas, tail, 10, 3, dragon_green)
 	for foot_x in [-12.0, 18.0]:
 		shape(canvas, Vector2(foot_x, 34), Vector2(11, 7), dragon_green)
 	shape(canvas, Vector2(4, 14), Vector2(30, 22), dragon_green)
+	tapered(canvas, tail, 10, 3, dragon_green, false)
 	patch(canvas, Vector2(-8, 18), Vector2(15, 15), belly_cream)
 	for plate_y in [10.0, 18.0, 26.0]:
 		canvas.draw_line(Vector2(-18, plate_y), Vector2(2, plate_y), belly_cream.darkened(0.2), 2, true)
