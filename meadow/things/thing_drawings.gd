@@ -742,18 +742,14 @@ static func draw_rocket(canvas: CanvasItem) -> void:
 	outlined_polygon(canvas, PackedVector2Array([Vector2(20, 10), Vector2(40, 36), Vector2(20, 30)]), PaintColours.RED)
 	patch(canvas, Vector2(0, 40), Vector2(12, 14), BEAK_ORANGE)
 	patch(canvas, Vector2(0, 38), Vector2(6, 8), PaintColours.YELLOW)
-	var body: PackedVector2Array = PackedVector2Array()
-	for step in 13:
-		var t: float = step / 12.0
-		body.append(Vector2(-22 * sin(t * PI * 0.5 + 0.2), lerpf(-70, 32, t)))
-	for step in 13:
-		var t: float = 1.0 - step / 12.0
-		body.append(Vector2(22 * sin(t * PI * 0.5 + 0.2), lerpf(-70, 32, t)))
-	outlined_polygon(canvas, body, FUR_WHITE)
-	canvas.draw_circle(Vector2(0, -16), 12, PaintColours.BLUE.darkened(0.35))
-	canvas.draw_circle(Vector2(0, -16), 9, Color(0.75, 0.9, 1.0))
-	canvas.draw_line(Vector2(-18, 14), Vector2(18, 14), PaintColours.RED, 6)
-	shine(canvas, Vector2(-8, -40), 5)
+	var left_side: PackedVector2Array = curve(Vector2(0, -78), Vector2(-14, -62), Vector2(-24, -34), Vector2(-20, 32))
+	var right_side: PackedVector2Array = curve(Vector2(20, 32), Vector2(24, -34), Vector2(14, -62), Vector2(0, -78))
+	outlined_polygon(canvas, left_side + right_side.slice(0, -1), FUR_WHITE)
+	outlined_polygon(canvas, left_side.slice(0, 14) + right_side.slice(19, -1), PaintColours.RED)
+	canvas.draw_circle(Vector2(0, -12), 12, PaintColours.BLUE.darkened(0.35))
+	canvas.draw_circle(Vector2(0, -12), 9, Color(0.75, 0.9, 1.0))
+	canvas.draw_line(Vector2(-19, 16), Vector2(19, 16), PaintColours.RED, 6)
+	shine(canvas, Vector2(-10, -34), 4)
 
 
 static func draw_castle(canvas: CanvasItem) -> void:
