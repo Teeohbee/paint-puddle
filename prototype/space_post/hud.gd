@@ -16,6 +16,7 @@ const CARD_HEADER := 124.0
 const FACT_SIZE := 30
 const FACT_SPACING := 42.0
 const MESSAGE_CENTRE := Vector2(960, 1000)
+const DELIVER_PROMPT := Rect2(760, 940, 400, 116)
 const STAMP_CARD := Rect2(560, 800, 700, 256)
 const STAMP_SECONDS := 4.5
 const STAMP_POP := 0.35
@@ -66,6 +67,14 @@ func name_plate_world() -> int:
 	return sim.passing_world()
 
 
+func shows_deliver_prompt() -> bool:
+	return sim.orbit >= 0 and stamp_shown() < 0 and sim.message_t <= 0.0
+
+
+func errand(parcel: int) -> String:
+	return "Deliver the %s" % (SpacePost.PARCELS[parcel]["contents"] as String).to_lower()
+
+
 func riddle_font_size(text: String) -> int:
 	return Paper.fitting_size(font, text, BANNER.size.x - BANNER_TEXT_LEFT - 28.0, 44, 32)
 
@@ -81,7 +90,7 @@ func card_rect(world: int) -> Rect2:
 func _process(delta: float) -> void:
 	stamp_t = maxf(stamp_t - delta, 0.0)
 	flash = move_toward(flash, 0.0, delta * 1.5)
-	hint.caption = "Deliver with A, or fly away" if sim.orbit >= 0 else "Hold A to zoom"
+	hint.caption = "Fly away with the stick" if sim.orbit >= 0 else "Hold A to zoom"
 	queue_redraw()
 
 
@@ -96,6 +105,8 @@ func _draw() -> void:
 		_draw_stamp_card()
 	elif sim.message_t > 0.0:
 		_draw_message()
+	elif shows_deliver_prompt():
+		_draw_deliver_prompt()
 
 
 func _draw_banner() -> void:
@@ -103,7 +114,7 @@ func _draw_banner() -> void:
 	Paper.draw_parcel(self, BANNER.position + Vector2(70, 64), 74.0)
 	var left := BANNER.position + Vector2(BANNER_TEXT_LEFT, 0)
 	var parcel: Dictionary = SpacePost.PARCELS[sim.riddle]
-	draw_string(font, left + Vector2(0, 46), parcel["contents"], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, PaintColours.RED.darkened(0.2))
+	draw_string(font, left + Vector2(0, 46), errand(sim.riddle), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, PaintColours.RED.darkened(0.2))
 	draw_string(font, left + Vector2(0, 98), parcel["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, riddle_font_size(parcel["text"]), PaintColours.INK)
 
 
@@ -128,6 +139,15 @@ func _draw_world_heading(world: int, card: Rect2) -> void:
 	Paper.draw_card(self, card, PaintColours.CREAM)
 	atlas.draw_planet(self, world, card.position + Vector2(84, 66), 34.0)
 	draw_string(font, card.position + Vector2(162, 84), SpacePost.WORLDS[world]["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 52, PaintColours.INK)
+
+
+func _draw_deliver_prompt() -> void:
+	Paper.draw_card(self, DELIVER_PROMPT, Color.WHITE, 58)
+	var button := DELIVER_PROMPT.position + Vector2(66, 58)
+	draw_circle(button, 42.0, PaintColours.GREEN, true, -1.0, true)
+	var letter_width := font.get_string_size("A", HORIZONTAL_ALIGNMENT_LEFT, -1, 56).x
+	draw_string(font, button + Vector2(-letter_width * 0.5, 20), "A", HORIZONTAL_ALIGNMENT_LEFT, -1, 56, Color.WHITE)
+	draw_string(font, DELIVER_PROMPT.position + Vector2(130, 78), "Deliver", HORIZONTAL_ALIGNMENT_LEFT, -1, 60, PaintColours.INK)
 
 
 func _draw_map() -> void:

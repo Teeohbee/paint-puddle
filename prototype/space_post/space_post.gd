@@ -27,6 +27,10 @@ const EARTH_YEAR := 60.0
 const ORBIT_FLATTENING := 0.8
 
 const STAMPS := "stamps_collected"
+const INSTRUCTIONS := "Read the address, then fly the parcel there!"
+## Between Mercury's and Venus's orbits, where neither can catch Bop before he sets off.
+const START := SUN + Vector2(528, 0)
+const READING_SECONDS := 3.0
 
 const WORLDS := [
 	{"name": "Mercury", "distance": 420, "period": 0.241, "r": 28.0, "col": Color(0.62, 0.6, 0.58),
@@ -124,6 +128,7 @@ var deck: Array = []
 var riddle := 0
 var message := ""
 var message_t := 0.0
+var has_set_off := false
 
 
 func _ready() -> void:
@@ -131,9 +136,9 @@ func _ready() -> void:
 	positions.resize(WORLDS.size())
 	velocities.resize(WORLDS.size())
 	_update_worlds(0.0)
-	ship_pos = positions[0] + Vector2(40, 175)
+	ship_pos = START
 	_next_parcel()
-	_say("Read the address, find the world, deliver the parcel!", 5.0)
+	_say(INSTRUCTIONS, READING_SECONDS)
 
 
 func _check_riddles() -> void:
@@ -208,6 +213,9 @@ func _update_worlds(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	_update_worlds(delta)
 	stick_input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	has_set_off = has_set_off or not stick_input.is_zero_approx()
+	if not has_set_off:
+		return
 	capture_cooldown = maxf(capture_cooldown - delta, 0.0)
 	if orbit >= 0:
 		_fly_orbit(delta)
@@ -376,4 +384,5 @@ func _say(text: String, secs: float) -> void:
 
 
 func _process(delta: float) -> void:
-	message_t = maxf(message_t - delta, 0.0)
+	if has_set_off:
+		message_t = maxf(message_t - delta, 0.0)
