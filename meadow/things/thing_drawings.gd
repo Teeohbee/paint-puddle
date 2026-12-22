@@ -795,9 +795,12 @@ static func draw_giraffe(canvas: CanvasItem) -> void:
 	for leg_x in [-4.0, 8.0, 26.0, 38.0]:
 		leg(canvas, Vector2(leg_x, 10), GIRAFFE_YELLOW, 7)
 	canvas.draw_line(Vector2(44, -2), Vector2(56, 18), GIRAFFE_YELLOW.darkened(0.35), 4, true)
+	patch(canvas, Vector2(56, 20), Vector2(4, 6), spots_colour)
+	var neck: PackedVector2Array = curve(Vector2(2, 0), Vector2(-10, -14), Vector2(-14, -40), Vector2(-23, -64))
+	tapered(canvas, neck, 11, 6, GIRAFFE_YELLOW)
 	shape(canvas, Vector2(18, 0), Vector2(30, 16), GIRAFFE_YELLOW)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(-6, -6), Vector2(-28, -62), Vector2(-16, -66), Vector2(10, -8)]), GIRAFFE_YELLOW)
-	for spot in [Vector2(10, -4), Vector2(28, 2), Vector2(-14, -34), Vector2(-20, -52), Vector2(-6, -18)]:
+	tapered(canvas, neck, 11, 6, GIRAFFE_YELLOW, false)
+	for spot in [Vector2(10, -4), Vector2(28, 2), Vector2(-15, -36), Vector2(-18, -52), Vector2(-8, -19)]:
 		patch(canvas, spot, Vector2(5, 4), spots_colour)
 	for horn_x in [-30.0, -20.0]:
 		canvas.draw_line(Vector2(horn_x, -74), Vector2(horn_x, -86), spots_colour, 4, true)
