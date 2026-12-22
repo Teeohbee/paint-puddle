@@ -888,17 +888,17 @@ static func draw_caterpillar(canvas: CanvasItem) -> void:
 static func draw_kangaroo(canvas: CanvasItem) -> void:
 	var fur: Color = Color(0.85, 0.55, 0.32)
 	var belly: Color = Color(0.97, 0.85, 0.68)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(-14, 10), Vector2(-60, 38), Vector2(-20, 38)]), fur)
-	shape(canvas, Vector2(-8, 12), Vector2(28, 34), fur, -0.15)
-	patch(canvas, Vector2(-2, 14), Vector2(15, 22), belly)
-	shape(canvas, Vector2(6, 38), Vector2(26, 7), fur)
-	shape(canvas, Vector2(14, -22), Vector2(15, 17), fur)
-	shape(canvas, Vector2(26, -14), Vector2(13, 9), fur)
-	for ear_tilt in [-0.3, 0.3]:
-		shape(canvas, Vector2(8 + ear_tilt * 30, -48), Vector2(5, 15), fur, ear_tilt)
-	shape(canvas, Vector2(14, 6), Vector2(6, 14), fur, 0.5)
-	eye(canvas, Vector2(18, -26), 5)
-	canvas.draw_circle(Vector2(36, -16), 4, PaintColours.INK)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(14, 10), Vector2(60, 38), Vector2(20, 38)]), fur)
+	shape(canvas, Vector2(8, 12), Vector2(28, 34), fur, 0.15)
+	patch(canvas, Vector2(2, 14), Vector2(15, 22), belly)
+	shape(canvas, Vector2(-6, 38), Vector2(26, 7), fur)
+	shape(canvas, Vector2(-14, -22), Vector2(15, 17), fur)
+	shape(canvas, Vector2(-26, -14), Vector2(13, 9), fur)
+	for ear_tilt in [0.3, -0.3]:
+		shape(canvas, Vector2(-8 + ear_tilt * 30, -48), Vector2(5, 15), fur, ear_tilt)
+	shape(canvas, Vector2(-14, 6), Vector2(6, 14), fur, -0.5)
+	eye(canvas, Vector2(-18, -26), 5)
+	canvas.draw_circle(Vector2(-36, -16), 4, PaintColours.INK)
 
 
 static func draw_panda(canvas: CanvasItem) -> void:
