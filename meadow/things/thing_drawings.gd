@@ -429,10 +429,9 @@ static func draw_bee(canvas: CanvasItem) -> void:
 
 static func draw_ant(canvas: CanvasItem) -> void:
 	var ant_red: Color = Color(0.62, 0.22, 0.2)
-	for leg_index in 3:
-		var leg_x: float = -12.0 + leg_index * 14.0
-		canvas.draw_line(Vector2(leg_x, 14), Vector2(leg_x - 10, GROUND_Y), ant_red.darkened(0.15), 4, true)
-		canvas.draw_line(Vector2(leg_x, 14), Vector2(leg_x + 10, GROUND_Y), ant_red.darkened(0.15), 4, true)
+	for foot_x in [-32.0, -19.0, -6.0, 6.0, 19.0, 32.0]:
+		canvas.draw_polyline(PackedVector2Array([Vector2(foot_x * 0.25, 14), Vector2(foot_x * 0.75, 25), Vector2(foot_x, GROUND_Y)]),
+			ant_red.darkened(0.15), 4, true)
 	shape(canvas, Vector2(30, 8), Vector2(24, 20), ant_red)
 	shape(canvas, Vector2(0, 10), Vector2(14, 12), ant_red)
 	shape(canvas, Vector2(-30, -2), Vector2(20, 19), ant_red)
