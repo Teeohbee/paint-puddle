@@ -686,8 +686,8 @@ static func draw_jar(canvas: CanvasItem) -> void:
 static func draw_dish(canvas: CanvasItem) -> void:
 	var bowl_blue: Color = PaintColours.BLUE.lightened(0.35)
 	var bowl: PackedVector2Array = PackedVector2Array()
-	for step in 17:
-		var angle: float = PI * step / 16.0
+	for step in 33:
+		var angle: float = PI * step / 32.0
 		bowl.append(Vector2(cos(angle) * 56, -4 + sin(angle) * 40))
 	outlined_polygon(canvas, bowl, bowl_blue)
 	rounded_box(canvas, Rect2(-20, 32, 40, 8), 3, bowl_blue)
@@ -695,8 +695,11 @@ static func draw_dish(canvas: CanvasItem) -> void:
 	patch(canvas, Vector2(0, -2), Vector2(46, 8), Color(1.0, 0.55, 0.3))
 	for dot_x in [-24.0, 0.0, 22.0]:
 		canvas.draw_circle(Vector2(dot_x, -4), 4, Color(1.0, 0.85, 0.4))
-	canvas.draw_line(Vector2(-40, 12), Vector2(40, 12), FUR_WHITE, 4, true)
-	shine(canvas, Vector2(-34, 14), 6)
+	var stripe: PackedVector2Array = PackedVector2Array()
+	for step in 33:
+		stripe.append(Vector2(cos(PI * step / 32.0) * 50, 7 + sin(PI * step / 32.0) * 13))
+	canvas.draw_polyline(stripe, FUR_WHITE, 4, true)
+	shine(canvas, Vector2(-32, 23), 5)
 
 
 static func draw_bell(canvas: CanvasItem) -> void:
@@ -739,18 +742,14 @@ static func draw_rocket(canvas: CanvasItem) -> void:
 	outlined_polygon(canvas, PackedVector2Array([Vector2(20, 10), Vector2(40, 36), Vector2(20, 30)]), PaintColours.RED)
 	patch(canvas, Vector2(0, 40), Vector2(12, 14), BEAK_ORANGE)
 	patch(canvas, Vector2(0, 38), Vector2(6, 8), PaintColours.YELLOW)
-	var body: PackedVector2Array = PackedVector2Array()
-	for step in 13:
-		var t: float = step / 12.0
-		body.append(Vector2(-22 * sin(t * PI * 0.5 + 0.2), lerpf(-70, 32, t)))
-	for step in 13:
-		var t: float = 1.0 - step / 12.0
-		body.append(Vector2(22 * sin(t * PI * 0.5 + 0.2), lerpf(-70, 32, t)))
-	outlined_polygon(canvas, body, FUR_WHITE)
-	canvas.draw_circle(Vector2(0, -16), 12, PaintColours.BLUE.darkened(0.35))
-	canvas.draw_circle(Vector2(0, -16), 9, Color(0.75, 0.9, 1.0))
-	canvas.draw_line(Vector2(-18, 14), Vector2(18, 14), PaintColours.RED, 6)
-	shine(canvas, Vector2(-8, -40), 5)
+	var left_side: PackedVector2Array = curve(Vector2(0, -78), Vector2(-14, -62), Vector2(-24, -34), Vector2(-20, 32))
+	var right_side: PackedVector2Array = curve(Vector2(20, 32), Vector2(24, -34), Vector2(14, -62), Vector2(0, -78))
+	outlined_polygon(canvas, left_side + right_side.slice(0, -1), FUR_WHITE)
+	outlined_polygon(canvas, left_side.slice(0, 14) + right_side.slice(19, -1), PaintColours.RED)
+	canvas.draw_circle(Vector2(0, -12), 12, PaintColours.BLUE.darkened(0.35))
+	canvas.draw_circle(Vector2(0, -12), 9, Color(0.75, 0.9, 1.0))
+	canvas.draw_line(Vector2(-19, 16), Vector2(19, 16), PaintColours.RED, 6)
+	shine(canvas, Vector2(-10, -34), 4)
 
 
 static func draw_castle(canvas: CanvasItem) -> void:
@@ -977,13 +976,13 @@ static func draw_panda(canvas: CanvasItem) -> void:
 
 static func draw_pyramid(canvas: CanvasItem) -> void:
 	var sand: Color = Color(0.95, 0.8, 0.45)
+	shape(canvas, Vector2(-30, -34), Vector2(16, 16), PaintColours.YELLOW)
 	outlined_polygon(canvas, PackedVector2Array([Vector2(-70, 40), Vector2(70, 40), Vector2(0, -50)]), sand)
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2(0, -50), Vector2(70, 40), Vector2(14, 40)]), sand.darkened(0.15))
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(0, -45), Vector2(63, 37), Vector2(14, 37)]), sand.darkened(0.15))
 	for block_row in 3:
 		var row_y: float = -14.0 + block_row * 18.0
 		var half_width: float = (row_y + 50.0) / 90.0 * 70.0
 		canvas.draw_line(Vector2(-half_width, row_y), Vector2(half_width, row_y), sand.darkened(0.3), 2)
-	canvas.draw_circle(Vector2(-62, -40), 12, GOLD)
 
 
 static func draw_tower(canvas: CanvasItem) -> void:
@@ -1302,8 +1301,8 @@ static func draw_plant(canvas: CanvasItem) -> void:
 static func draw_chair(canvas: CanvasItem) -> void:
 	for post_x in [-28.0, 22.0]:
 		rounded_box(canvas, Rect2(post_x, -54, 6, 50), 2, WOOD_BROWN)
-	for slat_y in [-50.0, -36.0, -22.0]:
-		rounded_box(canvas, Rect2(-26, slat_y, 52, 5), 2, WOOD_BROWN)
+	for slat_y in [-52.0, -32.0]:
+		rounded_box(canvas, Rect2(-26, slat_y, 52, 7), 2, WOOD_BROWN)
 	for leg_x in [-30.0, 24.0]:
 		rounded_box(canvas, Rect2(leg_x, 6, 6, 34), 2, WOOD_BROWN.darkened(0.1))
 	rounded_box(canvas, Rect2(-36, -4, 72, 12), 3, WOOD_BROWN)
@@ -1337,12 +1336,18 @@ static func draw_tooth(canvas: CanvasItem) -> void:
 static func draw_sandwich(canvas: CanvasItem) -> void:
 	var crust: Color = Color(0.85, 0.6, 0.32)
 	var bread: Color = Color(1.0, 0.94, 0.8)
-	var slice: PackedVector2Array = PackedVector2Array([Vector2(-44, 34), Vector2(48, 34), Vector2(-44, -50)])
-	outlined_polygon(canvas, offset_points(slice, Vector2(12, 4)), crust)
-	outlined_polygon(canvas, offset_points(slice, Vector2(7, -1)), Color(0.92, 0.3, 0.3))
-	outlined_polygon(canvas, offset_points(slice, Vector2(2, -6)), LEAF_GREEN)
-	outlined_polygon(canvas, offset_points(slice, Vector2(-4, -12)), crust)
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-42, 14), Vector2(24, 14), Vector2(-42, -48)]), bread)
+	rounded_box(canvas, Rect2(-52, 27, 104, 10), 4, bread)
+	rounded_box(canvas, Rect2(-50, 19, 100, 5), 2, Color(1.0, 0.66, 0.68))
+	rounded_box(canvas, Rect2(-52, 11, 104, 5), 2, GOLD)
+	for tomato_x in [-32.0, 0.0, 32.0]:
+		rounded_box(canvas, Rect2(tomato_x - 13, 4, 26, 5), 2, Color(0.92, 0.3, 0.3))
+	var lettuce: PackedVector2Array = PackedVector2Array()
+	for step in 65:
+		lettuce.append(Vector2(-52 + step * 104 / 64.0, 1 + sin(step * TAU / 10.0) * 2.5))
+	outlined_line(canvas, lettuce, LEAF_GREEN.lightened(0.15), 4)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-48, -14), Vector2(48, -14), Vector2(3, -54)]), crust)
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-34, -14), Vector2(35, -14), Vector2(3, -43)]), bread)
+	rounded_box(canvas, Rect2(-52, -14, 104, 9), 4, bread)
 
 
 static func offset_points(points: PackedVector2Array, offset: Vector2) -> PackedVector2Array:
@@ -1372,8 +1377,8 @@ static func draw_shell(canvas: CanvasItem) -> void:
 	for bump_index in 7:
 		var start_angle: float = PI * 1.12 + bump_index * PI * 0.76 / 7.0
 		var bump_centre: Vector2 = Vector2(0, 34) + Vector2.from_angle(start_angle + PI * 0.054) * 56
-		for step in 5:
-			fan.append(bump_centre + Vector2.from_angle(start_angle + PI * 0.054 - PI * 0.5 + step * PI / 4.0) * 11)
+		for step in range(1, 16):
+			fan.append(bump_centre + Vector2.from_angle(start_angle + PI * 0.054 - PI * 0.5 + step * PI / 16.0) * 10)
 	outlined_polygon(canvas, fan, shell_pink)
 	for ridge_index in range(1, 7):
 		var angle: float = PI * 1.12 + ridge_index * PI * 0.76 / 7.0
@@ -1383,11 +1388,14 @@ static func draw_shell(canvas: CanvasItem) -> void:
 
 static func draw_cheese(canvas: CanvasItem) -> void:
 	var cheese_yellow: Color = Color(1.0, 0.84, 0.35)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(40, 36), Vector2(58, 24), Vector2(58, -24), Vector2(40, -12)]), cheese_yellow.darkened(0.12))
-	outlined_polygon(canvas, PackedVector2Array([Vector2(-54, 36), Vector2(40, -12), Vector2(58, -24)]), cheese_yellow.lightened(0.25))
-	outlined_polygon(canvas, PackedVector2Array([Vector2(-54, 36), Vector2(40, 36), Vector2(40, -12)]), cheese_yellow)
-	for hole in [[Vector2(14, 22), 6.0], [Vector2(28, 4), 5.0], [Vector2(-10, 28), 4.0], [Vector2(30, 26), 3.5], [Vector2(50, 0), 4.0]]:
-		canvas.draw_circle(hole[0], hole[1], cheese_yellow.darkened(0.2))
+	var tip: Vector2 = Vector2(-56, 4)
+	var front_corner: Vector2 = Vector2(54, -8)
+	outlined_polygon(canvas, PackedVector2Array([tip, front_corner, Vector2(54, 30), Vector2(-56, 40)]), cheese_yellow)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-51, 3), Vector2(51, -8), Vector2(24, -36)]), cheese_yellow.lightened(0.35))
+	for hole in [[Vector2(-30, 22), 7.0], [Vector2(-4, 12), 5.0], [Vector2(12, 26), 6.0], [Vector2(36, 9), 8.0], [Vector2(42, 25), 3.5]]:
+		canvas.draw_circle(hole[0], hole[1], cheese_yellow.darkened(0.22))
+	for hole in [[Vector2(2, -14), 7.0], [Vector2(26, -20), 6.0]]:
+		patch(canvas, hole[0], Vector2(hole[1], hole[1] * 0.55), cheese_yellow.darkened(0.08))
 
 
 static func draw_king(canvas: CanvasItem) -> void:
@@ -1467,11 +1475,16 @@ static func draw_boat(canvas: CanvasItem) -> void:
 
 static func draw_kite(canvas: CanvasItem) -> void:
 	var kite_top: PackedVector2Array = PackedVector2Array([Vector2(-8, -60), Vector2(26, -24), Vector2(-4, 12), Vector2(-38, -24)])
-	canvas.draw_polyline(PackedVector2Array([Vector2(-4, 12), Vector2(10, 22), Vector2(-2, 32), Vector2(14, 42)]), PaintColours.INK, 2, true)
-	for bow in [Vector2(10, 22), Vector2(-2, 32)]:
-		canvas.draw_colored_polygon(PackedVector2Array([bow, bow + Vector2(-8, -5), bow + Vector2(-8, 5)]), Color(0.3, 0.5, 0.85))
-		canvas.draw_colored_polygon(PackedVector2Array([bow, bow + Vector2(8, -5), bow + Vector2(8, 5)]), Color(0.3, 0.5, 0.85))
-	canvas.draw_line(Vector2(-4, 12), Vector2(56, 40), Color(0.5, 0.5, 0.5), 1.5, true)
+	canvas.draw_polyline(curve(Vector2(-4, 12), Vector2(14, 34), Vector2(40, 38), Vector2(62, 30)), Color(0.6, 0.6, 0.62), 2, true)
+	var tail_blue: Color = Color(0.3, 0.5, 0.85)
+	var tail: PackedVector2Array = curve(Vector2(-4, 12), Vector2(6, 40), Vector2(-28, 14), Vector2(-46, 38))
+	canvas.draw_polyline(tail, tail_blue.lightened(0.3), 3.5, true)
+	for bow_index in [10, 20, 30]:
+		var bow: Vector2 = tail[bow_index]
+		var along: Vector2 = (tail[bow_index + 1] - tail[bow_index - 1]).normalized()
+		for side in [-1.0, 1.0]:
+			var loop_end: Vector2 = bow + along.orthogonal() * side * 9
+			canvas.draw_colored_polygon(PackedVector2Array([bow, loop_end + along * 5, loop_end - along * 5]), tail_blue)
 	outlined_polygon(canvas, kite_top, Color(0.92, 0.32, 0.3))
 	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-8, -60), Vector2(26, -24), Vector2(-6, -24)]), GOLD)
 	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-6, -24), Vector2(-4, 12), Vector2(-38, -24)]), GOLD)
@@ -1528,10 +1541,12 @@ static func draw_pizza(canvas: CanvasItem) -> void:
 	shape(canvas, Vector2(0, 0), Vector2(52, 42), Color(0.92, 0.7, 0.42))
 	patch(canvas, Vector2(0, 0), Vector2(44, 35), Color(0.9, 0.3, 0.22))
 	patch(canvas, Vector2(0, 0), Vector2(40, 31), Color(1.0, 0.86, 0.45))
-	for pepperoni in [Vector2(-20, -12), Vector2(14, -18), Vector2(22, 8), Vector2(-8, 16), Vector2(-26, 10), Vector2(4, -2)]:
-		canvas.draw_circle(pepperoni, 6, Color(0.82, 0.25, 0.22))
+	for slice_index in 6:
+		var middle: Vector2 = Vector2.from_angle((slice_index + 0.5) * PI / 3.0) * Vector2(40, 31)
+		canvas.draw_circle(middle * [0.66, 0.6, 0.68][slice_index % 3], 6.5, Color(0.82, 0.25, 0.22))
+		patch(canvas, middle.rotated(0.32) * 0.84, Vector2(3.5, 2), LEAF_GREEN, slice_index)
 	for slice_angle in [0.0, PI / 3.0, PI * 2.0 / 3.0]:
-		var direction: Vector2 = Vector2(cos(slice_angle) * 44, sin(slice_angle) * 35)
+		var direction: Vector2 = Vector2(cos(slice_angle) * 42, sin(slice_angle) * 33)
 		canvas.draw_line(-direction, direction, Color(0.92, 0.7, 0.42).darkened(0.25), 2, true)
 
 
@@ -1573,7 +1588,11 @@ static func draw_volcano(canvas: CanvasItem) -> void:
 	var rock: Color = Color(0.55, 0.42, 0.36)
 	var lava: Color = Color(1.0, 0.45, 0.2)
 	puffs(canvas, [Vector2(-8, -50), Vector2(8, -58), Vector2(-2, -70)], 9, Color(0.78, 0.78, 0.8))
-	outlined_polygon(canvas, PackedVector2Array([Vector2(-66, 40), Vector2(-18, -32), Vector2(18, -32), Vector2(66, 40)]), rock)
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-18, -32), Vector2(18, -32), Vector2(22, -24), Vector2(14, -18), Vector2(10, -4),
-		Vector2(4, -18), Vector2(-4, -16), Vector2(-10, 6), Vector2(-14, -20), Vector2(-22, -24)]), lava)
-	patch(canvas, Vector2(0, -32), Vector2(18, 5), GOLD)
+	var left_slope: PackedVector2Array = curve(Vector2(-66, 40), Vector2(-40, 30), Vector2(-26, -4), Vector2(-19, -32))
+	var right_slope: PackedVector2Array = curve(Vector2(19, -32), Vector2(26, -4), Vector2(40, 30), Vector2(66, 40))
+	outlined_polygon(canvas, left_slope + right_slope, rock)
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(18, 37), Vector2(6, -30)]) + offset_points(right_slope, Vector2(-4, -3)), rock.darkened(0.15))
+	for drip in [[Vector2(-12, -30), Vector2(-22, 10)], [Vector2(0, -30), Vector2(0, -8)], [Vector2(12, -30), Vector2(20, 20)]]:
+		tapered(canvas, curve(drip[0], drip[0] + Vector2(0, 14), drip[1] - Vector2(0, 14), drip[1]), 7, 4.5, lava, false)
+	patch(canvas, Vector2(0, -32), Vector2(20, 7), lava)
+	patch(canvas, Vector2(0, -33), Vector2(14, 4), GOLD)
