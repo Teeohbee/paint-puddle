@@ -1475,11 +1475,16 @@ static func draw_boat(canvas: CanvasItem) -> void:
 
 static func draw_kite(canvas: CanvasItem) -> void:
 	var kite_top: PackedVector2Array = PackedVector2Array([Vector2(-8, -60), Vector2(26, -24), Vector2(-4, 12), Vector2(-38, -24)])
-	canvas.draw_polyline(PackedVector2Array([Vector2(-4, 12), Vector2(10, 22), Vector2(-2, 32), Vector2(14, 42)]), PaintColours.INK, 2, true)
-	for bow in [Vector2(10, 22), Vector2(-2, 32)]:
-		canvas.draw_colored_polygon(PackedVector2Array([bow, bow + Vector2(-8, -5), bow + Vector2(-8, 5)]), Color(0.3, 0.5, 0.85))
-		canvas.draw_colored_polygon(PackedVector2Array([bow, bow + Vector2(8, -5), bow + Vector2(8, 5)]), Color(0.3, 0.5, 0.85))
-	canvas.draw_line(Vector2(-4, 12), Vector2(56, 40), Color(0.5, 0.5, 0.5), 1.5, true)
+	canvas.draw_polyline(curve(Vector2(-4, 12), Vector2(14, 34), Vector2(40, 38), Vector2(62, 30)), Color(0.6, 0.6, 0.62), 2, true)
+	var tail_blue: Color = Color(0.3, 0.5, 0.85)
+	var tail: PackedVector2Array = curve(Vector2(-4, 12), Vector2(6, 40), Vector2(-28, 14), Vector2(-46, 38))
+	canvas.draw_polyline(tail, tail_blue.lightened(0.3), 3.5, true)
+	for bow_index in [10, 20, 30]:
+		var bow: Vector2 = tail[bow_index]
+		var along: Vector2 = (tail[bow_index + 1] - tail[bow_index - 1]).normalized()
+		for side in [-1.0, 1.0]:
+			var loop_end: Vector2 = bow + along.orthogonal() * side * 9
+			canvas.draw_colored_polygon(PackedVector2Array([bow, loop_end + along * 5, loop_end - along * 5]), tail_blue)
 	outlined_polygon(canvas, kite_top, Color(0.92, 0.32, 0.3))
 	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-8, -60), Vector2(26, -24), Vector2(-6, -24)]), GOLD)
 	canvas.draw_colored_polygon(PackedVector2Array([Vector2(-6, -24), Vector2(-4, 12), Vector2(-38, -24)]), GOLD)
