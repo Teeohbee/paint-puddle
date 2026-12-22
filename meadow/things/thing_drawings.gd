@@ -595,17 +595,19 @@ static func draw_log(canvas: CanvasItem) -> void:
 
 
 static func draw_pen(canvas: CanvasItem) -> void:
-	var angle: float = -0.6
-	var along: Vector2 = Vector2.from_angle(angle)
+	var tip: Vector2 = Vector2(-46, 36)
+	var along: Vector2 = Vector2(84, -70).normalized()
 	var across: Vector2 = along.orthogonal()
-	var back: Vector2 = Vector2(-44, 22)
-	var front: Vector2 = back + along * 80
-	outlined_polygon(canvas, PackedVector2Array([back + across * 10, front + across * 10, front - across * 10, back - across * 10]),
-		PaintColours.BLUE)
-	outlined_polygon(canvas, PackedVector2Array([front + across * 10, front + along * 22, front - across * 10]), Color(0.95, 0.88, 0.7))
-	canvas.draw_circle(front + along * 18, 3.5, PaintColours.INK)
-	canvas.draw_line(back + along * 14 + across * 10, back + along * 14 - across * 10, GOLD, 5)
-	canvas.draw_line(back + along * 6 + across * 6, back + along * 46 + across * 6, GOLD, 4, true)
+	var nib: PackedVector2Array = PackedVector2Array([tip, tip + along * 24 + across * 10, tip + along * 40, tip + along * 24 - across * 10])
+	canvas.draw_colored_polygon(nib, GOLD)
+	nib.append(tip)
+	canvas.draw_polyline(nib, GOLD.darkened(0.35), 2.5, true)
+	canvas.draw_line(tip + along * 3, tip + along * 18, PaintColours.INK, 1.5, true)
+	canvas.draw_circle(tip + along * 19, 2.5, PaintColours.INK)
+	outlined_line(canvas, PackedVector2Array([tip + along * 41, tip + along * 100]), PaintColours.BLUE, 18)
+	outlined_line(canvas, PackedVector2Array([tip + along * 72, tip + along * 102]), PaintColours.BLUE.darkened(0.2), 22)
+	canvas.draw_line(tip + along * 62 + across * 11, tip + along * 62 - across * 11, GOLD, 5, true)
+	outlined_line(canvas, PackedVector2Array([tip + along * 70 - across * 5, tip + along * 100 - across * 5]), GOLD, 3)
 
 
 static func draw_bun(canvas: CanvasItem) -> void:
