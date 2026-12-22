@@ -87,6 +87,10 @@ func test_book_shows_the_stamps() -> void:
 	book.show_close_up(found[0])
 	await frames(2)
 	check(book.first_focus.word == "Bath toy" and book.first_focus.subtitle == "Saturn", "close up it says what it was and where it went")
+	var big: MenuTile = book.first_focus
+	var stamp_bottom: float = big.size.y * big.icon_height + minf(big.size.x, big.size.y) * big.icon_scale * 1.4 * 0.53
+	var name_top: float = big.size.y * 0.76 - big.word_size_to_fit(big.size) * 0.8
+	check(stamp_bottom < name_top, "and the name sits clear below the stamp")
 
 func test_orbit_names_do_not_crowd_the_screen() -> void:
 	await open_space_post()
