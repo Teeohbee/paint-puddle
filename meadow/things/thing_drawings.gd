@@ -133,7 +133,7 @@ static func draw(canvas: CanvasItem, thing_name: String) -> void:
 
 # --- Building blocks -------------------------------------------------------
 
-static func ellipse_points(centre: Vector2, radii: Vector2, rotation: float = 0.0, point_count: int = 32) -> PackedVector2Array:
+static func ellipse_points(centre: Vector2, radii: Vector2, rotation: float = 0.0, point_count: int = 64) -> PackedVector2Array:
 	var points: PackedVector2Array = PackedVector2Array()
 	for point_index in point_count:
 		var angle: float = TAU * point_index / point_count
@@ -141,9 +141,14 @@ static func ellipse_points(centre: Vector2, radii: Vector2, rotation: float = 0.
 	return points
 
 
+## The rim round a colour: darker, or lighter if it's nearly black, so dark things show on the evening grass.
+static func rim_of(colour: Color) -> Color:
+	return colour.lightened(0.36) if colour.get_luminance() < 0.25 else colour.darkened(0.35)
+
+
 ## A filled ellipse with a darker rim, like the blob and the paint pots.
 static func shape(canvas: CanvasItem, centre: Vector2, radii: Vector2, colour: Color, rotation: float = 0.0) -> void:
-	canvas.draw_colored_polygon(ellipse_points(centre, radii + Vector2.ONE * OUTLINE_WIDTH, rotation), colour.darkened(0.35))
+	canvas.draw_colored_polygon(ellipse_points(centre, radii + Vector2.ONE * OUTLINE_WIDTH, rotation), rim_of(colour))
 	canvas.draw_colored_polygon(ellipse_points(centre, radii, rotation), colour)
 
 
@@ -156,12 +161,23 @@ static func outlined_polygon(canvas: CanvasItem, points: PackedVector2Array, col
 	canvas.draw_colored_polygon(points, colour)
 	var closed: PackedVector2Array = points.duplicate()
 	closed.append(points[0])
-	canvas.draw_polyline(closed, colour.darkened(0.35), OUTLINE_WIDTH, true)
+	canvas.draw_polyline(closed, rim_of(colour), rim_width_for(points), true)
+
+
+## A thinner rim for small shapes, so beaks and ears aren't all outline.
+static func rim_width_for(points: PackedVector2Array) -> float:
+	var doubled_area: float = 0.0
+	var around: float = 0.0
+	for index in points.size():
+		var next: Vector2 = points[(index + 1) % points.size()]
+		doubled_area += points[index].cross(next)
+		around += points[index].distance_to(next)
+	return clampf(absf(doubled_area) / around * 0.45, 2.0, OUTLINE_WIDTH)
 
 
 static func rounded_box(canvas: CanvasItem, rect: Rect2, corner_radius: float, colour: Color) -> void:
 	var outline: Rect2 = rect.grow(OUTLINE_WIDTH)
-	draw_rounded_rect(canvas, outline, corner_radius + OUTLINE_WIDTH, colour.darkened(0.35))
+	draw_rounded_rect(canvas, outline, corner_radius + OUTLINE_WIDTH, rim_of(colour))
 	draw_rounded_rect(canvas, rect, corner_radius, colour)
 
 
@@ -175,8 +191,8 @@ static func draw_rounded_rect(canvas: CanvasItem, rect: Rect2, corner_radius: fl
 	]
 	for corner_index in 4:
 		var start_angle: float = -PI / 2.0 + corner_index * PI / 2.0
-		for step in 7:
-			var angle: float = start_angle + step * (PI / 2.0) / 6.0
+		for step in 13:
+			var angle: float = start_angle + step * (PI / 2.0) / 12.0
 			points.append(corners[corner_index] + Vector2.from_angle(angle) * corner_radius)
 	canvas.draw_colored_polygon(points, colour)
 
@@ -187,8 +203,8 @@ static func eye(canvas: CanvasItem, centre: Vector2, radius: float = 7.0) -> voi
 	canvas.draw_circle(centre + Vector2(-radius * 0.2, -radius * 0.15), radius * 0.22, Color.WHITE)
 
 
-static func smile(canvas: CanvasItem, centre: Vector2, width: float) -> void:
-	canvas.draw_arc(centre, width, 0.4, PI - 0.4, 10, PaintColours.INK, 3.0, true)
+static func smile(canvas: CanvasItem, centre: Vector2, width: float, colour: Color = PaintColours.INK) -> void:
+	canvas.draw_arc(centre, width, 0.4, PI - 0.4, 24, colour, 3.0, true)
 
 
 static func shine(canvas: CanvasItem, centre: Vector2, radius: float) -> void:
@@ -196,7 +212,7 @@ static func shine(canvas: CanvasItem, centre: Vector2, radius: float) -> void:
 
 
 static func leg(canvas: CanvasItem, top: Vector2, colour: Color, width: float = 10.0) -> void:
-	canvas.draw_line(top, Vector2(top.x, GROUND_Y), colour.darkened(0.35), width + OUTLINE_WIDTH, true)
+	canvas.draw_line(top, Vector2(top.x, GROUND_Y), rim_of(colour), width + OUTLINE_WIDTH, true)
 	canvas.draw_line(top, Vector2(top.x, GROUND_Y - OUTLINE_WIDTH * 0.5), colour, width, true)
 
 
@@ -208,16 +224,16 @@ static func wheel(canvas: CanvasItem, centre: Vector2, radius: float) -> void:
 ## Overlapping puffs with one rim round the lot, for wool and clouds.
 static func puffs(canvas: CanvasItem, centres: Array[Vector2], radius: float, colour: Color) -> void:
 	for centre in centres:
-		patch(canvas, centre, Vector2.ONE * (radius + OUTLINE_WIDTH), colour.darkened(0.35))
+		patch(canvas, centre, Vector2.ONE * (radius + OUTLINE_WIDTH), rim_of(colour))
 	for centre in centres:
 		patch(canvas, centre, Vector2.ONE * radius, colour)
 
 
 ## A thick line with a rim and round ends, for tails, necks and snakes.
 static func outlined_line(canvas: CanvasItem, points: PackedVector2Array, colour: Color, width: float) -> void:
-	canvas.draw_polyline(points, colour.darkened(0.35), width + OUTLINE_WIDTH * 2, true)
+	canvas.draw_polyline(points, rim_of(colour), width + OUTLINE_WIDTH * 2, true)
 	for end in [points[0], points[points.size() - 1]]:
-		canvas.draw_circle(end, width * 0.5 + OUTLINE_WIDTH, colour.darkened(0.35))
+		canvas.draw_circle(end, width * 0.5 + OUTLINE_WIDTH, rim_of(colour))
 	canvas.draw_polyline(points, colour, width, true)
 	for end in [points[0], points[points.size() - 1]]:
 		canvas.draw_circle(end, width * 0.5, colour)
@@ -259,8 +275,8 @@ static func star_points(centre: Vector2, outer_radius: float, inner_radius: floa
 # --- Animals ---------------------------------------------------------------
 
 static func draw_cat(canvas: CanvasItem) -> void:
-	canvas.draw_arc(Vector2(42, -2), 22, -PI * 0.9, 0.2, 12, FUR_ORANGE.darkened(0.35), 12, true)
-	canvas.draw_arc(Vector2(42, -2), 22, -PI * 0.9, 0.2, 12, FUR_ORANGE, 8, true)
+	canvas.draw_arc(Vector2(42, -2), 22, -PI * 0.9, 0.2, 24, FUR_ORANGE.darkened(0.35), 12, true)
+	canvas.draw_arc(Vector2(42, -2), 22, -PI * 0.9, 0.2, 24, FUR_ORANGE, 8, true)
 	for leg_x in [-24.0, -8.0, 12.0, 28.0]:
 		leg(canvas, Vector2(leg_x, 20), FUR_ORANGE, 9)
 	shape(canvas, Vector2(4, 12), Vector2(40, 22), FUR_ORANGE)
@@ -310,7 +326,7 @@ static func draw_hen(canvas: CanvasItem) -> void:
 
 
 static func draw_pig(canvas: CanvasItem) -> void:
-	canvas.draw_arc(Vector2(48, -4), 8, PI * 0.5, PI * 2.3, 12, PIG_PINK.darkened(0.35), 4, true)
+	canvas.draw_arc(Vector2(48, -4), 8, PI * 0.5, PI * 2.3, 24, PIG_PINK.darkened(0.35), 4, true)
 	for leg_x in [-24.0, -8.0, 14.0, 28.0]:
 		leg(canvas, Vector2(leg_x, 22), PIG_PINK, 11)
 	shape(canvas, Vector2(6, 8), Vector2(44, 28), PIG_PINK)
@@ -373,7 +389,7 @@ static func draw_owl(canvas: CanvasItem) -> void:
 	shape(canvas, Vector2(0, -4), Vector2(36, 40), FUR_BROWN)
 	patch(canvas, Vector2(0, 14), Vector2(22, 20), Color(0.95, 0.86, 0.7))
 	for feather_y in [8.0, 18.0, 28.0]:
-		canvas.draw_arc(Vector2(0, feather_y), 6, 0.3, PI - 0.3, 6, FUR_BROWN, 2.0, true)
+		canvas.draw_arc(Vector2(0, feather_y), 6, 0.3, PI - 0.3, 24, FUR_BROWN, 2.0, true)
 	for eye_side in [-1.0, 1.0]:
 		canvas.draw_circle(Vector2(eye_side * 15, -16), 15, Color(0.95, 0.86, 0.7))
 		eye(canvas, Vector2(eye_side * 15, -16), 10)
@@ -400,14 +416,14 @@ static func draw_ant(canvas: CanvasItem) -> void:
 	var ant_red: Color = Color(0.62, 0.22, 0.2)
 	for leg_index in 3:
 		var leg_x: float = -12.0 + leg_index * 14.0
-		canvas.draw_line(Vector2(leg_x, 14), Vector2(leg_x - 10, GROUND_Y), NEAR_BLACK, 4, true)
-		canvas.draw_line(Vector2(leg_x, 14), Vector2(leg_x + 10, GROUND_Y), NEAR_BLACK, 4, true)
+		canvas.draw_line(Vector2(leg_x, 14), Vector2(leg_x - 10, GROUND_Y), ant_red.darkened(0.15), 4, true)
+		canvas.draw_line(Vector2(leg_x, 14), Vector2(leg_x + 10, GROUND_Y), ant_red.darkened(0.15), 4, true)
 	shape(canvas, Vector2(30, 8), Vector2(24, 20), ant_red)
 	shape(canvas, Vector2(0, 10), Vector2(14, 12), ant_red)
 	shape(canvas, Vector2(-30, -2), Vector2(20, 19), ant_red)
 	for antenna_side in [-1.0, 1.0]:
 		canvas.draw_polyline(PackedVector2Array([Vector2(-34 + antenna_side * 5, -18), Vector2(-40 + antenna_side * 6, -38),
-			Vector2(-52 + antenna_side * 6, -44)]), NEAR_BLACK, 3, true)
+			Vector2(-52 + antenna_side * 6, -44)]), ant_red.darkened(0.15), 3, true)
 	eye(canvas, Vector2(-38, -6), 6)
 	eye(canvas, Vector2(-22, -6), 6)
 	shine(canvas, Vector2(24, 0), 7)
@@ -441,7 +457,7 @@ static func draw_frog(canvas: CanvasItem) -> void:
 	for eye_side in [-1.0, 1.0]:
 		shape(canvas, Vector2(eye_side * 20, -22), Vector2(15, 15), FROG_GREEN)
 		eye(canvas, Vector2(eye_side * 20, -24), 10)
-	canvas.draw_arc(Vector2(0, -6), 22, 0.3, PI - 0.3, 14, PaintColours.INK, 3.0, true)
+	canvas.draw_arc(Vector2(0, -6), 22, 0.3, PI - 0.3, 24, PaintColours.INK, 3.0, true)
 	canvas.draw_circle(Vector2(-30, 0), 4, PIG_PINK)
 	canvas.draw_circle(Vector2(30, 0), 4, PIG_PINK)
 
@@ -598,7 +614,7 @@ static func draw_log(canvas: CanvasItem) -> void:
 		canvas.draw_line(Vector2(-40, bark_y), Vector2(20, bark_y), WOOD_BROWN.darkened(0.2), 3, true)
 	shape(canvas, Vector2(44, 12), Vector2(14, 22), Color(0.9, 0.75, 0.5))
 	for ring_size in [14.0, 8.0]:
-		canvas.draw_arc(Vector2(44, 12), ring_size * 0.6, 0, TAU, 16, WOOD_BROWN.darkened(0.1), 2, true)
+		canvas.draw_arc(Vector2(44, 12), ring_size * 0.6, 0, TAU, 24, WOOD_BROWN.darkened(0.1), 2, true)
 	patch(canvas, Vector2(-12, -12), Vector2(10, 6), LEAF_GREEN)
 
 
@@ -657,7 +673,7 @@ static func draw_dish(canvas: CanvasItem) -> void:
 
 
 static func draw_bell(canvas: CanvasItem) -> void:
-	canvas.draw_arc(Vector2(0, -43), 9, PI, TAU, 16, GOLD.darkened(0.35), 4, true)
+	canvas.draw_arc(Vector2(0, -43), 9, PI, TAU, 24, GOLD.darkened(0.35), 4, true)
 	outlined_polygon(canvas, PackedVector2Array([
 		Vector2(-20, -40), Vector2(20, -40), Vector2(30, -10), Vector2(36, 18), Vector2(48, 28),
 		Vector2(-48, 28), Vector2(-36, 18), Vector2(-30, -10),
@@ -841,7 +857,7 @@ static func draw_elephant(canvas: CanvasItem) -> void:
 
 static func draw_umbrella(canvas: CanvasItem) -> void:
 	canvas.draw_line(Vector2(0, -40), Vector2(0, 30), WOOD_BROWN.darkened(0.2), 5, true)
-	canvas.draw_arc(Vector2(-10, 30), 10, 0.0, PI, 10, WOOD_BROWN.darkened(0.2), 5, true)
+	canvas.draw_arc(Vector2(-10, 30), 10, 0.0, PI, 24, WOOD_BROWN.darkened(0.2), 5, true)
 	var canopy_colours: Array[Color] = [PaintColours.RED, PaintColours.YELLOW, PaintColours.BLUE, PaintColours.GREEN]
 	for panel_index in 4:
 		var start_angle: float = PI + panel_index * PI / 4.0
@@ -924,7 +940,7 @@ static func draw_panda(canvas: CanvasItem) -> void:
 	for eye_side in [-1.0, 1.0]:
 		patch(canvas, Vector2(eye_side * 13, -14), Vector2(9, 12), NEAR_BLACK, eye_side * 0.4)
 		canvas.draw_circle(Vector2(eye_side * 13, -15), 3.5, Color.WHITE)
-	shape(canvas, Vector2(0, -2), Vector2(7, 5), NEAR_BLACK)
+	patch(canvas, Vector2(0, -1), Vector2(8, 6), NEAR_BLACK)
 	smile(canvas, Vector2(0, 6), 12)
 
 
@@ -945,7 +961,7 @@ static func draw_tower(canvas: CanvasItem) -> void:
 	rounded_box(canvas, Rect2(-24, 6, 48, 8), 2, iron)
 	rounded_box(canvas, Rect2(-14, -22, 28, 7), 2, iron)
 	canvas.draw_line(Vector2(0, -50), Vector2(0, -72), iron.darkened(0.35), 4)
-	canvas.draw_arc(Vector2(0, 44), 18, PI, TAU, 12, iron.darkened(0.35), 4)
+	canvas.draw_arc(Vector2(0, 44), 18, PI, TAU, 24, iron.darkened(0.35), 4)
 
 
 
@@ -960,7 +976,7 @@ static func draw_sheep(canvas: CanvasItem) -> void:
 	puffs(canvas, [Vector2(-48, -28), Vector2(-36, -30)], 8, FUR_WHITE)
 	eye(canvas, Vector2(-48, -12), 5)
 	eye(canvas, Vector2(-36, -12), 5)
-	smile(canvas, Vector2(-42, -4), 5)
+	smile(canvas, Vector2(-42, -4), 5, Color.WHITE)
 
 
 static func draw_shark(canvas: CanvasItem) -> void:
@@ -1051,11 +1067,12 @@ static func draw_spider(canvas: CanvasItem) -> void:
 			var hip: Vector2 = Vector2(side * 18, -6 + leg_index * 8)
 			var knee: Vector2 = Vector2(side * (40 + leg_index * 3), -24 + leg_index * 10)
 			var foot: Vector2 = Vector2(side * (52 + leg_index * 4), 8 + leg_index * 10)
-			canvas.draw_polyline(PackedVector2Array([hip, knee, foot]), NEAR_BLACK, 5, true)
+			canvas.draw_polyline(PackedVector2Array([hip, knee, foot]), rim_of(NEAR_BLACK), 6, true)
+			canvas.draw_polyline(PackedVector2Array([hip, knee, foot]), NEAR_BLACK, 3, true)
 	shape(canvas, Vector2(0, 6), Vector2(28, 25), NEAR_BLACK)
 	eye(canvas, Vector2(-10, -2), 8)
 	eye(canvas, Vector2(10, -2), 8)
-	canvas.draw_arc(Vector2(0, 10), 10, 0.4, PI - 0.4, 10, Color.WHITE, 3.0, true)
+	smile(canvas, Vector2(0, 10), 10, Color.WHITE)
 
 
 static func draw_whale(canvas: CanvasItem) -> void:
@@ -1063,7 +1080,7 @@ static func draw_whale(canvas: CanvasItem) -> void:
 	var spout: Color = Color(0.7, 0.88, 1.0)
 	canvas.draw_line(Vector2(-22, -20), Vector2(-22, -48), spout, 5, true)
 	for spout_side in [-1.0, 1.0]:
-		canvas.draw_arc(Vector2(-22 + spout_side * 10, -48), 10, -PI, 0, 10, spout, 4, true)
+		canvas.draw_arc(Vector2(-22 + spout_side * 10, -48), 10, -PI, 0, 24, spout, 4, true)
 	outlined_polygon(canvas, PackedVector2Array([Vector2(40, 12), Vector2(58, -10), Vector2(76, -20), Vector2(68, -2),
 		Vector2(74, 10), Vector2(52, 8)]), whale_blue)
 	shape(canvas, Vector2(-6, 12), Vector2(54, 28), whale_blue)
@@ -1102,8 +1119,8 @@ static func draw_goat(canvas: CanvasItem) -> void:
 		leg(canvas, Vector2(leg_x, 18), goat_fur, 8)
 	shape(canvas, Vector2(6, 8), Vector2(40, 20), goat_fur)
 	for horn_x in [-40.0, -30.0]:
-		canvas.draw_arc(Vector2(horn_x + 12, -44), 12, PI, PI * 1.8, 8, horn.darkened(0.35), 8, true)
-		canvas.draw_arc(Vector2(horn_x + 12, -44), 12, PI, PI * 1.8, 8, horn, 5, true)
+		canvas.draw_arc(Vector2(horn_x + 12, -44), 12, PI, PI * 1.8, 24, horn.darkened(0.35), 8, true)
+		canvas.draw_arc(Vector2(horn_x + 12, -44), 12, PI, PI * 1.8, 24, horn, 5, true)
 	shape(canvas, Vector2(-54, -32), Vector2(10, 5), goat_fur, 0.3)
 	shape(canvas, Vector2(-36, -24), Vector2(15, 20), goat_fur, 0.4)
 	outlined_polygon(canvas, PackedVector2Array([Vector2(-48, -8), Vector2(-42, 10), Vector2(-38, -10)]), goat_fur.darkened(0.15))
@@ -1159,8 +1176,8 @@ static func draw_zebra(canvas: CanvasItem) -> void:
 static func draw_monkey(canvas: CanvasItem) -> void:
 	var monkey_brown: Color = Color(0.6, 0.4, 0.25)
 	var face_tan: Color = Color(0.95, 0.8, 0.62)
-	canvas.draw_arc(Vector2(40, 0), 14, -PI * 0.1, PI * 1.3, 12, monkey_brown.darkened(0.35), 9, true)
-	canvas.draw_arc(Vector2(40, 0), 14, -PI * 0.1, PI * 1.3, 12, monkey_brown, 5, true)
+	canvas.draw_arc(Vector2(40, 0), 14, -PI * 0.1, PI * 1.3, 24, monkey_brown.darkened(0.35), 9, true)
+	canvas.draw_arc(Vector2(40, 0), 14, -PI * 0.1, PI * 1.3, 24, monkey_brown, 5, true)
 	canvas.draw_line(Vector2(20, 26), Vector2(40, 14), monkey_brown, 5, true)
 	for side in [-1.0, 1.0]:
 		shape(canvas, Vector2(side * 14, 36), Vector2(11, 6), monkey_brown)
@@ -1213,9 +1230,9 @@ static func draw_moon(canvas: CanvasItem) -> void:
 	canvas.draw_colored_polygon(ellipse_points(nose, Vector2(8, 7) + Vector2.ONE * OUTLINE_WIDTH), moon_yellow.darkened(0.35))
 	outlined_polygon(canvas, crescent_points(Vector2(0, -4), 48, Vector2(24, -8), 38), moon_yellow)
 	canvas.draw_colored_polygon(ellipse_points(nose, Vector2(8, 7)), moon_yellow)
-	canvas.draw_arc(Vector2(-26, -16), 6, 0.3, PI - 0.3, 8, PaintColours.INK, 3, true)
+	canvas.draw_arc(Vector2(-26, -16), 6, 0.3, PI - 0.3, 24, PaintColours.INK, 3, true)
 	patch(canvas, Vector2(-30, 4), Vector2(6, 4), Color(1.0, 0.65, 0.6))
-	canvas.draw_arc(Vector2(-20, 10), 7, 0.6, PI - 0.2, 8, PaintColours.INK, 3, true)
+	canvas.draw_arc(Vector2(-20, 10), 7, 0.6, PI - 0.2, 24, PaintColours.INK, 3, true)
 	shine(canvas, Vector2(-36, -28), 5)
 	for twinkle in [[Vector2(32, 12), 10.0], [Vector2(42, -14), 7.0]]:
 		canvas.draw_colored_polygon(star_points(twinkle[0], twinkle[1], twinkle[1] * 0.45), GOLD)
@@ -1309,7 +1326,7 @@ static func draw_ship(canvas: CanvasItem) -> void:
 	outlined_polygon(canvas, PackedVector2Array([Vector2(-62, 0), Vector2(62, 0), Vector2(46, 30), Vector2(-48, 30)]), Color(0.2, 0.3, 0.55))
 	canvas.draw_line(Vector2(-58, 8), Vector2(59, 8), funnel_red, 4)
 	for wave_x in [-48.0, -16.0, 16.0, 48.0]:
-		canvas.draw_arc(Vector2(wave_x, 40), 16, PI, TAU, 10, Color(0.45, 0.7, 0.95), 5, true)
+		canvas.draw_arc(Vector2(wave_x, 40), 16, PI, TAU, 24, Color(0.45, 0.7, 0.95), 5, true)
 
 
 static func draw_shell(canvas: CanvasItem) -> void:
@@ -1344,8 +1361,8 @@ static func draw_king(canvas: CanvasItem) -> void:
 		Vector2(-14, -42), Vector2(-28, -58)]), GOLD)
 	for jewel in [Vector2(-12, -32), Vector2(0, -34), Vector2(12, -32)]:
 		canvas.draw_circle(jewel, 3.5, cape_red)
-	canvas.draw_arc(Vector2(-7, 14), 7, PI * 1.1, PI * 1.9, 8, WOOD_BROWN.darkened(0.3), 5, true)
-	canvas.draw_arc(Vector2(7, 14), 7, PI * 1.1, PI * 1.9, 8, WOOD_BROWN.darkened(0.3), 5, true)
+	canvas.draw_arc(Vector2(-7, 14), 7, PI * 1.1, PI * 1.9, 24, WOOD_BROWN.darkened(0.3), 5, true)
+	canvas.draw_arc(Vector2(7, 14), 7, PI * 1.1, PI * 1.9, 24, WOOD_BROWN.darkened(0.3), 5, true)
 
 
 static func draw_queen(canvas: CanvasItem) -> void:
@@ -1365,7 +1382,7 @@ static func draw_queen(canvas: CanvasItem) -> void:
 static func draw_pirate(canvas: CanvasItem) -> void:
 	blob(canvas, Vector2(0, 4), 36, Color(0.95, 0.6, 0.3))
 	canvas.draw_line(Vector2(-30, -20), Vector2(24, 8), NEAR_BLACK, 3, true)
-	shape(canvas, Vector2(12, 0), Vector2(10, 9), NEAR_BLACK)
+	patch(canvas, Vector2(12, 0), Vector2(14, 13), NEAR_BLACK)
 	outlined_polygon(canvas, PackedVector2Array([Vector2(-46, -22), Vector2(46, -22), Vector2(28, -36), Vector2(0, -58),
 		Vector2(-28, -36)]), NEAR_BLACK)
 	canvas.draw_circle(Vector2(0, -38), 7, FUR_WHITE)
@@ -1408,7 +1425,7 @@ static func draw_boat(canvas: CanvasItem) -> void:
 	outlined_polygon(canvas, PackedVector2Array([Vector2(-50, 8), Vector2(52, 8), Vector2(38, 30), Vector2(-38, 30)]), WOOD_BROWN)
 	canvas.draw_line(Vector2(-46, 16), Vector2(47, 16), WOOD_BROWN.darkened(0.25), 2)
 	for wave_x in [-40.0, -8.0, 24.0]:
-		canvas.draw_arc(Vector2(wave_x, 40), 16, PI, TAU, 10, Color(0.45, 0.7, 0.95), 5, true)
+		canvas.draw_arc(Vector2(wave_x, 40), 16, PI, TAU, 24, Color(0.45, 0.7, 0.95), 5, true)
 
 
 static func draw_kite(canvas: CanvasItem) -> void:
