@@ -1148,11 +1148,16 @@ static func draw_goat(canvas: CanvasItem) -> void:
 
 static func draw_tiger(canvas: CanvasItem) -> void:
 	var tiger_orange: Color = Color(1.0, 0.55, 0.15)
+	var tail: PackedVector2Array = curve(Vector2(28, 26), Vector2(58, 32), Vector2(44, 0), Vector2(58, -12))
+	tapered(canvas, tail, 5, 4, tiger_orange)
+	tapered(canvas, tail.slice(25), 4.5, 4, NEAR_BLACK, false)
 	for paw_side in [-1.0, 1.0]:
 		shape(canvas, Vector2(paw_side * 20, 34), Vector2(12, 7), tiger_orange)
 	shape(canvas, Vector2(0, 18), Vector2(36, 20), tiger_orange)
-	for stripe_x in [-22.0, -8.0, 8.0, 22.0]:
-		canvas.draw_line(Vector2(stripe_x, 4), Vector2(stripe_x * 1.1, 18), NEAR_BLACK, 4, true)
+	for side in [-1.0, 1.0]:
+		for stripe_y in [14.0, 23.0]:
+			canvas.draw_line(Vector2(side * 35, stripe_y), Vector2(side * 26, stripe_y + 1), NEAR_BLACK, 4, true)
+		shape(canvas, Vector2(side * 11, 26), Vector2(8, 13), tiger_orange)
 	for ear_side in [-1.0, 1.0]:
 		shape(canvas, Vector2(ear_side * 24, -42), Vector2(10, 10), tiger_orange)
 		patch(canvas, Vector2(ear_side * 24, -42), Vector2(5, 5), NEAR_BLACK)
