@@ -1368,10 +1368,10 @@ static func draw_pirate(canvas: CanvasItem) -> void:
 static func draw_drum(canvas: CanvasItem) -> void:
 	var drum_red: Color = Color(0.88, 0.28, 0.3)
 	rounded_box(canvas, Rect2(-42, -6, 84, 44), 6, drum_red)
-	for cord_index in 6:
-		var left_x: float = -38.0 + cord_index * 14.0
-		canvas.draw_line(Vector2(left_x, 0), Vector2(left_x + 7, 32), GOLD, 3, true)
-		canvas.draw_line(Vector2(left_x + 7, 32), Vector2(left_x + 14, 0), GOLD, 3, true)
+	for cord_index in 5:
+		var left_x: float = -40.0 + cord_index * 16.0
+		canvas.draw_line(Vector2(left_x, 0), Vector2(left_x + 8, 32), GOLD, 3, true)
+		canvas.draw_line(Vector2(left_x + 8, 32), Vector2(left_x + 16, 0), GOLD, 3, true)
 	rounded_box(canvas, Rect2(-46, 32, 92, 8), 3, FUR_WHITE)
 	shape(canvas, Vector2(0, -8), Vector2(44, 10), FUR_WHITE)
 	for stick_side in [-1.0, 1.0]:
