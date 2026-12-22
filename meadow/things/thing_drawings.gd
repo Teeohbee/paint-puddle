@@ -156,7 +156,18 @@ static func outlined_polygon(canvas: CanvasItem, points: PackedVector2Array, col
 	canvas.draw_colored_polygon(points, colour)
 	var closed: PackedVector2Array = points.duplicate()
 	closed.append(points[0])
-	canvas.draw_polyline(closed, colour.darkened(0.35), OUTLINE_WIDTH, true)
+	canvas.draw_polyline(closed, colour.darkened(0.35), rim_width_for(points), true)
+
+
+## A thinner rim for small shapes, so beaks and ears aren't all outline.
+static func rim_width_for(points: PackedVector2Array) -> float:
+	var doubled_area: float = 0.0
+	var around: float = 0.0
+	for index in points.size():
+		var next: Vector2 = points[(index + 1) % points.size()]
+		doubled_area += points[index].cross(next)
+		around += points[index].distance_to(next)
+	return clampf(absf(doubled_area) / around * 0.45, 2.0, OUTLINE_WIDTH)
 
 
 static func rounded_box(canvas: CanvasItem, rect: Rect2, corner_radius: float, colour: Color) -> void:
