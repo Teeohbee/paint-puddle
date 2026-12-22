@@ -4,6 +4,7 @@ extends GameSuite
 const SpacePost := preload("res://prototype/space_post/space_post.gd")
 const Book := preload("res://ui/book.gd")
 const ParcelDrawings := preload("res://prototype/space_post/parcel_drawings.gd")
+const PlanetAtlas := preload("res://prototype/space_post/planet_atlas.gd")
 const PlanetBody := preload("res://prototype/space_post/bop/planet.gd")
 const SCREEN := Rect2(0, 0, 1920, 1080)
 
@@ -117,6 +118,34 @@ func test_every_parcel_has_its_own_stamp_name() -> void:
 func test_every_parcel_has_a_picture_for_its_stamp() -> void:
 	for parcel: Dictionary in SpacePost.PARCELS:
 		check(ParcelDrawings.can_draw(parcel["contents"]), "%s has a picture" % parcel["contents"])
+
+func test_the_3d_is_capped_at_1080p_and_only_in_space_post() -> void:
+	await open_space_post()
+	check(view.scale_3d_for(Vector2(3840, 2160)) == 0.5, "half size on a 4K screen")
+	check(view.scale_3d_for(Vector2(3840, 2400)) == 0.5, "black bars don't count")
+	check(view.scale_3d_for(Vector2(1920, 1080)) == 1.0 and view.scale_3d_for(Vector2(1280, 720)) == 1.0, "full size at 1080p and below")
+	var window := get_tree().root
+	var size_before := window.size
+	window.size = Vector2i(3840, 2160)
+	await frames(2)
+	check(is_equal_approx(window.scaling_3d_scale, view.scale_3d_for(window.size)), "it follows the screen: %s at %s" % [window.scaling_3d_scale, window.size])
+	get_tree().change_scene_to_file("res://ui/play_menu.tscn")
+	await frames(3)
+	check(window.scaling_3d_scale == 1.0, "everywhere else is back to normal")
+	window.size = size_before
+
+func test_the_baked_planets_cover_every_world() -> void:
+	var rows := ceili(SpacePost.WORLDS.size() / float(PlanetAtlas.COLUMNS))
+	check(PlanetAtlas.TEXTURE.get_size() == Vector2(PlanetAtlas.COLUMNS, rows) * PlanetAtlas.TILE, "a tile for each world: %s" % PlanetAtlas.TEXTURE.get_size())
+
+func test_resetting_the_stamps_leaves_the_rest_of_the_book() -> void:
+	GameSettings.record_found("stamps_collected", "Bath toy")
+	GameSettings.record_found("words_spelled", "cat")
+	GameSettings.record_found("book_parts_celebrated", "stamps")
+	GameSettings.reset_part("stamps")
+	check(GameSettings.found_in("stamps_collected").is_empty(), "the stamps are gone")
+	check(not GameSettings.has_found("book_parts_celebrated", "stamps"), "and finishing them again gets confetti")
+	check(GameSettings.has_found("words_spelled", "cat"), "but not the words")
 
 func test_book_shows_the_stamps() -> void:
 	GameSettings.record_found("stamps_collected", "Bath toy")

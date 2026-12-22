@@ -1,8 +1,8 @@
 extends MenuScreen
-## The book of everything found, in three parts. Words: each word spelled into
+## The book of everything found, in four parts. Words: each word spelled into
 ## life in the Meadow, with its picture. Colours: a puddle friend for every
 ## colour mixed, with what made it. Countries: a flag for every country found
-## in Map mode. Things not found yet are a grey "?", so
+## in Map mode. Stamps: one for every parcel delivered in Space Post. Things not found yet are a grey "?", so
 ## it's easy to see what's left. Thirty-two to a page, Back in the top-left
 ## corner, and a tall page tab either side. A tile is just its picture: the
 ## name of the tile you're on goes on a plate under the grid, where even the
@@ -11,7 +11,6 @@ extends MenuScreen
 ## gold star, and confetti the first time the Book opens after.
 
 const SpacePost := preload("res://prototype/space_post/space_post.gd")
-const PlanetAtlas := preload("res://prototype/space_post/planet_atlas.gd")
 const ENTRY_TILE_SIZE: Vector2 = Vector2(150, 150)
 ## Smaller than the usual Back: on a page it tucks into the corner, as the page tabs take both sides.
 const PAGE_BACK_TILE_SIZE: Vector2 = Vector2(150, 150)
@@ -64,15 +63,8 @@ func _ready() -> void:
 	found_label = make_heading("", 165)
 	found_label.add_theme_font_size_override("font_size", 40)
 	found_label.add_theme_constant_override("outline_size", 16)
-	if shows_stamps():
-		add_child(PlanetAtlas.new())
 	show_sections(last_choice("book", "words"))
 	celebrate_newly_finished_parts()
-
-
-## Stamps come from Space Post, which is only in debug builds until it is released.
-static func shows_stamps() -> bool:
-	return OS.is_debug_build()
 
 
 ## Every thing a Meadow task can bring to life, in the order the tasks come:
@@ -153,19 +145,17 @@ func show_sections(section_to_focus: String) -> void:
 	page_holder = row.get_parent()
 	var back: MenuTile = make_back_tile()
 	back.chosen.connect(func(): SceneManager.go_to("res://ui/play_menu.tscn"))
-	var tile_size: Vector2 = Vector2.ONE * (340 if shows_stamps() else 400)
+	var tile_size: Vector2 = Vector2.ONE * 340
 	var words: MenuTile = make_tile("Words", "", PaintColours.ORANGE, tile_size)
 	words.picture = "thing:cat"
 	var colours: MenuTile = make_tile("Colours", "colour_set:paint", PaintColours.BLUE, tile_size)
 	var countries: MenuTile = make_tile("Countries", "", PaintColours.GREEN, tile_size)
 	countries.picture = "flag:japan"
-	var parts: Dictionary = {"words": words, "colours": colours, "countries": countries}
-	if shows_stamps():
-		var stamps: MenuTile = make_tile("Stamps", "", PaintColours.CYAN, tile_size)
-		stamps.picture = "stamp:Ring polish"
-		stamps.icon_scale = 0.38
-		stamps.icon_height = 0.36
-		parts["stamps"] = stamps
+	var stamps: MenuTile = make_tile("Stamps", "", PaintColours.CYAN, tile_size)
+	stamps.picture = "stamp:Ring polish"
+	stamps.icon_scale = 0.38
+	stamps.icon_height = 0.36
+	var parts: Dictionary = {"words": words, "colours": colours, "countries": countries, "stamps": stamps}
 	for book_section: String in parts:
 		var tile: MenuTile = parts[book_section]
 		var total: int = entries_for(book_section).size()

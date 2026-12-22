@@ -125,6 +125,19 @@ the D-pad (a slow test proves it).
   everything" in the grown-up settings.
 - Reset has a Write part. Letters live in `tracing/tracing_letters.gd`.
 
+## Space Post
+
+Fly Bop round the solar system delivering parcels. Each address is a riddle
+("To the hottest planet"), and orbiting a world opens a card of facts to check
+it against. Bop flies on the stick, and how far you push sets how fast he goes;
+the D-pad works too. The worlds really go round the Sun.
+
+- Every parcel gives a stamp for the Book, with what was inside on it. Parcels
+  already delivered don't come round again until all 30 are in.
+- Reset has a Book stamps part.
+- The cards, stamps and Book use a flat picture of the planets. If a planet's
+  look changes, bake it again: `godot --path . -s tools/bake_planet_atlas.gd`.
+
 Splat is archived: it has no tile, but its code and tests stay, to be
 reworked.
 

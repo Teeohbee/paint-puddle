@@ -22,7 +22,6 @@ const STAMP_SECONDS := 4.5
 const STAMP_POP := 0.35
 
 var sim: SpacePost
-var atlas: PlanetAtlas
 var font: Font
 var hint: ControlsHint
 var flash := 0.0
@@ -30,9 +29,8 @@ var stamp := -1
 var stamp_t := 0.0
 
 
-func _init(space_post: SpacePost, planet_atlas: PlanetAtlas, hud_font: Font) -> void:
+func _init(space_post: SpacePost, hud_font: Font) -> void:
 	sim = space_post
-	atlas = planet_atlas
 	font = hud_font
 
 
@@ -137,7 +135,7 @@ func _draw_world_card(world: int) -> void:
 
 func _draw_world_heading(world: int, card: Rect2) -> void:
 	Paper.draw_card(self, card, PaintColours.CREAM)
-	atlas.draw_planet(self, world, card.position + Vector2(84, 66), 34.0)
+	PlanetAtlas.draw_planet(self, world, card.position + Vector2(84, 66), 34.0)
 	draw_string(font, card.position + Vector2(162, 84), SpacePost.WORLDS[world]["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 52, PaintColours.INK)
 
 

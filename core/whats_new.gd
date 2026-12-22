@@ -8,6 +8,7 @@ class_name WhatsNew
 const NEW_THINGS: Array[Dictionary] = [
 	{"id": "meadow_medium", "line": "New: Meadow Medium!",
 		"trail": {"title": "Play", "play_menu": "Meadow", "meadow_difficulty": "Medium"}},
+	{"id": "space_post", "line": "New: Space Post!", "trail": {"title": "Play", "play_menu": "Space Post"}},
 ]
 
 
