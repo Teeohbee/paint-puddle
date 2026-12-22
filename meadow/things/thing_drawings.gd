@@ -402,6 +402,8 @@ static func draw_owl(canvas: CanvasItem) -> void:
 		outlined_polygon(canvas, PackedVector2Array([Vector2(tuft_side * 14, -40), Vector2(tuft_side * 34, -62),
 			Vector2(tuft_side * 32, -30)]), FUR_BROWN)
 	shape(canvas, Vector2(0, -4), Vector2(36, 40), FUR_BROWN)
+	for wing_side in [-1.0, 1.0]:
+		shape(canvas, Vector2(wing_side * 33, 4), Vector2(9, 23), FUR_BROWN.darkened(0.12), wing_side * 0.15)
 	patch(canvas, Vector2(0, 14), Vector2(22, 20), Color(0.95, 0.86, 0.7))
 	for feather_y in [8.0, 18.0, 28.0]:
 		canvas.draw_arc(Vector2(0, feather_y), 6, 0.3, PI - 0.3, 24, FUR_BROWN, 2.0, true)
