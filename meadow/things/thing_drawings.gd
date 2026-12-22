@@ -1389,11 +1389,14 @@ static func draw_shell(canvas: CanvasItem) -> void:
 
 static func draw_cheese(canvas: CanvasItem) -> void:
 	var cheese_yellow: Color = Color(1.0, 0.84, 0.35)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(40, 36), Vector2(58, 24), Vector2(58, -24), Vector2(40, -12)]), cheese_yellow.darkened(0.12))
-	outlined_polygon(canvas, PackedVector2Array([Vector2(-54, 36), Vector2(40, -12), Vector2(58, -24)]), cheese_yellow.lightened(0.25))
-	outlined_polygon(canvas, PackedVector2Array([Vector2(-54, 36), Vector2(40, 36), Vector2(40, -12)]), cheese_yellow)
-	for hole in [[Vector2(14, 22), 6.0], [Vector2(28, 4), 5.0], [Vector2(-10, 28), 4.0], [Vector2(30, 26), 3.5], [Vector2(50, 0), 4.0]]:
-		canvas.draw_circle(hole[0], hole[1], cheese_yellow.darkened(0.2))
+	var tip: Vector2 = Vector2(-56, 4)
+	var front_corner: Vector2 = Vector2(54, -8)
+	outlined_polygon(canvas, PackedVector2Array([tip, front_corner, Vector2(54, 30), Vector2(-56, 40)]), cheese_yellow)
+	outlined_polygon(canvas, PackedVector2Array([Vector2(-51, 3), Vector2(51, -8), Vector2(24, -36)]), cheese_yellow.lightened(0.35))
+	for hole in [[Vector2(-30, 22), 7.0], [Vector2(-4, 12), 5.0], [Vector2(12, 26), 6.0], [Vector2(36, 9), 8.0], [Vector2(42, 25), 3.5]]:
+		canvas.draw_circle(hole[0], hole[1], cheese_yellow.darkened(0.22))
+	for hole in [[Vector2(2, -14), 7.0], [Vector2(26, -20), 6.0]]:
+		patch(canvas, hole[0], Vector2(hole[1], hole[1] * 0.55), cheese_yellow.darkened(0.08))
 
 
 static func draw_king(canvas: CanvasItem) -> void:
