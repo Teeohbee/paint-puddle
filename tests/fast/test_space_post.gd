@@ -132,6 +132,21 @@ func test_orbit_names_hide_while_bop_orbits() -> void:
 	await frames(60)
 	check(label.visible, "and come back when he leaves")
 
+func test_the_controls_hint_is_a_stick_that_follows_the_push() -> void:
+	await open_space_post()
+	var hint: ControlsHint = view.hud.hint
+	check(hint.shows_stick and hint.glow.keys() == ["jump"], "a stick and A, with no arrows to light")
+	Input.action_press("move_right", 0.6)
+	await frames(30)
+	var part_way: Vector2 = hint.stick_push
+	Input.action_press("move_right", 1.0)
+	await frames(30)
+	check(part_way.x > 0.2 and part_way.x < 0.8, "a gentle push moves it part of the way: %s" % part_way)
+	check(hint.stick_push.x > 0.95, "a full push moves it all the way: %s" % hint.stick_push)
+	Input.action_release("move_right")
+	await frames(30)
+	check(hint.stick_push.length() < 0.05, "letting go springs it back: %s" % hint.stick_push)
+
 func test_bop_cannot_fly_through_the_sun() -> void:
 	await open_space_post()
 	var ray: MeshInstance3D = view.sun.rays.get_child(0)

@@ -41,6 +41,7 @@ func _ready() -> void:
 	hint = ControlsHint.new()
 	hint.shows_jump = false
 	hint.shows_act_button = true
+	hint.shows_stick = true
 	add_child(hint)
 
 
