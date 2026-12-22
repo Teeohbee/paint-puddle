@@ -845,13 +845,16 @@ static func draw_tractor(canvas: CanvasItem) -> void:
 static func draw_dinosaur(canvas: CanvasItem) -> void:
 	for leg_x in [-10.0, 6.0, 24.0, 36.0]:
 		leg(canvas, Vector2(leg_x, 16), DINO_TEAL, 11)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(36, 0), Vector2(66, 26), Vector2(30, 18)]), DINO_TEAL)
-	for plate_index in 5:
-		var plate_x: float = -14.0 + plate_index * 12.0
+	var tail: PackedVector2Array = curve(Vector2(32, 6), Vector2(48, 10), Vector2(54, 24), Vector2(72, 20))
+	tapered(canvas, tail, 12, 2, DINO_TEAL)
+	var neck: PackedVector2Array = curve(Vector2(-6, 2), Vector2(-24, -8), Vector2(-20, -30), Vector2(-36, -44))
+	tapered(canvas, neck, 12, 7, DINO_TEAL)
+	for plate_index in 4:
+		var plate_x: float = 0.0 + plate_index * 12.0
 		outlined_polygon(canvas, PackedVector2Array([Vector2(plate_x - 6, -16), Vector2(plate_x, -30), Vector2(plate_x + 6, -16)]), PaintColours.ORANGE)
 	shape(canvas, Vector2(12, 4), Vector2(34, 22), DINO_TEAL)
-	canvas.draw_line(Vector2(-14, -2), Vector2(-34, -40), DINO_TEAL.darkened(0.35), 16, true)
-	canvas.draw_line(Vector2(-14, -2), Vector2(-34, -40), DINO_TEAL, 12, true)
+	tapered(canvas, tail, 12, 2, DINO_TEAL, false)
+	tapered(canvas, neck, 12, 7, DINO_TEAL, false)
 	shape(canvas, Vector2(-42, -46), Vector2(16, 11), DINO_TEAL)
 	eye(canvas, Vector2(-44, -50), 5)
 	smile(canvas, Vector2(-48, -44), 5)
