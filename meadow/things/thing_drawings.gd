@@ -329,12 +329,12 @@ static func draw_dog(canvas: CanvasItem) -> void:
 static func draw_hen(canvas: CanvasItem) -> void:
 	for leg_x in [-8.0, 10.0]:
 		canvas.draw_line(Vector2(leg_x, 18), Vector2(leg_x, GROUND_Y), BEAK_ORANGE, 5, true)
-	outlined_polygon(canvas, PackedVector2Array([Vector2(26, -8), Vector2(52, -34), Vector2(46, 6)]), FUR_WHITE)
+	for feather_tilt in [-0.2, -0.6, -1.0]:
+		shape(canvas, Vector2(32, -4) + Vector2.from_angle(feather_tilt) * 14, Vector2(17, 6), FUR_WHITE, feather_tilt)
 	shape(canvas, Vector2(4, 0), Vector2(36, 28), FUR_WHITE)
 	shape(canvas, Vector2(8, 4), Vector2(18, 12), Color(0.92, 0.9, 0.86), 0.3)
+	puffs(canvas, [Vector2(-34, -49), Vector2(-24, -53), Vector2(-14, -49)], 6, PaintColours.RED)
 	shape(canvas, Vector2(-24, -30), Vector2(18, 18), FUR_WHITE)
-	for comb_x in [-30.0, -22.0, -14.0]:
-		canvas.draw_circle(Vector2(comb_x, -48), 6, PaintColours.RED)
 	outlined_polygon(canvas, PackedVector2Array([Vector2(-40, -32), Vector2(-54, -26), Vector2(-40, -22)]), BEAK_ORANGE)
 	patch(canvas, Vector2(-38, -16), Vector2(4, 7), PaintColours.RED)
 	eye(canvas, Vector2(-28, -34), 5)
