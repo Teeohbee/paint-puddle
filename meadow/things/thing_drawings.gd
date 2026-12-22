@@ -1077,11 +1077,11 @@ static func draw_crab(canvas: CanvasItem) -> void:
 static func draw_snake(canvas: CanvasItem) -> void:
 	var snake_green: Color = Color(0.5, 0.78, 0.3)
 	var body: PackedVector2Array = PackedVector2Array()
-	for step in 13:
-		body.append(Vector2(62.0 - step * 6.0, 30 + sin(step * 0.8) * 6))
-	body.append_array(PackedVector2Array([Vector2(-22, 30), Vector2(-32, 22), Vector2(-38, 8), Vector2(-40, -6)]))
-	outlined_line(canvas, body, snake_green, 16)
-	for spot_index in range(1, 14, 3):
+	for step in 48:
+		body.append(Vector2(lerpf(66, -16, step / 48.0), 30 + sin(step / 48.0 * TAU * 1.5) * 6))
+	body.append_array(curve(Vector2(-16, 30), Vector2(-36, 28), Vector2(-36, 6), Vector2(-42, -8)))
+	tapered(canvas, body, 2, 9, snake_green)
+	for spot_index in range(14, 72, 11):
 		patch(canvas, body[spot_index], Vector2(4, 3), GOLD)
 	canvas.draw_line(Vector2(-62, -12), Vector2(-74, -10), SNAKE_TONGUE, 3, true)
 	for fork in [-4.0, 4.0]:
