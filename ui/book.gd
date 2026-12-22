@@ -440,6 +440,9 @@ func show_close_up(from_tile: MenuTile) -> void:
 		big.subtitle = MapData.continent(MapData.country(from_tile.picture.trim_prefix("flag:"))["home"])["name"]
 	elif from_tile.picture.begins_with("stamp:"):
 		big.subtitle = SpacePost.PARCELS[SpacePost.parcel_named(from_tile.picture.trim_prefix("stamp:"))]["to"]
+		# A stamp is taller than the other pictures, so it needs a smaller share to clear the name
+		big.icon_scale = 0.36
+		big.icon_height = 0.33
 	holder.add_child(big)
 	big.chosen.connect(hide_close_up.bind(from_tile))
 	keep_focus_on(big)
