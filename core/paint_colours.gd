@@ -15,4 +15,5 @@ const MAGENTA: Color = Color(0.95, 0.3, 0.72)
 const RAINBOW: Array[Color] = [RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE]
 
 const CREAM: Color = Color(1.0, 0.97, 0.9)
+const NIGHT: Color = Color(0.2, 0.2, 0.45)
 const INK: Color = Color(0.17, 0.13, 0.25)

@@ -27,7 +27,7 @@ func _ready() -> void:
 	var bottom_row: Array[MenuTile] = [map, clock, book, players]
 	var space_post: MenuTile
 	if OS.is_debug_build():
-		space_post = make_tile("Space Post", "space_post", PaintColours.BLUE, PLACE_TILE_SIZE)
+		space_post = make_tile("Space Post", "space_post", PaintColours.NIGHT, PLACE_TILE_SIZE)
 		bottom_row.append(space_post)
 	# Back on its own on the left, then the places in two rows beside it
 	var row: HBoxContainer = make_tile_row(GRID_TOP, BACK_GAP)
