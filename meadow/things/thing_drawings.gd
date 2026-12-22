@@ -289,6 +289,18 @@ static func tapered(canvas: CanvasItem, points: PackedVector2Array, start_radius
 			canvas.draw_circle(points[index], radius + (OUTLINE_WIDTH if is_rim else 0.0), rim_of(colour) if is_rim else colour)
 
 
+## A bat's or dragon's wing: skin hanging in scallops between the tips of its fingers.
+static func wing(canvas: CanvasItem, shoulder: Vector2, wrist: Vector2, finger_tips: Array[Vector2], colour: Color) -> void:
+	var edge: PackedVector2Array = PackedVector2Array([shoulder, wrist])
+	for index in finger_tips.size() - 1:
+		var pull: Vector2 = finger_tips[index].lerp(finger_tips[index + 1], 0.5).lerp(wrist, 0.35)
+		edge.append_array(curve(finger_tips[index], pull, pull, finger_tips[index + 1]).slice(0, -1))
+	edge.append(finger_tips.back())
+	outlined_polygon(canvas, edge, colour)
+	for finger_tip in finger_tips.slice(1, -1):
+		canvas.draw_line(wrist, finger_tip, rim_of(colour), 2.5, true)
+
+
 # --- Animals ---------------------------------------------------------------
 
 static func draw_cat(canvas: CanvasItem) -> void:
@@ -494,10 +506,9 @@ static func draw_duck(canvas: CanvasItem) -> void:
 static func draw_bat(canvas: CanvasItem) -> void:
 	var bat_purple: Color = Color(0.45, 0.35, 0.6)
 	for wing_side in [-1.0, 1.0]:
-		outlined_polygon(canvas, PackedVector2Array([
-			Vector2(wing_side * 14, -14), Vector2(wing_side * 40, -36), Vector2(wing_side * 62, -22),
-			Vector2(wing_side * 52, -10), Vector2(wing_side * 42, 2), Vector2(wing_side * 28, -4), Vector2(wing_side * 16, 8),
-		]), bat_purple)
+		var mirror: Vector2 = Vector2(wing_side, 1)
+		wing(canvas, Vector2(12, -14) * mirror, Vector2(40, -40) * mirror, [Vector2(62, -20) * mirror, Vector2(50, 2) * mirror,
+			Vector2(32, 8) * mirror, Vector2(14, 10) * mirror], bat_purple)
 	for ear_side in [-1.0, 1.0]:
 		outlined_polygon(canvas, PackedVector2Array([Vector2(ear_side * 6, -28), Vector2(ear_side * 16, -48),
 			Vector2(ear_side * 20, -22)]), bat_purple)
