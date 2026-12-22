@@ -489,12 +489,14 @@ static func draw_bug(canvas: CanvasItem) -> void:
 # --- Things ----------------------------------------------------------------
 
 static func draw_bus(canvas: CanvasItem) -> void:
+	var glass_blue: Color = Color(0.75, 0.9, 1.0)
 	rounded_box(canvas, Rect2(-60, -46, 120, 72), 14, PaintColours.RED)
-	for window_index in 4:
-		rounded_box(canvas, Rect2(-50 + window_index * 26, -36, 20, 22), 5, Color(0.75, 0.9, 1.0))
-	canvas.draw_line(Vector2(-60, 0), Vector2(60, 0), FUR_WHITE, 5)
-	rounded_box(canvas, Rect2(46, -36, 8, 10), 2, GOLD)
-	wheel(canvas, Vector2(-34, 28), 13)
+	canvas.draw_line(Vector2(-60, 2), Vector2(60, 2), FUR_WHITE, 5)
+	rounded_box(canvas, Rect2(-56, -36, 24, 28), 5, glass_blue)
+	for window_index in 3:
+		rounded_box(canvas, Rect2(-20 + window_index * 26, -36, 17, 20), 5, glass_blue)
+	canvas.draw_circle(Vector2(-53, 13), 5, PaintColours.YELLOW)
+	wheel(canvas, Vector2(-32, 28), 13)
 	wheel(canvas, Vector2(34, 28), 13)
 
 
