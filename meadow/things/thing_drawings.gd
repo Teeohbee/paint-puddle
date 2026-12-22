@@ -417,9 +417,17 @@ static func draw_fish(canvas: CanvasItem) -> void:
 	var fish_orange: Color = Color(1.0, 0.55, 0.2)
 	outlined_polygon(canvas, PackedVector2Array([Vector2(28, -4), Vector2(58, -28), Vector2(58, 20)]), fish_orange)
 	outlined_polygon(canvas, PackedVector2Array([Vector2(-6, -24), Vector2(14, -40), Vector2(20, -20)]), fish_orange)
-	shape(canvas, Vector2(-4, -4), Vector2(40, 26), fish_orange)
-	for stripe_x in [4.0, 18.0]:
-		canvas.draw_arc(Vector2(stripe_x, -4), 22, -0.9, 0.9, 10, FUR_WHITE, 5, true)
+	var body: Vector2 = Vector2(-4, -4)
+	var body_radii: Vector2 = Vector2(40, 26)
+	shape(canvas, body, body_radii, fish_orange)
+	for stripe_x in [2.0, 21.0]:
+		var stripe: PackedVector2Array = PackedVector2Array()
+		for edge in [[stripe_x, 1.0], [stripe_x + 7.0, -1.0]]:
+			var half_height: float = body_radii.y * sqrt(1.0 - pow(edge[0] / body_radii.x, 2.0))
+			for step in 13:
+				var up_the_edge: float = lerpf(-1.0, 1.0, step / 12.0) * edge[1]
+				stripe.append(body + Vector2(edge[0] + 4.0 * (1.0 - up_the_edge * up_the_edge), up_the_edge * half_height))
+		canvas.draw_colored_polygon(stripe, FUR_WHITE)
 	eye(canvas, Vector2(-24, -10), 8)
 	smile(canvas, Vector2(-34, 2), 5)
 	shine(canvas, Vector2(-8, -18), 7)
