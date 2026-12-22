@@ -383,7 +383,7 @@ static func draw_fox(canvas: CanvasItem) -> void:
 	for leg_x in [-22.0, -8.0, 12.0, 26.0]:
 		leg(canvas, Vector2(leg_x, 20), NEAR_BLACK, 8)
 	shape(canvas, Vector2(4, 10), Vector2(38, 20), FUR_ORANGE)
-	patch(canvas, Vector2(-18, 14), Vector2(12, 10), FUR_WHITE)
+	patch(canvas, Vector2(-20, 5), Vector2(11, 14), FUR_WHITE)
 	for ear_side in [-1.0, 1.0]:
 		outlined_polygon(canvas, PackedVector2Array([Vector2(-28 + ear_side * 6, -38), Vector2(-28 + ear_side * 20, -64),
 			Vector2(-28 + ear_side * 22, -34)]), FUR_ORANGE)
