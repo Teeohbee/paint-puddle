@@ -686,8 +686,8 @@ static func draw_jar(canvas: CanvasItem) -> void:
 static func draw_dish(canvas: CanvasItem) -> void:
 	var bowl_blue: Color = PaintColours.BLUE.lightened(0.35)
 	var bowl: PackedVector2Array = PackedVector2Array()
-	for step in 17:
-		var angle: float = PI * step / 16.0
+	for step in 33:
+		var angle: float = PI * step / 32.0
 		bowl.append(Vector2(cos(angle) * 56, -4 + sin(angle) * 40))
 	outlined_polygon(canvas, bowl, bowl_blue)
 	rounded_box(canvas, Rect2(-20, 32, 40, 8), 3, bowl_blue)
@@ -695,8 +695,11 @@ static func draw_dish(canvas: CanvasItem) -> void:
 	patch(canvas, Vector2(0, -2), Vector2(46, 8), Color(1.0, 0.55, 0.3))
 	for dot_x in [-24.0, 0.0, 22.0]:
 		canvas.draw_circle(Vector2(dot_x, -4), 4, Color(1.0, 0.85, 0.4))
-	canvas.draw_line(Vector2(-40, 12), Vector2(40, 12), FUR_WHITE, 4, true)
-	shine(canvas, Vector2(-34, 14), 6)
+	var stripe: PackedVector2Array = PackedVector2Array()
+	for step in 33:
+		stripe.append(Vector2(cos(PI * step / 32.0) * 50, 7 + sin(PI * step / 32.0) * 13))
+	canvas.draw_polyline(stripe, FUR_WHITE, 4, true)
+	shine(canvas, Vector2(-32, 23), 5)
 
 
 static func draw_bell(canvas: CanvasItem) -> void:
