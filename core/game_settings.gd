@@ -45,6 +45,8 @@ const DEFAULT_PROGRESS: Dictionary = {
 	"clock_rung_intros_seen": 0,
 	# How many letters traced, 0 to 26, in TracingLetters order. The next one is open.
 	"letters_traced": 0,
+	# How many mazes finished, in MazeLevels order. The next one is open.
+	"mazes_finished": 0,
 }
 
 ## Lists of things found, by name, in the order they were found. The last

@@ -30,6 +30,7 @@ var look_direction: Vector2 = Vector2.DOWN
 ## Off for things that hop, which squash up and down whichever way they look.
 var stretch_follows_look: bool = true
 var squash_stretch: SquashStretchSpring = SquashStretchSpring.new()
+var was_moving: bool = false
 
 var wobble_time: float = 0.0
 var seconds_until_next_blink: float = 2.0
@@ -41,6 +42,18 @@ func _process(delta: float) -> void:
 	squash_stretch.step(delta)
 	update_blink(delta)
 	queue_redraw()
+
+
+## A stretch on setting off, a squash on stopping, and eyes on where it's going.
+func react_to_steering(push: Vector2, delta: float) -> void:
+	var is_moving: bool = push != Vector2.ZERO
+	if is_moving and not was_moving:
+		squash_stretch.kick(Vector2(6.0, -5.0))
+	elif was_moving and not is_moving:
+		squash_stretch.kick(Vector2(-5.0, 4.0))
+	was_moving = is_moving
+	if is_moving:
+		look_direction = look_direction.lerp(push.normalized(), minf(12.0 * delta, 1.0)).normalized()
 
 
 func update_blink(delta: float) -> void:

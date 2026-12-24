@@ -14,7 +14,6 @@ var mover: TopDownMover = TopDownMover.new()
 var magnet_picker: MagnetPicker = MagnetPicker.new()
 ## Off in Meadow Medium: letting go stops where it stops, so steering is all his.
 var uses_magnet: bool = true
-var was_moving: bool = false
 ## Which paint the blob is wearing - see PaintMixing.
 var paint_name: String = "clean"
 var colour_tween: Tween
@@ -51,9 +50,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity = mover.next_velocity(velocity, input_direction, delta)
 	move_and_slide()
-	react_to_starting_and_stopping(input_direction)
-	if input_direction != Vector2.ZERO:
-		look.look_direction = look.look_direction.lerp(input_direction.normalized(), 12.0 * delta).normalized()
+	look.react_to_steering(input_direction, delta)
 
 
 ## When the D-pad is let go near a puddle, pot or fountain, the blob drifts
@@ -62,12 +59,3 @@ func pull_towards(magnet: Node2D, delta: float) -> void:
 	var to_magnet: Vector2 = magnet.global_position - global_position
 	var wanted_velocity: Vector2 = (to_magnet * 5.0).limit_length(MAGNET_TOP_SPEED)
 	velocity = velocity.move_toward(wanted_velocity, MAGNET_PULL_RATE * delta)
-
-
-func react_to_starting_and_stopping(input_direction: Vector2) -> void:
-	var is_moving: bool = input_direction != Vector2.ZERO
-	if is_moving and not was_moving:
-		look.squash_stretch.kick(Vector2(6.0, -5.0))
-	elif was_moving and not is_moving:
-		look.squash_stretch.kick(Vector2(-5.0, 4.0))
-	was_moving = is_moving
