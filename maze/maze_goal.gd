@@ -7,6 +7,8 @@ const DRAWN_FOR_RADIUS: float = 57.0
 
 var time: float = 0.0
 var hat: String = ""
+## The blob stands where the flag was, so only the glow is left.
+var is_reached: bool = false
 
 
 func _init(layout: MazeLayout, hat_to_win: String = "") -> void:
@@ -23,6 +25,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_glow()
+	if is_reached:
+		return
 	if hat == "":
 		draw_flag()
 	else:

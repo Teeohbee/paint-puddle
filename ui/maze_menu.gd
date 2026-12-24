@@ -50,7 +50,7 @@ func _ready() -> void:
 func make_maze_tile(index: int) -> MenuTile:
 	var tile: MenuTile = make_tile("", "text:%d" % (index + 1), MazeThemes.colour_for_row(MazeLevels.row_of(index)), MAZE_TILE_SIZE)
 	tile.icon_height = 0.5
-	tile.icon_scale = 0.5
+	tile.shows_padlock = false
 	tile.is_locked = not MazeLevels.is_open(index)
 	if Hats.is_won(MazeLevels.hat_for(index)):
 		tile.badge = "hat:" + MazeLevels.hat_for(index)

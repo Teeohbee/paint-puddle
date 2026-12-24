@@ -246,6 +246,7 @@ func finish() -> void:
 	if hat_to_win != "":
 		win_the_hat()
 		return
+	create_tween().tween_property(goal, "is_reached", true, 0.0).set_delay(0.3)
 	Sound.play("chime", 0.0)
 	effects_layer.add_child(Confetti.new())
 	FloatingText.show_at(effects_layer, Vector2(960, 540), "You did it!", PaintColours.PURPLE, 130, 2.4, 60.0)
