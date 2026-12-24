@@ -47,6 +47,8 @@ const DEFAULT_PROGRESS: Dictionary = {
 	"letters_traced": 0,
 	# How many mazes finished, in MazeLevels order. The next one is open.
 	"mazes_finished": 0,
+	# The hat he's wearing, as its place in Hats.ORDER counting from 1. 0 is none.
+	"hat_worn": 0,
 }
 
 ## Lists of things found, by name, in the order they were found. The last
@@ -57,7 +59,7 @@ const DEFAULT_PROGRESS: Dictionary = {
 const CLOCK_PROGRESS_NAMES: Array[String] = ["clock_rungs_cleared", "clock_first_try_run", "clock_run_day", "clock_rung_intros_seen"]
 
 ## new_things_tried is the new modes and difficulties played since they were announced (see WhatsNew).
-const COLLECTION_NAMES: Array[String] = ["words_spelled", "colours_found", "book_parts_celebrated", "countries_found", "new_things_tried", "stamps_collected"]
+const COLLECTION_NAMES: Array[String] = ["words_spelled", "colours_found", "book_parts_celebrated", "countries_found", "new_things_tried", "stamps_collected", "hats_won"]
 
 var save_file_path: String = "user://save.json"
 var settings: Dictionary = {}
