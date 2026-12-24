@@ -1,7 +1,7 @@
 extends GameSuite
 # Something new in a release - a mode, a difficulty - is announced on the title: a rainbow line along the bottom
 # and "New!" stickers on the tiles that lead to it. It only shows once he can get there, and it goes for good
-# once he's played it. The Meadow Medium tests start with Space Post already tried.
+# once he's played it. Maze is the newest, so the tests for older things start with it already tried.
 
 const BirthdayScript = preload("res://core/birthday.gd")
 
@@ -10,6 +10,7 @@ var birthday_path := "user://test_whats_new_birthday_%d.json" % OS.get_process_i
 func before_test() -> void:
 	super()
 	BirthdayScript.file_path = birthday_path
+	WhatsNew.mark_tried("maze")
 
 func after_test() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(birthday_path))
@@ -98,5 +99,15 @@ func test_space_post_is_announced_until_it_is_played() -> void:
 	await open("res://ui/play_menu.tscn")
 	check(stickered_words() == ["Space Post"], "and on its tile: %s" % [stickered_words()])
 	await open("res://prototype/space_post/space_post.tscn")
+	title = await open_title()
+	check(title.whats_new_line == null and stickered_words().is_empty(), "playing it once puts that away")
+
+func test_maze_is_announced_until_it_is_played() -> void:
+	GameSettings.collections["new_things_tried"] = ["space_post"] as Array[String]
+	var title = await open_title()
+	check(title.whats_new_line != null and title.whats_new_line.text == "New: Maze!", "the title says Maze is new")
+	await open("res://ui/play_menu.tscn")
+	check(stickered_words() == ["Maze"], "a sticker on its tile: %s" % [stickered_words()])
+	await open("res://maze/maze_mode.tscn")
 	title = await open_title()
 	check(title.whats_new_line == null and stickered_words().is_empty(), "playing it once puts that away")

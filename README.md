@@ -125,6 +125,20 @@ the D-pad (a slow test proves it).
   everything" in the grown-up settings.
 - Reset has a Write part. Letters live in `tracing/tracing_letters.gd`.
 
+## Maze
+
+Sixty hedge mazes, each all on screen at once, growing from 10x6 to 24x12. There's no timer, score or
+danger. Each row of six brings a twist: plain mazes, loops, one-way gaps, burrows, then buttons and gates.
+The second thirty mix the twists together.
+The blob leaves a paint trail wherever it's been, and a butterfly shows the way if he's stuck for a while.
+
+Every other maze has a hat to win, thirty in all. Player one wears it all over the game; the dressing-up box on the maze
+menu changes it. After the first six mazes, Surprise! makes a new maze every time, no harder than the ones
+he's finished.
+
+The mazes are made from a size, a seed and their twists in `maze/maze_levels.gd`. To choose new seeds, run
+`godot --headless --path . -s tools/pick_mazes.gd -- 1 60`.
+
 ## Space Post
 
 Fly Bop round the solar system delivering parcels. Each address is a riddle

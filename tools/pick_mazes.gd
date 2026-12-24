@@ -8,8 +8,6 @@ const SEEDS_TO_TRY: int = 400
 const SHOWN: int = 4
 ## How much of the maze the way through should cover: enough to be a journey, not a tour of every cell.
 const ROUTE_SHARE: float = 0.36
-## The controls reminder sits over this corner, so nothing that matters should start there.
-const UNDER_THE_REMINDER: Rect2 = Rect2(0, 0, 220, 150)
 
 
 func _initialize() -> void:
@@ -40,7 +38,7 @@ func judge(level: Dictionary, maze_seed: int) -> Dictionary:
 	score -= absf(route.size() - grid.cell_count() * ROUTE_SHARE) * 1.5
 	# Across the screen reads as a journey, and the finish wants to be somewhere he heads for
 	score += absf(layout.centre_of(grid.finish).x - layout.centre_of(grid.start).x) / 100.0
-	if UNDER_THE_REMINDER.has_point(layout.centre_of(grid.start)) or not has_all_twists or not solver.never_traps():
+	if not has_all_twists or not load("res://maze/maze_levels.gd").is_fair(grid):
 		score -= 1000.0
 	return {"seed": maze_seed, "score": snappedf(score, 0.1), "route": route.size(),
 		"choices": solver.choices_on(route), "dead_ends": solver.dead_ends().size()}

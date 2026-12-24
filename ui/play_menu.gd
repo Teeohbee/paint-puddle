@@ -1,5 +1,6 @@
 extends MenuScreen
-## Where shall we play? The Meadow, the Hills, Paint, Write, the Map, the Clock or Space Post - or look at the book.
+## Where shall we play? The Meadow, the Hills, Paint, Write, the Maze, the Map, the Clock or
+## Space Post - or look at the book.
 ## Starts on whichever was picked last.
 
 const PLACE_TILE_SIZE: Vector2 = Vector2(250, 250)
@@ -19,12 +20,13 @@ func _ready() -> void:
 	var paint: MenuTile = make_tile("Paint", "paint", PaintColours.GREEN, PLACE_TILE_SIZE)
 	# Write has Splat's old place. Splat is archived: its code stays, with no tile.
 	var write: MenuTile = make_tile("Write", "text:a", PaintColours.YELLOW, PLACE_TILE_SIZE)
+	var maze: MenuTile = make_tile("Maze", "maze", PaintColours.MAGENTA, PLACE_TILE_SIZE)
 	var map: MenuTile = make_tile("Map", "map", PaintColours.PURPLE, PLACE_TILE_SIZE)
 	var clock: MenuTile = make_tile("Clock", "clock", PaintColours.CYAN, PLACE_TILE_SIZE)
 	var book: MenuTile = make_tile("Book", "book", PaintColours.ORANGE, PLACE_TILE_SIZE)
 	var space_post: MenuTile = make_tile("Space Post", "space_post", PaintColours.NIGHT, PLACE_TILE_SIZE)
 	var players: MenuTile = make_players_tile()
-	var top_row: Array[MenuTile] = [meadow, hills, paint, write]
+	var top_row: Array[MenuTile] = [meadow, hills, paint, write, maze]
 	var bottom_row: Array[MenuTile] = [map, clock, book, space_post, players]
 	# Back on its own on the left, then the places in two rows beside it
 	var row: HBoxContainer = make_tile_row(GRID_TOP, BACK_GAP)
@@ -47,6 +49,7 @@ func _ready() -> void:
 		"hills": [hills, "res://ui/hills_difficulty_menu.tscn"],
 		"paint": [paint, "res://ui/paint_menu.tscn"],
 		"write": [write, "res://ui/write_menu.tscn"],
+		"maze": [maze, "res://ui/maze_menu.tscn"],
 		"map": [map, "res://map/map_mode.tscn"],
 		"clock": [clock, "res://ui/clock_menu.tscn"],
 		"book": [book, "res://ui/book.tscn"],

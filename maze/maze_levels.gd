@@ -92,6 +92,23 @@ static func make(index: int) -> MazeGrid:
 	return MazeGenerator.make(LEVELS[index].size, LEVELS[index].seed, LEVELS[index].twists)
 
 
+## A new maze every time, the same size and with the same twists as one of these.
+static func make_another(index: int) -> MazeGrid:
+	var grid: MazeGrid = null
+	while grid == null or not is_fair(grid):
+		grid = MazeGenerator.make(LEVELS[index].size, randi(), LEVELS[index].twists)
+	return grid
+
+
+static func is_fair(grid: MazeGrid) -> bool:
+	return MazeSolver.new(grid).never_traps() and not is_under_the_reminder(grid)
+
+
+## The controls reminder covers the top left corner, so he mustn't start there.
+static func is_under_the_reminder(grid: MazeGrid) -> bool:
+	return Rect2(0, 0, 220, 150).has_point(MazeLayout.new(grid).centre_of(grid.start))
+
+
 static func row_of(index: int) -> int:
 	return index / PER_ROW
 

@@ -38,6 +38,8 @@ const CORNER_RADIUS: int = 48
 		queue_redraw()
 ## A gold star in the top corner, for a part of the Book that's all found.
 @export var has_gold_star: bool = false
+## A little picture hanging off the top corner, like the hat won in a maze - see MenuIcons.draw_picture.
+@export var badge: String = ""
 ## How big the icon is, as a share of the tile's shorter side. A thin tile,
 ## like a Book page tab, wants a bigger share or its arrow comes out tiny.
 @export var icon_scale: float = 0.42
@@ -147,6 +149,8 @@ func _draw() -> void:
 		draw_construction_tape(icon_centre)
 	if has_gold_star:
 		MenuIcons.draw_gold_star(self, card.position + Vector2(size.x * 0.93, size.y * 0.07), size.x * 0.32)
+	if badge != "":
+		MenuIcons.draw_picture(self, badge, card.position + Vector2(size.x * 0.86, size.y * 0.1), size.x * 0.46)
 	if has_new_sticker:
 		draw_new_sticker(card.position + Vector2(size.x * 0.12, size.y * 0.08))
 	draw_word(card)

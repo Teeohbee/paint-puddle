@@ -4,6 +4,8 @@ extends RefCounted
 ## come round again.
 
 const COUNT: int = 5
+## For anything that stands for a row, like its tiles in the menu.
+const ROW_COLOURS: Array[Color] = [PaintColours.GREEN, PaintColours.MAGENTA, PaintColours.ORANGE, PaintColours.CYAN, PaintColours.PURPLE]
 
 
 static func for_row(row: int) -> MeadowTheme:
@@ -13,6 +15,10 @@ static func for_row(row: int) -> MeadowTheme:
 		3: return snow()
 		4: return dusk()
 	return MeadowTheme.day()
+
+
+static func colour_for_row(row: int) -> Color:
+	return ROW_COLOURS[row % COUNT]
 
 
 static func blossom() -> MeadowTheme:

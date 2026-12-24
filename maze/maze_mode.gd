@@ -17,8 +17,36 @@ const STEP_PITCHES: Array[float] = [1.0, 1.122, 1.26, 1.498, 1.682, 1.498, 1.26,
 static var level_to_play: int = 0
 ## The maze just finished, so a menu can start on the one after (-1 for none).
 static var level_just_finished: int = -1
-## A maze to play in place of a level, or null.
+## A maze to play in place of a level, or null. A surprise is made once the paint covers the screen, as a big one
+## takes a moment.
 static var one_off: MazeGrid = null
+
+## Surprise mazes are made like the mazes in the row just finished, so they're never harder than he's ready for.
+static var is_surprise: bool = false
+
+
+static func play_level(index: int) -> void:
+	is_surprise = false
+	one_off = null
+	level_to_play = index
+	SceneManager.go_to(SCENE)
+
+
+static func play_surprise() -> void:
+	is_surprise = true
+	level_to_play = randi_range(maxi(levels_done() - MazeLevels.PER_ROW, 0), levels_done() - 1)
+	one_off = null
+	SceneManager.go_to(SCENE)
+
+
+static func levels_done() -> int:
+	return clampi(GameSettings.get_progress("mazes_finished"), 1, MazeLevels.count())
+
+
+## Once he's finished the first row.
+static func are_surprises_open() -> bool:
+	return GameSettings.get_progress("mazes_finished") >= MazeLevels.PER_ROW
+
 
 var level: int = 0
 var grid: MazeGrid
@@ -50,7 +78,10 @@ var has_moved_on: bool = false
 
 func _ready() -> void:
 	add_to_group("gameplay")
+	WhatsNew.mark_tried("maze")
 	level = clampi(level_to_play, 0, MazeLevels.count() - 1)
+	if is_surprise and one_off == null:
+		one_off = MazeLevels.make_another(level)
 	grid = one_off if one_off != null else MazeLevels.make(level)
 	layout = MazeLayout.new(grid)
 	walker = MazeWalker.new(layout)
@@ -102,7 +133,7 @@ func _ready() -> void:
 
 
 func title() -> String:
-	return "Maze %d" % (level + 1)
+	return "Surprise maze!" if is_surprise else "Maze %d" % (level + 1)
 
 
 func add_twists(theme: MeadowTheme) -> void:
@@ -215,6 +246,7 @@ func finish() -> void:
 	if hat_to_win != "":
 		win_the_hat()
 		return
+	create_tween().tween_property(goal, "is_reached", true, 0.0).set_delay(0.3)
 	Sound.play("chime", 0.0)
 	effects_layer.add_child(Confetti.new())
 	FloatingText.show_at(effects_layer, Vector2(960, 540), "You did it!", PaintColours.PURPLE, 130, 2.4, 60.0)
@@ -237,8 +269,9 @@ func move_on() -> void:
 	if has_moved_on:
 		return
 	has_moved_on = true
-	if level + 1 < MazeLevels.count():
-		level_to_play = level + 1
-		SceneManager.go_to(SCENE)
+	if is_surprise:
+		play_surprise()
+	elif level + 1 < MazeLevels.count():
+		play_level(level + 1)
 	else:
-		SceneManager.go_to("res://ui/play_menu.tscn")
+		SceneManager.go_to("res://ui/maze_menu.tscn")

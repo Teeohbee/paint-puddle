@@ -26,7 +26,7 @@ func _ready() -> void:
 	var back: MenuTile = make_back_tile()
 	back.position = Vector2(40, 480)
 	add_child(back)
-	back.chosen.connect(func(): SceneManager.go_to("res://ui/play_menu.tscn"))
+	back.chosen.connect(func(): SceneManager.go_to("res://ui/maze_menu.tscn"))
 	var mirror: Node2D = Node2D.new()
 	mirror.draw.connect(func(): mirror.draw_circle(MIRROR + Vector2(0, -30), 300.0, Color(1, 1, 1, 0.5), true, -1.0, true))
 	add_child(mirror)
