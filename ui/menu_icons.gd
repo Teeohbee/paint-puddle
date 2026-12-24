@@ -28,6 +28,7 @@ static func draw_icon(canvas: CanvasItem, kind: String, centre: Vector2, size: f
 		"splat": draw_splat(canvas, centre, size, colour)
 		"hills": draw_hills(canvas, centre, size, colour)
 		"space_post": draw_space_post(canvas, centre, size, colour)
+		"maze": draw_maze(canvas, centre, size, colour)
 		"map": draw_globe(canvas, centre, size, colour)
 		"clock": draw_clock(canvas, centre, size, colour)
 		"restart": draw_restart(canvas, centre, size, colour)
@@ -200,6 +201,22 @@ static func draw_hill_top(canvas: CanvasItem, base_centre: Vector2, radius: floa
 	for point_index in 17:
 		points.append(base_centre + Vector2.from_angle(PI + PI * point_index / 16.0) * Vector2(radius, radius * 0.9))
 	canvas.draw_colored_polygon(points, colour)
+
+
+## A square of hedges with a way in at the bottom and a dot in the middle to get to.
+static func draw_maze(canvas: CanvasItem, centre: Vector2, size: float, colour: Color) -> void:
+	var far: float = size * 0.44
+	var near: float = size * 0.22
+	var walls: Array[PackedVector2Array] = [
+		PackedVector2Array([Vector2(-far * 0.35, far), Vector2(-far, far), Vector2(-far, -far), Vector2(far, -far), Vector2(far, far), Vector2(far * 0.3, far)]),
+		PackedVector2Array([Vector2(-near, -near * 0.2), Vector2(-near, near), Vector2(near, near), Vector2(near, -near), Vector2(-near * 0.9, -near)]),
+	]
+	for wall in walls:
+		for index in wall.size():
+			wall[index] += centre
+			canvas.draw_circle(wall[index], size * 0.045, colour, true, -1.0, true)
+		canvas.draw_polyline(wall, colour, size * 0.09, true)
+	canvas.draw_circle(centre, size * 0.07, colour, true, -1.0, true)
 
 
 static func draw_restart(canvas: CanvasItem, centre: Vector2, size: float, colour: Color) -> void:

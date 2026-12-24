@@ -61,6 +61,7 @@ func reset_world() -> void:
 	MazeModeScript.level_to_play = 0
 	MazeModeScript.level_just_finished = -1
 	MazeModeScript.one_off = null
+	MazeModeScript.is_surprise = false
 	HillsLevelScript.difficulty = HillsLevels.EASY
 	MeadowScript.difficulty = TaskRunner.EASY
 	HillsLevelScript.level_just_finished = -1

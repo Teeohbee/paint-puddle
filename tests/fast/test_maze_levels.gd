@@ -59,8 +59,7 @@ func test_every_maze_has_its_twists_and_never_traps_him() -> void:
 
 func test_the_controls_reminder_never_hides_the_blob_at_the_start() -> void:
 	for level in MazeLevels.count():
-		var layout := MazeLayout.new(MazeLevels.make(level))
-		check(not Rect2(0, 0, 220, 150).has_point(layout.centre_of(layout.grid.start)), "maze %d" % (level + 1))
+		check(not MazeLevels.is_under_the_reminder(MazeLevels.make(level)), "maze %d" % (level + 1))
 
 func test_every_maze_can_be_driven_on_the_d_pad() -> void:
 	for level in MazeLevels.count():

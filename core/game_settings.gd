@@ -23,8 +23,8 @@ const SETTING_LIMITS: Dictionary = {
 	"coyote_time_milliseconds": {"default": 250, "smallest": 100, "largest": 500},
 	# 1 opens Medium in the Hills and the Meadow without finishing Easy ("Open Medium" in the grown-up settings)
 	"open_hills_medium": {"default": 0, "smallest": 0, "largest": 1},
-	# 1 opens every Clock rung and tricky face, and every Write letter, without changing rungs
-	# cleared or letters traced ("Open everything" in the grown-up settings; the name is from before Write)
+	# 1 opens every Clock rung and tricky face, every Write letter and every maze, without changing how far he's
+	# got in any of them ("Open everything" in the grown-up settings; the name is from before Write)
 	"open_all_clock_rungs": {"default": 0, "smallest": 0, "largest": 1},
 }
 
@@ -125,6 +125,8 @@ const RESET_PARTS: Dictionary = {
 	"colours": "Book colours",
 	"stamps": "Book stamps",
 	"write": "Write",
+	"maze": "Maze",
+	"hats": "Hats",
 }
 
 
@@ -156,6 +158,11 @@ func reset_part(part: String) -> void:
 			clock_task_deck.clear()
 		"write":
 			progress["letters_traced"] = 0
+		"maze":
+			progress["mazes_finished"] = 0
+		"hats":
+			collections["hats_won"].clear()
+			progress["hat_worn"] = 0
 		"words", "colours", "stamps":
 			var collection_names: Dictionary = {"words": "words_spelled", "colours": "colours_found", "stamps": "stamps_collected"}
 			collections[collection_names[part]].clear()
