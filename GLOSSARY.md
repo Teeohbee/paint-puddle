@@ -75,3 +75,23 @@ Write is the mode's name on the menus; the code calls it tracing.
 **Reach**: how close the blob has to come to a dot to paint it.
 
 **Rhyme**: the school phrase that goes with a letter, such as "Maisie, mountain, mountain" for m (Read Write Inc. Set 1).
+
+## Maze
+
+**Cell**: one square of the maze's grid. Paths join cells through their open sides; a closed side is hedge. Avoid: tile, square.
+
+**Route**: the shortest way from where the blob is to the finish, pressing any buttons it needs.
+
+**Twist**: something that changes the rules of a maze: loops, one-way gaps, burrows and buttons. Each has its own row of mazes.
+
+**Loop**: a second way round, so there's more than one way between two places.
+
+**One-way gap**: a gap that lets the blob through one way and not back.
+
+**Burrow**: a hole that comes out of its twin somewhere else in the maze. It works both ways.
+
+**Button and gate**: driving over a button opens its gate for good. They share a colour and a shape.
+
+**Never traps**: from everywhere the blob can get to, the finish can still be reached. Every maze must pass this.
+
+**Surprise maze**: a new maze every time, as hard as the mazes reached so far. No hats. Avoid: random maze, endless mode.
