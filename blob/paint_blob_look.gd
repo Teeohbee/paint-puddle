@@ -25,6 +25,11 @@ var party_hat_colour: Color = Color.TRANSPARENT:
 	set(new_colour):
 		party_hat_colour = new_colour
 		queue_redraw()
+## One of Hats.ORDER, or "" for none. A party hat goes on instead of it.
+var hat: String = "":
+	set(new_hat):
+		hat = new_hat
+		queue_redraw()
 ## Which way the eyes look, and which way the squash-stretch points.
 var look_direction: Vector2 = Vector2.DOWN
 ## Off for things that hop, which squash up and down whichever way they look.
@@ -80,6 +85,13 @@ func _draw() -> void:
 		draw_bow()
 	if party_hat_colour.a > 0.0:
 		draw_party_hat()
+	elif hat != "":
+		Hats.draw(self, hat, Vector2(0, -BODY_RADIUS * (height_now(stretch_angle) - 1.0)))
+
+
+## How tall the squash-stretch makes the body right now, as a share of its usual height, so a hat rides on it.
+func height_now(stretch_angle: float) -> float:
+	return Vector2(squash_stretch.scale.x * sin(stretch_angle), squash_stretch.scale.y * cos(stretch_angle)).length()
 
 
 func draw_shadow() -> void:

@@ -70,6 +70,17 @@ func reset_world() -> void:
 func check(condition: bool, message: String) -> void:
 	assert_bool(condition).override_failure_message(message).is_true()
 
+# Everything the D-pad can get to from here
+func reachable_from(first: Control) -> Array[Control]:
+	var reached: Array[Control] = [first]
+	# The list grows as it's walked, until there's nothing new to reach
+	for control in reached:
+		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			var neighbour := control.find_valid_focus_neighbor(side)
+			if neighbour != null and not reached.has(neighbour):
+				reached.append(neighbour)
+	return reached
+
 # count physics frames, then the frame that draws them
 func frames(count: int) -> void:
 	for i in count:

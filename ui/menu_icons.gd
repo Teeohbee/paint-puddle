@@ -315,6 +315,9 @@ static func draw_book(canvas: CanvasItem, centre: Vector2, size: float, colour: 
 ## A full-colour picture for a tile, instead of a white icon: "thing:dog"
 ## or "friend:plum".
 static func draw_picture(canvas: CanvasItem, picture: String, centre: Vector2, size: float) -> void:
+	if picture.begins_with("hat:"):
+		Hats.draw_alone(canvas, picture.trim_prefix("hat:"), centre, size)
+		return
 	if picture.begins_with("friend:"):
 		var time: float = Time.get_ticks_msec() / 1000.0
 		PuddleFriend.draw_friend(canvas, picture.trim_prefix("friend:"), centre + Vector2(0, size * 0.08), size / 95.0, time)

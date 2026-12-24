@@ -1,13 +1,16 @@
 class_name MazeGoal
 extends Node2D
-## What's waiting at the finish: a rainbow flag on a sunny patch, glowing so it's easy to spot across the maze.
+## What's waiting at the finish, glowing so it's easy to spot across the maze: a hat on a tree stump, or a
+## rainbow flag when there's no hat to win.
 
 const DRAWN_FOR_RADIUS: float = 57.0
 
 var time: float = 0.0
+var hat: String = ""
 
 
-func _init(layout: MazeLayout) -> void:
+func _init(layout: MazeLayout, hat_to_win: String = "") -> void:
+	hat = hat_to_win
 	position = layout.centre_of(layout.grid.finish)
 	# A little bigger than its cell in the big mazes, or it's hard to spot from the sofa
 	scale = Vector2.ONE * maxf(layout.blob_radius() / DRAWN_FOR_RADIUS, 0.55)
@@ -20,7 +23,18 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_glow()
-	draw_flag()
+	if hat == "":
+		draw_flag()
+	else:
+		draw_hat_on_a_stump()
+
+
+func draw_hat_on_a_stump() -> void:
+	draw_rect(Rect2(-27, 20, 54, 28), PaintColours.INK)
+	draw_rect(Rect2(-24, 20, 48, 25), Hats.LEATHER.darkened(0.15))
+	Hats.shape(self, Hats.oval(Vector2(0, 20), 27, 10), Hats.LEATHER.lightened(0.35))
+	var float_up: float = 5.0 * sin(time * 3.0)
+	Hats.draw_alone(self, hat, Vector2(0, -15 - float_up), 70.0)
 
 
 func draw_glow() -> void:

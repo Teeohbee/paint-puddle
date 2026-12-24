@@ -100,5 +100,15 @@ static func tip_for(index: int) -> String:
 	return ROW_TIPS[row_of(index)] if index % PER_ROW == 0 else ""
 
 
+## The hat waiting at the end of every other maze, or "".
+static func hat_for(index: int) -> String:
+	return Hats.ORDER[index / 2] if index % 2 == 1 and index / 2 < Hats.ORDER.size() else ""
+
+
+## The maze a hat is in, or -1.
+static func level_with(hat: String) -> int:
+	return range(count()).find_custom(func(index): return hat_for(index) == hat)
+
+
 static func is_open(index: int) -> bool:
 	return index <= GameSettings.get_progress("mazes_finished") or GameSettings.get_setting("open_all_clock_rungs") == 1

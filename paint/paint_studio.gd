@@ -66,6 +66,7 @@ func _ready() -> void:
 	blob = BLOB_SCENE.instantiate()
 	blob.position = Vector2(960, 480)
 	add_child(blob)
+	blob.look.hat = Hats.worn()
 	players.append(PaintPlayer.new(blob, 0, blob.position + BRUSH_OFFSET))
 	effects_layer = Node2D.new()
 	add_child(effects_layer)
