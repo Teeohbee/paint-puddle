@@ -5,6 +5,8 @@ extends Node2D
 const SCENE: String = "res://maze/maze_mode.tscn"
 const PAINTS: Array[String] = ["red", "blue", "orange", "purple"]
 const SECONDS_TO_CHEER: float = 3.2
+const SECONDS_FOR_A_HAT: float = 5.5
+const SECONDS_TO_REACH_THE_GOAL: float = 0.55
 ## A press can move on once the cheer has had its moment.
 const SECONDS_BEFORE_SKIPPING: float = 0.9
 const SECONDS_OF_HINT: float = 1.5
@@ -25,6 +27,8 @@ var walker: MazeWalker
 var hedge: MazeHedge
 var trail: MazeTrail
 var goal: MazeGoal
+## "" when this maze has none, or it's already his.
+var hat_to_win: String = ""
 var buttons: Array[MazeButton] = []
 var gates: Array[MazeGate] = []
 ## Side (cell and direction) -> the gap there.
@@ -66,13 +70,16 @@ func _ready() -> void:
 	trail = MazeTrail.new(layout.blob_radius(), paint_colour)
 	add_child(trail)
 	add_twists(theme)
-	goal = MazeGoal.new(layout)
+	if one_off == null and not Hats.is_won(MazeLevels.hat_for(level)):
+		hat_to_win = MazeLevels.hat_for(level)
+	goal = MazeGoal.new(layout, hat_to_win)
 	add_child(goal)
 	hedge = MazeHedge.new(layout, theme)
 	add_child(hedge)
 	for gate in gates:
 		add_child(gate)
 	blob = MazeBlob.new(walker, paint_colour)
+	blob.look.hat = Hats.worn()
 	add_child(blob)
 	effects_layer = Node2D.new()
 	effects_layer.name = "Effects"
@@ -119,7 +126,7 @@ func _physics_process(delta: float) -> void:
 	hedge.brush_past(blob.position, blob.how_fast(), delta)
 	if is_cheering:
 		seconds_cheering += delta
-		if seconds_cheering >= SECONDS_TO_CHEER:
+		if seconds_cheering >= (SECONDS_TO_CHEER if hat_to_win == "" else SECONDS_FOR_A_HAT):
 			move_on()
 		return
 	if not blob.can_drive:
@@ -138,7 +145,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_cheering and seconds_cheering > SECONDS_BEFORE_SKIPPING and event.is_action_pressed("act"):
+	# Not until the hat is on, or a held button would skip the best bit
+	var wait: float = SECONDS_BEFORE_SKIPPING
+	if hat_to_win != "":
+		wait += SECONDS_TO_REACH_THE_GOAL + HatReveal.SECONDS_TO_LAND
+	if is_cheering and seconds_cheering > wait and event.is_action_pressed("act"):
 		get_viewport().set_input_as_handled()
 		move_on()
 
@@ -200,10 +211,26 @@ func finish() -> void:
 		level_just_finished = level
 	if one_off == null and level == GameSettings.get_progress("mazes_finished"):
 		GameSettings.record_progress("mazes_finished", level + 1)
+	blob.hop_to(goal.position + Vector2(0, layout.blob_radius() * 0.3))
+	if hat_to_win != "":
+		win_the_hat()
+		return
 	Sound.play("chime", 0.0)
 	effects_layer.add_child(Confetti.new())
 	FloatingText.show_at(effects_layer, Vector2(960, 540), "You did it!", PaintColours.PURPLE, 130, 2.4, 60.0)
-	blob.hop_to(goal.position + Vector2(0, layout.blob_radius() * 0.3))
+
+
+## His straight away, before anything is shown, so leaving early can't lose it.
+func win_the_hat() -> void:
+	GameSettings.record_found("hats_won", hat_to_win)
+	Hats.wear(hat_to_win)
+	create_tween().tween_callback(show_the_hat).set_delay(SECONDS_TO_REACH_THE_GOAL)
+
+
+func show_the_hat() -> void:
+	goal.visible = false
+	blob.look.hat = hat_to_win
+	hud.add_child(HatReveal.new(hat_to_win, blob.look.paint_colour))
 
 
 func move_on() -> void:

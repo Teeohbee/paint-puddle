@@ -95,3 +95,7 @@ Write is the mode's name on the menus; the code calls it tracing.
 **Never traps**: from everywhere the blob can get to, the finish can still be reached. Every maze must pass this.
 
 **Surprise maze**: a new maze every time, as hard as the mazes reached so far. No hats. Avoid: random maze, endless mode.
+
+**Hat**: won at the end of every other maze and worn all over the game by player one. The *worn* hat is saved apart from the hats *won*. Avoid: costume, skin.
+
+**Dressing-up box**: the screen for trying hats on. Trying on is only looking; picking wears it.

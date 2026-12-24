@@ -47,6 +47,7 @@ func _ready() -> void:
 	add_child(drawing)
 	blob = BLOB_SCENE.instantiate()
 	add_child(blob)
+	blob.look.hat = Hats.worn()
 	add_child(Hedge.new())
 	effects_layer = Node2D.new()
 	effects_layer.name = "Effects"

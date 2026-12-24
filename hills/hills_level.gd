@@ -114,6 +114,7 @@ func _ready() -> void:
 	blob = HillsBlob.new()
 	blob.position = Vector2(BLOB_START_X, ground.height_at(BLOB_START_X) - HillsBlob.BODY_RADIUS - 2)
 	add_child(blob)
+	blob.look.hat = Hats.worn()
 	players.append(HillsPlayer.new(blob, level.paint))
 	blob.look.paint_colour = PaintMixing.colour_of(level.paint)
 	place_paint_pots()
