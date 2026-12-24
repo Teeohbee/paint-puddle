@@ -3,14 +3,20 @@ extends GameSuite
 
 const ACTIONS: Array[String] = ["move_up", "move_right", "move_down", "move_left"]
 
-func test_the_smallest_maze_can_be_finished(timeout := 400000) -> void:
-	await play(Vector2i(6, 4))
+func test_the_first_maze_can_be_finished(timeout := 400000) -> void:
+	await play(0)
 
-func test_the_biggest_maze_can_be_finished(timeout := 400000) -> void:
-	await play(Vector2i(24, 12))
+func test_the_last_burrow_maze_can_be_finished(timeout := 400000) -> void:
+	await play(23)
 
-func play(size: Vector2i) -> void:
-	MazeMode.one_off = MazeGenerator.make(size, 5)
+func test_the_last_and_biggest_maze_can_be_finished(timeout := 400000) -> void:
+	await play(59)
+
+func test_a_maze_with_every_twist_can_be_finished(timeout := 400000) -> void:
+	await play(56)
+
+func play(level: int) -> void:
+	MazeMode.level_to_play = level
 	get_tree().change_scene_to_file(MazeMode.SCENE)
 	await frames(3)
 	await drive_to_the_finish(get_tree().current_scene)

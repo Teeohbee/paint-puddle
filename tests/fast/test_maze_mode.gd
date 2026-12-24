@@ -54,3 +54,62 @@ func test_the_paint_stays_where_he_has_been() -> void:
 	check(dabs_after > dabs_before, "paints as he goes")
 	await frames(120)
 	check(mode.trail.dabbed.size() >= dabs_after, "and it's still there")
+
+# Three cells in a row, he starts in the middle, and the way right is a gate whose button is on the left
+func test_a_button_opens_its_gate_for_good() -> void:
+	var grid := MazeGrid.new(Vector2i(4, 1))
+	grid.start = 1
+	grid.finish = 3
+	grid.open(0, 1)
+	grid.open(2, 1)
+	grid.gates.append({"cell": 1, "direction": 1, "button": 0})
+	MazeMode.one_off = grid
+	var mode: MazeMode = await start_maze(0)
+	check(not mode.walker.is_open(1), "shut to begin with")
+	mode.walker.put_in(0)
+	mode.on_entered_cell(0)
+	check(mode.buttons[0].is_pressed, "pressed")
+	mode.walker.put_in(1)
+	check(mode.walker.is_open(1), "open now")
+	await await_millis(1200)
+	check(mode.gates[0].openness > 0.9, "and it looks open")
+
+func test_a_burrow_comes_out_of_its_twin_and_back() -> void:
+	var grid := MazeGrid.new(Vector2i(6, 1))
+	grid.finish = 5
+	grid.open(0, 1)
+	grid.open(1, 1)
+	grid.open(3, 1)
+	grid.open(4, 1)
+	grid.burrows = {2: 3, 3: 2}
+	MazeMode.one_off = grid
+	var mode: MazeMode = await start_maze(0)
+	for journey in [[2, 3], [3, 2]]:
+		mode.walker.put_in(journey[0])
+		mode.on_entered_cell(journey[0])
+		check(not mode.blob.can_drive, "underground")
+		await await_millis(1500)
+		check(mode.walker.cell == journey[1] and mode.blob.can_drive, "out at %d" % journey[1])
+		check(mode.blob.scale.is_equal_approx(Vector2.ONE), "full size again")
+
+func test_a_butterfly_shows_the_way_once_he_has_been_stuck_a_while() -> void:
+	var mode: MazeMode = await start_maze(3)
+	mode.helper.seconds_stuck = MazeHelper.SECONDS_OF_PATIENCE - 1.0
+	await frames(10)
+	check(mode.find_children("*", "MazeGuide", true, false).is_empty(), "not yet")
+	mode.helper.seconds_stuck = MazeHelper.SECONDS_OF_PATIENCE
+	await frames(3)
+	check(mode.effects_layer.get_children().any(func(child): return child is MazeGuide), "here it comes")
+	check(mode.helper.seconds_stuck < 1.0, "then waits again")
+
+func test_getting_nearer_the_finish_resets_the_wait() -> void:
+	var grid := MazeGenerator.make(Vector2i(8, 5), 1)
+	var solver := MazeSolver.new(grid)
+	var route := solver.route_from(grid.start)
+	var helper := MazeHelper.new(solver)
+	helper.wait(10.0)
+	helper.arrived(route[2], 0)
+	check(helper.seconds_stuck == 0.0, "nearer")
+	helper.wait(10.0)
+	helper.arrived(route[1], 0)
+	check(helper.seconds_stuck == 10.0, "going back doesn't count")

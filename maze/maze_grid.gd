@@ -74,6 +74,16 @@ func is_one_way(cell: int, direction: int) -> bool:
 	return other >= 0 and can_leave(cell, direction) and not can_leave(other, opposite(direction))
 
 
+## Every one-way gap, as (cell, direction).
+func one_way_sides() -> Array[Vector2i]:
+	var sides: Array[Vector2i] = []
+	for cell in cell_count():
+		for direction in 4:
+			if is_one_way(cell, direction):
+				sides.append(Vector2i(cell, direction))
+	return sides
+
+
 func gate_on(cell: int, direction: int) -> int:
 	for index in gates.size():
 		var gate: Dictionary = gates[index]

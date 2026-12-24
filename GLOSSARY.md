@@ -82,7 +82,7 @@ Write is the mode's name on the menus; the code calls it tracing.
 
 **Route**: the shortest way from where the blob is to the finish, pressing any buttons it needs.
 
-**Twist**: something that changes the rules of a maze: loops, one-way gaps, burrows and buttons. Each has its own row of mazes.
+**Twist**: something that changes the rules of a maze: loops, one-way gaps, burrows and buttons. Each has its own row of mazes, and the last five rows mix them.
 
 **Loop**: a second way round, so there's more than one way between two places.
 

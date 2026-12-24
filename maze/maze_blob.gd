@@ -51,3 +51,24 @@ func hop_height(along: float) -> Vector2:
 func land() -> void:
 	look.squash_stretch.kick(Vector2(-10, 10))
 	Sound.play("pop", 0.05, 0.9)
+
+
+## Jumps into a burrow and shrinks away down it. Wait for it: he's gone when it's done.
+func go_down(hole: Vector2) -> void:
+	can_drive = false
+	look.was_moving = false
+	walker.velocity = Vector2.ZERO
+	var dive: Tween = create_tween()
+	add_hop(dive, position, hole, 0.28)
+	dive.tween_callback(Sound.play.bind("burrow"))
+	dive.tween_property(self, "scale", Vector2.ZERO, 0.16).set_ease(Tween.EASE_IN)
+	await dive.finished
+
+
+func come_up() -> void:
+	position = walker.position
+	Sound.play("plop", 0.0, 0.9)
+	var pop: Tween = create_tween()
+	pop.tween_property(self, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	look.squash_stretch.kick(Vector2(-12, 12))
+	can_drive = true

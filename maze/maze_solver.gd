@@ -77,32 +77,46 @@ func distances_from(cell: int) -> Dictionary[int, int]:
 	return distances
 
 
-## Whether he can ever get stuck: true when the finish can be reached from everywhere the start can.
-func never_traps() -> bool:
+## Every state he can get to from the start, with the states he can come to it from.
+func arrivals() -> Dictionary[int, Array]:
 	var first: int = state_of(grid.start, 0)
-	var arrivals: Dictionary[int, Array] = {first: []}
+	var found: Dictionary[int, Array] = {first: []}
 	var queue: Array[int] = [first]
 	var next: int = 0
 	while next < queue.size():
 		var state: int = queue[next]
 		next += 1
 		for reached in next_states(state):
-			if not arrivals.has(reached):
-				arrivals[reached] = []
+			if not found.has(reached):
+				found[reached] = []
 				queue.append(reached)
-			arrivals[reached].append(state)
-	var can_finish: Dictionary[int, bool] = {}
-	var waiting: Array[int] = []
-	for state in arrivals:
+			found[reached].append(state)
+	return found
+
+
+## How many moves the finish is from each of these states; states that can't get there are missing.
+func steps_to_finish(from: Dictionary[int, Array]) -> Dictionary[int, int]:
+	var steps: Dictionary[int, int] = {}
+	var queue: Array[int] = []
+	for state in from:
 		if state % grid.cell_count() == grid.finish:
-			can_finish[state] = true
-			waiting.append(state)
-	while not waiting.is_empty():
-		for state in arrivals[waiting.pop_back()]:
-			if not can_finish.has(state):
-				can_finish[state] = true
-				waiting.append(state)
-	return can_finish.size() == arrivals.size()
+			steps[state] = 0
+			queue.append(state)
+	var next: int = 0
+	while next < queue.size():
+		var state: int = queue[next]
+		next += 1
+		for before in from[state]:
+			if not steps.has(before):
+				steps[before] = steps[state] + 1
+				queue.append(before)
+	return steps
+
+
+## Whether he can ever get stuck: true when the finish can be reached from everywhere the start can.
+func never_traps() -> bool:
+	var reachable: Dictionary[int, Array] = arrivals()
+	return steps_to_finish(reachable).size() == reachable.size()
 
 
 func dead_ends() -> Array[int]:
