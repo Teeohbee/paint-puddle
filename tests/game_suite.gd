@@ -17,6 +17,7 @@ const HillsLevelScript = preload("res://hills/hills_level.gd")
 const PaintStudioScript = preload("res://paint/paint_studio.gd")
 const ClockModeScript = preload("res://clock/clock_mode.gd")
 const TracingModeScript = preload("res://tracing/tracing_mode.gd")
+const MazeModeScript = preload("res://maze/maze_mode.gd")
 const MeadowScript = preload("res://meadow/meadow.gd")
 
 func before_test() -> void:
@@ -57,6 +58,9 @@ func reset_world() -> void:
 	ClockModeScript.free_play = false
 	TracingModeScript.letter_to_play = 0
 	TracingModeScript.letter_just_finished = -1
+	MazeModeScript.level_to_play = 0
+	MazeModeScript.level_just_finished = -1
+	MazeModeScript.one_off = null
 	HillsLevelScript.difficulty = HillsLevels.EASY
 	MeadowScript.difficulty = TaskRunner.EASY
 	HillsLevelScript.level_just_finished = -1
