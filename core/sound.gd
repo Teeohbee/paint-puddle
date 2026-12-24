@@ -106,3 +106,30 @@ func build_sounds() -> void:
 	Synth.add_slide(wobble, 0.0, 420, 380, 0.12, 0.3)
 	Synth.add_slide(wobble, 0.12, 400, 350, 0.15, 0.3)
 	sounds["wobble"] = Synth.to_stream(wobble)
+
+	# Leaves brushing together: a maze growing, or a one-way gap springing shut
+	var rustle: PackedFloat32Array = Synth.empty_buffer(0.5)
+	for leaf in 4:
+		Synth.add_squelch(rustle, leaf * 0.08, 0.2, 0.09)
+	sounds["rustle"] = Synth.to_stream(rustle)
+
+	var click: PackedFloat32Array = Synth.empty_buffer(0.3)
+	Synth.add_slide(click, 0.0, 300, 150, 0.07, 0.5)
+	Synth.add_note(click, 0.07, Synth.note_frequency(79), 0.2, "marimba", 0.4)
+	sounds["click"] = Synth.to_stream(click)
+
+	# A wooden creak up, then a knock
+	var gate: PackedFloat32Array = Synth.empty_buffer(0.6)
+	Synth.add_slide(gate, 0.0, 180, 340, 0.25, 0.3)
+	Synth.add_note(gate, 0.22, Synth.note_frequency(72), 0.2, "marimba", 0.4)
+	Synth.add_note(gate, 0.32, Synth.note_frequency(79), 0.25, "marimba", 0.4)
+	sounds["gate"] = Synth.to_stream(gate)
+
+	var burrow: PackedFloat32Array = Synth.empty_buffer(0.35)
+	Synth.add_slide(burrow, 0.0, 700, 160, 0.32, 0.45)
+	sounds["burrow"] = Synth.to_stream(burrow)
+
+	# Very quiet: it plays for every new cell he paints
+	var paint_step: PackedFloat32Array = Synth.empty_buffer(0.25)
+	Synth.add_note(paint_step, 0.0, Synth.note_frequency(72), 0.22, "marimba", 0.09)
+	sounds["paint_step"] = Synth.to_stream(paint_step)

@@ -3,11 +3,13 @@ extends Node2D
 ## A hedge maze, seen whole from above. Drive from one end to the flag at the other.
 
 const SCENE: String = "res://maze/maze_mode.tscn"
-const PAINTS: Array[String] = ["red", "blue", "orange", "purple", "yellow"]
+const PAINTS: Array[String] = ["red", "blue", "orange", "purple"]
 const SECONDS_TO_CHEER: float = 3.2
 ## A press can move on once the cheer has had its moment.
 const SECONDS_BEFORE_SKIPPING: float = 0.9
 const SECONDS_OF_HINT: float = 1.5
+const SECONDS_FOR_SPARKLES: float = 0.45
+const STEP_PITCHES: Array[float] = [1.0, 1.122, 1.26, 1.498, 1.682, 1.498, 1.26, 1.122]
 
 ## The maze to play, as its place in MazeLevels.
 static var level_to_play: int = 0
@@ -23,6 +25,14 @@ var walker: MazeWalker
 var hedge: MazeHedge
 var trail: MazeTrail
 var goal: MazeGoal
+var buttons: Array[MazeButton] = []
+var gates: Array[MazeGate] = []
+## Side (cell and direction) -> the gap there.
+var one_ways: Dictionary[Vector2i, MazeOneWay] = {}
+var solver: MazeSolver
+var helper: MazeHelper
+var painted_cells: Dictionary[int, bool] = {}
+var last_cell: int = 0
 var blob: MazeBlob
 var effects_layer: Node2D
 var hud: CanvasLayer
@@ -34,14 +44,18 @@ var has_moved_on: bool = false
 
 
 func _ready() -> void:
-	Music.play_track("meadow")
 	add_to_group("gameplay")
 	level = clampi(level_to_play, 0, MazeLevels.count() - 1)
 	grid = one_off if one_off != null else MazeLevels.make(level)
 	layout = MazeLayout.new(grid)
 	walker = MazeWalker.new(layout)
 	walker.entered_cell.connect(on_entered_cell)
-	var theme: MeadowTheme = MeadowTheme.day()
+	solver = MazeSolver.new(grid)
+	helper = MazeHelper.new(solver)
+	last_cell = grid.start
+	painted_cells[grid.start] = true
+	var theme: MeadowTheme = MazeThemes.for_row(MazeLevels.row_of(level))
+	Music.play_track("meadow_evening" if theme.name == "dusk" else "maze")
 	var paint_colour: Color = PaintMixing.colour_of(PAINTS[level % PAINTS.size()])
 	var ground: MeadowGround = MeadowGround.new()
 	ground.theme = theme
@@ -50,10 +64,13 @@ func _ready() -> void:
 	add_child(ground)
 	trail = MazeTrail.new(layout.blob_radius(), paint_colour)
 	add_child(trail)
+	add_twists(theme)
 	goal = MazeGoal.new(layout)
 	add_child(goal)
 	hedge = MazeHedge.new(layout, theme)
 	add_child(hedge)
+	for gate in gates:
+		add_child(gate)
 	blob = MazeBlob.new(walker, paint_colour)
 	add_child(blob)
 	effects_layer = Node2D.new()
@@ -65,10 +82,35 @@ func _ready() -> void:
 	controls_hint = ControlsHint.new()
 	controls_hint.shows_jump = false
 	hud.add_child(controls_hint)
+	hud.add_child(MazeSign.new(title(), "" if one_off != null else MazeLevels.tip_for(level), paint_colour))
 	var pause_menu: PauseMenu = PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
+	if theme.name == "dusk":
+		add_child(Fireflies.new())
 	hedge.grow()
+	Sound.play("rustle", 0.0, 0.8)
+
+
+func title() -> String:
+	return "Maze %d" % (level + 1)
+
+
+func add_twists(theme: MeadowTheme) -> void:
+	var pair: int = 0
+	for cell in grid.burrows:
+		# Each pair is in there both ways round
+		if cell < grid.burrows[cell]:
+			add_child(MazeBurrow.new(cell, pair, layout))
+			add_child(MazeBurrow.new(grid.burrows[cell], pair, layout))
+			pair += 1
+	for index in grid.gates.size():
+		buttons.append(MazeButton.new(index, layout))
+		add_child(buttons[index])
+		gates.append(MazeGate.new(index, layout))
+	for side in grid.one_way_sides():
+		one_ways[side] = MazeOneWay.new(side.x, side.y, layout, theme)
+		add_child(one_ways[side])
 
 
 func _physics_process(delta: float) -> void:
@@ -78,6 +120,11 @@ func _physics_process(delta: float) -> void:
 		if seconds_cheering >= SECONDS_TO_CHEER:
 			move_on()
 		return
+	if not blob.can_drive:
+		return
+	if helper.wait(delta):
+		effects_layer.add_child(MazeGuide.new(solver.route_from(walker.cell, walker.pressed), layout))
+		Sound.play("pick", 0.0, 1.2)
 	trail.dab(blob.position + Vector2(0, layout.blob_radius() * 0.25))
 	if blob.look.was_moving:
 		seconds_driven += delta
@@ -93,8 +140,53 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func on_entered_cell(cell: int) -> void:
-	if cell == grid.finish and not is_cheering:
+	if is_cheering:
+		return
+	push_through_gap(last_cell, cell)
+	last_cell = cell
+	if not painted_cells.has(cell):
+		painted_cells[cell] = true
+		# Wanders up and down the scale rather than climbing, as a big maze has a couple of hundred cells
+		Sound.play("paint_step", 0.0, STEP_PITCHES[painted_cells.size() % STEP_PITCHES.size()])
+	var button: int = grid.button_at(cell)
+	if button >= 0 and not buttons[button].is_pressed:
+		press_button(button)
+	helper.arrived(cell, walker.pressed)
+	if grid.burrows.has(cell):
+		go_down_burrow(cell)
+	elif cell == grid.finish:
 		finish()
+
+
+func push_through_gap(from: int, to: int) -> void:
+	for direction in 4:
+		if grid.neighbour(from, direction) == to and one_ways.has(Vector2i(from, direction)):
+			one_ways[Vector2i(from, direction)].push_through()
+
+
+func press_button(index: int) -> void:
+	walker.pressed |= 1 << index
+	buttons[index].press()
+	blob.look.squash_stretch.kick(Vector2(-8, 8))
+	var path: PackedVector2Array = [buttons[index].position, gates[index].position]
+	effects_layer.add_child(MazeSparkles.new(path, MazeShapes.colour_of(index), SECONDS_FOR_SPARKLES))
+	create_tween().tween_callback(gates[index].open).set_delay(SECONDS_FOR_SPARKLES)
+
+
+func go_down_burrow(cell: int) -> void:
+	var twin: int = grid.burrows[cell]
+	await blob.go_down(layout.centre_of(cell))
+	if not is_inside_tree():
+		return
+	effects_layer.add_child(MazeMole.new(layout.centre_of(cell), layout.centre_of(twin), layout.blob_radius()))
+	await get_tree().create_timer(MazeMole.SECONDS_TO_DIG, false).timeout
+	if not is_inside_tree():
+		return
+	walker.put_in(twin)
+	last_cell = twin
+	painted_cells[twin] = true
+	helper.arrived(twin, walker.pressed)
+	blob.come_up()
 
 
 func finish() -> void:
