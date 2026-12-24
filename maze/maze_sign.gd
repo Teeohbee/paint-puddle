@@ -4,10 +4,14 @@ extends Control
 
 const SECONDS_TO_SHOW: float = 2.4
 const SECONDS_TO_SHOW_A_TIP: float = 4.2
+## Even if he sets off at once, it stays this long.
+const SECONDS_TO_NOTICE: float = 1.6
 
 var title: String
 var tip: String
 var colour: Color
+var age: float = 0.0
+var is_leaving: bool = false
 
 
 func _init(sign_title: String, sign_tip: String, sign_colour: Color) -> void:
@@ -25,9 +29,27 @@ func _ready() -> void:
 	position = Vector2((1920.0 - width) / 2.0, -size.y - 20.0)
 	var drop: Tween = create_tween()
 	drop.tween_property(self, "position:y", 26.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	drop.tween_interval(SECONDS_TO_SHOW_A_TIP if tip != "" else SECONDS_TO_SHOW)
-	drop.tween_property(self, "position:y", -size.y - 20.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	drop.tween_callback(queue_free)
+
+
+func _process(delta: float) -> void:
+	age += delta
+	if age > (SECONDS_TO_SHOW_A_TIP if tip != "" else SECONDS_TO_SHOW):
+		leave()
+
+
+## It covers a bit of the maze, so it's out of the way once he's driving.
+func he_is_off() -> void:
+	if age > SECONDS_TO_NOTICE:
+		leave()
+
+
+func leave() -> void:
+	if is_leaving:
+		return
+	is_leaving = true
+	var lift: Tween = create_tween()
+	lift.tween_property(self, "position:y", -size.y - 20.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	lift.tween_callback(queue_free)
 
 
 func _draw() -> void:

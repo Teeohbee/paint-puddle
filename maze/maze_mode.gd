@@ -37,6 +37,7 @@ var blob: MazeBlob
 var effects_layer: Node2D
 var hud: CanvasLayer
 var controls_hint: ControlsHint
+var maze_sign: MazeSign
 var seconds_driven: float = 0.0
 var is_cheering: bool = false
 var seconds_cheering: float = 0.0
@@ -82,7 +83,8 @@ func _ready() -> void:
 	controls_hint = ControlsHint.new()
 	controls_hint.shows_jump = false
 	hud.add_child(controls_hint)
-	hud.add_child(MazeSign.new(title(), "" if one_off != null else MazeLevels.tip_for(level), paint_colour))
+	maze_sign = MazeSign.new(title(), "" if one_off != null else MazeLevels.tip_for(level), paint_colour)
+	hud.add_child(maze_sign)
 	var pause_menu: PauseMenu = PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
@@ -128,6 +130,8 @@ func _physics_process(delta: float) -> void:
 	trail.dab(blob.position + Vector2(0, layout.blob_radius() * 0.25))
 	if blob.look.was_moving:
 		seconds_driven += delta
+		if is_instance_valid(maze_sign):
+			maze_sign.he_is_off()
 	if seconds_driven > SECONDS_OF_HINT:
 		# The biggest mazes run under the reminder, so it goes once he's off
 		controls_hint.modulate.a = move_toward(controls_hint.modulate.a, 0.0, delta * 2.0)
